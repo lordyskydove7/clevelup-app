@@ -107,30 +107,37 @@ video{width:100%;border-radius:12px;background:#000}
       <div style="display:flex;gap:6px"><input id="messengerInput" placeholder="Type message..." oninput="sendTyping()" onkeydown="if(event.key==='Enter') sendMessengerMsg()"><button onclick="sendMessengerMsg()" style="background:#0095f6;color:#fff">Send</button></div>
     </div>
   </div>
-
-  <!-- ===== FRIENDS - FIXED ===== -->
-  <div id="friends" class="section">
-    <div class="card">
-      <h3>👥 Search Friend By</h3>
-      <label>Search Friend By:</label>
-      <select id="searchBy" onchange="searchUsers()">
-        <option value="all">Name / Username / Email / Phone</option>
-        <option value="name">Name</option>
-        <option value="username">Username</option>
-        <option value="email">Email</option>
-        <option value="phone">Phone Number</option>
-        <option value="uid">User ID</option>
-      </select>
-      <input id="searchInput" placeholder="Search by name or username..." oninput="searchUsers()" style="width:100%;padding:12px;border-radius:20px;border:1px solid #ddd;">
-
-<div style="display:flex;gap:8px;margin:10px 0;">
-  <button id="tabName" class="search-tab active" onclick="setSearchMode('name')" style="flex:1;padding:10px;border-radius:20px;border:none;">Search by Name</button>
-  <button id="tabEmail" class="search-tab" onclick="setSearchMode('email')" style="flex:1;padding:10px;border-radius:20px;border:none;">Search by Email</button>
+<!-- FRIENDS -->
+<div id="friends" class="section">
+  <div class="card">
+    <h3>👥 Search Friend By</h3>
+    <select id="searchBy" onchange="searchUsers()"><option value="all">Name / Username / Email / Phone</option><option value="name">Name</option><option value="username">Username</option><option value="email">Email</option><option value="phone">Phone Number</option><option value="uid">User ID</option></select>
+    <input id="searchInput" placeholder="Search by name..." oninput="searchUsers()">
+    <div style="display:flex;gap:8px;margin:10px 0;"><button id="tabAll" onclick="setSearchMode('all')">All</button><button id="tabName" onclick="setSearchMode('name')">Name</button><button id="tabEmail" onclick="setSearchMode('email')">Email</button></div>
+    <div id="searchResults"></div>
+  </div>
+  <div class="card"><h3>👥 My Friends (<span id="friendsCount">0</span>)</h3><div id="myFriendsBox"></div></div>
+  <div class="card"><h3>🔔 Friend Requests</h3><div id="friendRequestsBox"></div></div>
 </div>
 
-<div id="searchResults"></div>
-      <div class="card"><h3>People</h3><div id="realUsersBox"></div></div>
-  </div>  
+<!-- CHANNEL WINDOW -->
+<div id="channelWindow" style="display:none;position:fixed;inset:0;background:#fff;z-index:999;padding:15px;">
+  <button onclick="closeChannelChat()">⬅ Back</button><h3 id="channelChatName">Channel</h3><p id="channelChatInfo"></p><div id="channelMsgs" style="height:60vh;overflow-y:auto;"></div>
+  <div id="channelPostBox" style="display:none;"><input id="channelInput" placeholder="Post as Creator..."><button onclick="sendChannelMsg()">Post</button></div>
+  <p id="channelViewOnly" style="display:none;">👀 View & react only — Only creator can post</p>
+</div>
+
+<!-- GROUP WINDOW -->
+<div id="groupWindow" style="display:none;position:fixed;inset:0;background:#fff;z-index:999;padding:15px;">
+  <button onclick="closeGroupChat()">⬅ Back</button><h3 id="groupChatName">Group</h3><p id="groupChatInfo"></p><div id="groupMsgs" style="height:60vh;overflow-y:auto;"></div>
+  <div style="display:flex;gap:8px;"><input id="groupInput" placeholder="Type message..."><button onclick="sendGroupMsg()">Send</button></div>
+</div>
+
+<!-- PAGE WINDOW -->
+<div id="pageWindow" style="display:none;position:fixed;inset:0;background:#fff;z-index:999;padding:15px;">
+  <button onclick="closePageWindow()">⬅ Back</button><h3 id="pageViewName">Page</h3><p id="pageViewInfo"></p><button id="pageFollowBtn" onclick="followCurrentPage()">Follow</button><div id="pagePosts"></div>
+  <div id="pagePostBox" style="display:none;"><input id="pagePostInput" placeholder="Post as Page Owner..."><button onclick="sendPagePost()">Post</button></div>
+    </div>
 
   <div id="liveSec" class="section">
     <div class="card"><h3>🔴 Go Live</h3><video id="liveVideo" autoplay muted playsinline style="display:none"></video><p id="liveStatus">You are offline</p><button onclick="goLive()" style="background:#ff0000;color:#fff">Start Live</button><button id="stopLiveBtn" onclick="stopLive()" style="display:none">Stop Live</button><div id="liveList"></div></div>
@@ -414,34 +421,6 @@ async function apiCall(path, method="GET", body=null){
 }
 async function adminFetch(path, opts={}){ const token=await auth.currentUser.getIdToken(); const res=await fetch(BACKEND_URL+path,{...opts, headers:{...(opts.headers||{}), Authorization:"Bearer "+token}}); return res.json(); }
 
-// ===== AUTH - FIXED WITH USERNAME =====
-async function registerUser(){ setAuthError(""); const name=document.getElementById('regName').value.trim(); const username=document.getElementById('regUsername').value.trim().toLowerCase(); const phone=document.getElementById('regPhone').value.trim(); const email=document.getElementById('regEmail').value.trim(); const pass=document.getElementById('regPass').value; if(!name||!username||!phone||!email||!pass) return setAuthError("Fill all - including Username"); if(pass.length<6) return setAuthError("Password 6+"); try{ const cred=await auth.createUserWithEmailAndPassword(email,pass); await cred.user.updateProfile({displayName:name}); await db.ref("clevelup/users/"+cred.user.uid).set({uid:cred.user.uid,name:name.toUpperCase(),username:username,phone,email,bio:"New to ClevelUp",createdAt:Date.now()}); }catch(e){ setAuthError(e.message); } }
-async function loginUser(){ setAuthError(""); const email=document.getElementById('loginEmail').value.trim(); const pass=document.getElementById('loginPass').value; if(!email||!pass) return setAuthError("Enter email + password"); try{ await auth.signInWithEmailAndPassword(email,pass); }catch(e){ setAuthError(e.message); } }
-async function logoutUser(){ try{ await endCall(); await stopLive(); await stopGroupLive(); }catch(e){} await auth.signOut(); }
-function showForgot(){ document.getElementById('forgotBox').style.display='block'; document.getElementById('loginBtn').style.display='none'; }
-function hideForgot(){ document.getElementById('forgotBox').style.display='none'; document.getElementById('loginBtn').style.display='block'; }
-async function forgotPassword(){ const email=document.getElementById('forgotEmail').value.trim(); if(!email) return alert("Enter email"); try{ await auth.sendPasswordResetEmail(email); alert("✅ Reset link sent to "+email); hideForgot(); }catch(e){ alert("❌ "+e.message); } }
-async function changePassword(){ const email=auth.currentUser?.email; if(!email) return alert("Login first"); if(!confirm("Send reset link to "+email+"?")) return; await auth.sendPasswordResetEmail(email); alert("✅ Reset link sent"); }
-
-auth.onAuthStateChanged(async (user)=>{
-  if(user){
-    const banSnap = await db.ref("clevelup/banned/" + user.uid).once("value").catch(()=>null);
-    if(banSnap && banSnap.exists()){ alert("Your account is banned: " + (banSnap.val().reason||"")); await auth.signOut(); return; }
-    currentUser=user; myUid=user.uid;
-    await db.ref("clevelup/users/"+user.uid).update({uid:user.uid,email:user.email||"",displayName:user.displayName||"",photoURL:user.photoURL||"",lastLogin:Date.now()}).catch(()=>{});
-    const snap=await db.ref("clevelup/users/"+user.uid).once("value"); const profile=snap.val()||{};
-    myName=profile.name||user.displayName||user.email;
-    notifEnabled = localStorage.getItem('clevelup_notif')!=='off';
-    document.getElementById('notifToggleText').textContent=notifEnabled?"ON":"OFF";
-    document.getElementById('authScreen').style.display='none'; document.getElementById('app').style.display='block';
-    document.getElementById('myName').textContent=myName; document.getElementById('myNameTop').textContent=myName.split(' ')[0]; document.getElementById('myAvatar').textContent=myName.charAt(0).toUpperCase();
-    listenFirebase(); loadWallet(); listenForIncomingCalls(); listenChannelsGroupsPages(); listenGroupLives(); checkAdmin(); listenNotifications(); listenMessenger(); listenFriends();// Auto load after login
-loadChannelsLive();
-searchUsers(); // show all users when search 
-    if(!localStorage.getItem('clevelup_policy_accepted')) setTimeout(()=>openModal('policyModal'),1500);
-    if(notifEnabled && 'Notification' in window && Notification.permission==='default') setTimeout(()=>requestBrowserNotif(),3000);
-  } else { currentUser=null; myUid=null; myName="Guest"; document.getElementById('authScreen').style.display='block'; document.getElementById('app').style.display='none'; showLogin(); }
-});
 // ===== POSTS / SHOP / WALLET =====
 function listenFirebase(){
   if(!firebaseReady||!myUid) return;
@@ -474,13 +453,6 @@ function getBankCode(bankName){ const b=BANKS.find(x=>bankName.includes(x.name))
 function onBankChange(){ const val=document.getElementById('wdBank').value; if(!val){ document.getElementById('wdBankCode').textContent=""; return; } const code=val.split(" - ")[1]||getBankCode(val); document.getElementById('wdBankCode').textContent="Bank Code: "+code+" • Make sure account number na 10 digits"; document.getElementById('wdVerifyResult').textContent=""; }
 async function verifyBankAccount(){ const bankVal=document.getElementById('wdBank').value; const accNum=document.getElementById('wdNum').value.trim(); if(!bankVal) return alert("Select bank first"); if(accNum.length!==10) return alert("Account number must be 10 digits"); const bankCode=bankVal.split(" - ")[1]||getBankCode(bankVal); document.getElementById('wdVerifyResult').textContent="Verifying..."; try{ const token=await auth.currentUser.getIdToken(); const res=await fetch(BACKEND_URL+"/api/banks/verify",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({accountNumber:accNum,bankCode})}); const d=await res.json(); if(d.success && d.accountName){ document.getElementById('wdName').value=d.accountName; document.getElementById('wdVerifyResult').textContent="✅ Verified: "+d.accountName; document.getElementById('wdVerifyResult').style.color="green"; } else { document.getElementById('wdVerifyResult').textContent="⚠️ Could not verify automatically. Enter name manually. ("+(d.message||"backend offline")+")"; document.getElementById('wdVerifyResult').style.color="#FF6B00"; } }catch(e){ document.getElementById('wdVerifyResult').textContent="⚠️ Verification offline. Enter account name manually."; } }
 async function requestWithdraw(){ const name=document.getElementById('wdName').value.trim(); const bankVal=document.getElementById('wdBank').value; const num=document.getElementById('wdNum').value.trim(); const amt=parseInt(document.getElementById('wdAmount').value); if(!name||!bankVal||!num||!amt) return alert("Fill all - Name, Bank, Account Number, Amount"); if(num.length!==10) return alert("Account Number must be 10 digits"); if(amt<500) return alert("Min withdraw na ₦500"); const bankName=bankVal.split(" - ")[0]; const bankCode=bankVal.split(" - ")[1]||getBankCode(bankVal); const fee=50; const total=amt+fee; if(!confirm(`Withdraw ${format(amt)} to\n${name}\n${bankName} - ${num}\nFee: ${format(fee)}\nTotal debit: ${format(total)}\nProceed?`)) return; try{ const token=await auth.currentUser.getIdToken(); const res=await fetch(BACKEND_URL+"/api/withdraw/request",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({name,bank:bankName,bankCode,accountNumber:num,amount:amt,fee})}); const d=await res.json(); alert(d.message||"Sent"); if(d.success){ closeModal('withdrawModal'); loadWallet(); } }catch(e){ alert("Error: "+e.message); } } 
-// ===== FRIENDS - SEARCH BY - FIXED =====
-let myFriendsObj = {};
-function showFriendTab(tab){ document.getElementById('friendSearchTab').style.display = tab==='search' ? 'block' : 'none'; document.getElementById('friendListTab').style.display = tab==='friends' ? 'block' : 'none'; document.getElementById('btnTabSearch').style.background = tab==='search' ? '#111' : '#eee'; document.getElementById('btnTabSearch').style.color = tab==='search' ? '#fff' : '#000'; document.getElementById('btnTabFriends').style.background = tab==='friends' ? '#111' : '#eee'; document.getElementById('btnTabFriends').style.color = tab==='friends' ? '#fff' : '#000'; }
-function searchUsers(){ const q=(document.getElementById('searchInput')?.value||"").toLowerCase().trim(); const by=document.getElementById('searchBy')?.value||"all"; const box=document.getElementById('searchResults'); if(!box) return; if(!q){ box.innerHTML="Type to search..."; return; } if(!usersList.length){ box.innerHTML="No users loaded yet. Wait small..."; return; } let html=""; let found=0; usersList.forEach(u=>{ const name=(u.name||"").toLowerCase(); const username=(u.username||"").toLowerCase(); const email=(u.email||"").toLowerCase(); const phone=(u.phone||"").toLowerCase(); const id=(u.uid||"").toLowerCase(); let match=false; if(by==="all") match=name.includes(q)||username.includes(q)||email.includes(q)||phone.includes(q)||id.includes(q); else if(by==="name") match=name.includes(q); else if(by==="username") match=username.includes(q); else if(by==="email") match=email.includes(q); else if(by==="phone") match=phone.includes(q); else if(by==="uid") match=id.includes(q); if(match){ found++; const isFriend=myFriendsObj[u.uid]; html+=`<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>${u.name||"No Name"}</b><br><span style="color:#666;font-size:13px">@${u.username||"no username"} • ${u.email||""} • ${u.phone||""}</span><br><small style="color:#999">ID: ${u.uid}</small></div>${isFriend?`<button onclick="removeFriend('${u.uid}')" style="background:green;color:#fff">✓ Friends</button>`:`<button onclick="addFriend('${u.uid}','${(u.name||"").replace(/'/g,"")}')" style="background:#0095f6;color:#fff">+ Add</button>`}</div>`; } }); box.innerHTML=found?html:`No user found for '${q}' by ${by}`; }
-async function addFriend(friendUid, friendName){ if(!myUid) return alert("Login first"); await db.ref(`clevelup/friends/${myUid}/${friendUid}`).set(true); await db.ref(`clevelup/friends/${friendUid}/${myUid}`).set(true); alert("You don add "+friendName+"!"); searchUsers(); }
-async function removeFriend(friendUid){ if(!confirm("Remove this friend?")) return; await db.ref(`clevelup/friends/${myUid}/${friendUid}`).remove(); await db.ref(`clevelup/friends/${friendUid}/${myUid}`).remove(); searchUsers(); }
-function listenFriends(){ if(!myUid) return; db.ref(`clevelup/friends/${myUid}`).on("value", snap=>{ myFriendsObj=snap.val()||{}; const ids=Object.keys(myFriendsObj); const countEl=document.getElementById('friendCount'); if(countEl) countEl.textContent=ids.length; const box=document.getElementById('friendsList'); if(!box) return; if(!ids.length){ box.innerHTML="You never add friend yet."; return; } let html=""; ids.forEach(fid=>{ const u=usersList.find(x=>x.uid===fid)||{name:"Unknown",email:fid}; html+=`<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>${u.name}</b><br><span style="color:#666;font-size:13px">@${u.username||""} • ${u.email||""}</span></div><button onclick="removeFriend('${fid}')">Remove</button></div>`; }); box.innerHTML=html; searchUsers(); }); } 
 
 // ===== PROFILE =====
 async function openProfile(){ if(!myUid) return alert("Login first"); const snap=await db.ref("clevelup/users/"+myUid).once("value"); const u=snap.val()||{name:myName}; document.getElementById('profilePage').style.display='block'; document.getElementById('profileNameBig2').textContent=u.name||myName; document.getElementById('profileBio2').textContent=u.bio||""; document.getElementById('profilePhoneBig').textContent=u.showPhone===false?"Phone Hidden 🔒":(u.phone||""); document.getElementById('profileExtra').textContent=(u.location||"")+" • "+(u.relation||""); document.getElementById('profileSchoolWork').textContent="💼 "+(u.work||"")+" • 🎓 "+(u.school||"")+" • 📍 "+(u.location||""); const pic=document.getElementById('profileBigPic'); const picImg=document.getElementById('profileBigPicImg'); if(u.avatarImg){picImg.src=u.avatarImg; picImg.style.display='block'; pic.style.display='none';} else {picImg.style.display='none'; pic.style.display='flex'; pic.textContent=(u.name||myName).charAt(0).toUpperCase();} const cov=document.getElementById('profileCover'); if(u.coverImg) cov.style.backgroundImage=`url(${u.coverImg})`; document.getElementById('profilePostsCount').textContent=posts.filter(p=>p.uid===myUid).length; document.getElementById('profileFriendsCount').textContent=usersList.length; loadWallet(); const list=document.getElementById('profilePostsList'); list.innerHTML=""; posts.filter(p=>p.uid===myUid).slice(0,10).forEach(p=>{ const d=document.createElement("div"); d.textContent="• "+(p.text||"").slice(0,60); list.appendChild(d); }); window.scrollTo(0,0); }
@@ -576,66 +548,6 @@ async function sendMessengerMsg(){
     await fetch(BACKEND_URL+"/api/notify",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({toUid:currentChatUid,title:"💬 New message",body:`${myName}: ${txt.slice(0,60)}`,type:"message",chatId})});
   }catch(e){}
 }
-// ===== FIXED SEARCH USERS - Name, Username, Email =====
-let searchMode = 'all';
-
-function setSearchMode(mode){
-  searchMode = mode;
-  document.querySelectorAll('.search-tab').forEach(b=>b.classList.remove('active'));
-  if(mode==='name' && document.getElementById('tabName')) document.getElementById('tabName').classList.add('active');
-  if(mode==='email' && document.getElementById('tabEmail')) document.getElementById('tabEmail').classList.add('active');
-  const inp = document.getElementById('searchInput');
-  if(inp) inp.placeholder = mode==='email' ? 'Search by email...' : 'Search by name or username...';
-  searchUsers();
-}
-
-async function searchUsers(){
-  const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
-  const list = document.getElementById('searchResults');
-  if(!list) return;
-  list.innerHTML = '<p style="text-align:center;padding:20px;color:#888;">Searching...</p>';
-
-  try{
-    const snap = await db.ref('clevelup/users').once('value');
-    const users = snap.val() || {};
-    let found = [];
-
-    Object.keys(users).forEach(uid=>{
-      if(currentUser && uid === currentUser.uid) return;
-      const u = users[uid] || {};
-      const name = (u.name || u.displayName || '').toLowerCase();
-      const username = (u.username || '').toLowerCase();
-      const email = (u.email || '').toLowerCase();
-
-      // If search empty, show ALL users
-      // If you type, check ALL 3 fields - no matter the tab
-      if(!q || name.includes(q) || username.includes(q) || email.includes(q)){
-        found.push({uid, ...u});
-      }
-    });
-
-    if(found.length === 0){
-      list.innerHTML = '<p style="text-align:center;padding:20px;">No users yet<br><small>Try clear search or create a 2nd account to test</small></p>';
-      return;
-    }
-
-    list.innerHTML = found.map(u=>`
-      <div style="display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #eee;">
-        <img src="${u.photoURL || u.avatar || 'logo.png'}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;" onerror="this.src='logo.png'">
-        <div style="flex:1;min-width:0;">
-          <b>${u.name || u.username || 'User'}</b><br>
-          <small style="color:#888;">@${u.username || 'user'} • ${u.email || ''}</small>
-        </div>
-        <button onclick="addFriend('${u.uid}')" style="background:#0095f6;color:#fff;border:none;padding:8px 14px;border-radius:20px;cursor:pointer;">+ Add</button>
-        <button onclick="openChat('${u.uid}','${(u.name||u.username||'User').replace(/'/g,"")}')" style="background:#eee;border:none;padding:8px 14px;border-radius:20px;cursor:pointer;">Chat</button>
-      </div>
-    `).join('');
-
-  }catch(e){
-    console.log('Search error:', e);
-    list.innerHTML = '<p style="text-align:center;padding:20px;color:red;">Permission Denied - Check Firebase Rules</p>';
-  }
-  }
 // ===== NOTIFICATIONS =====
 function toggleNotif(){ notifEnabled=!notifEnabled; localStorage.setItem('clevelup_notif', notifEnabled?"on":"off"); document.getElementById('notifToggleText').textContent=notifEnabled?"ON":"OFF"; alert(notifEnabled?"🔔 Notifications ON":"🔕 Notifications OFF"); }
 async function requestBrowserNotif(){ if(!('Notification' in window)) return alert("Browser does not support notifications"); const p=await Notification.requestPermission(); if(p==='granted') new Notification("ClevelUp",{body:'Notifications enabled ✅'}); }
@@ -675,124 +587,202 @@ function renderNotif(){
 }
 async function markAllNotifRead(){ for(const n of notifications){ await db.ref(`clevelup/notifications/${myUid}/${n.id}/read`).set(true); } } 
   
-// ===== CHANNELS / GROUPS / PAGES =====
-function listenChannelsGroupsPages(){ if(!firebaseReady||!myUid) return; db.ref("clevelup/channels").on("value", snap=>{ const d=snap.val()||{}; channels=Object.entries(d).map(([id,v])=>({id,...v})); renderChannelsGroups(); }); db.ref("clevelup/groups").on("value", snap=>{ const d=snap.val()||{}; groups=Object.entries(d).map(([id,v])=>({id,...v})); renderChannelsGroups(); }); db.ref("clevelup/pages").on("value", snap=>{ const d=snap.val()||{}; pages=Object.entries(d).map(([id,v])=>({id,...v})); renderPages(); }); db.ref("clevelup/myChannels/"+myUid).on("value", snap=>{ myChannels=snap.val()||[]; renderChannelsGroups(); }); db.ref("clevelup/myGroups/"+myUid).on("value", snap=>{ myGroups=snap.val()||[]; renderChannelsGroups(); }); }
+// ===== CLEVELUP - FULLY FIXED - WHATSAPP STYLE A =====
+let myUid=null, myName="Guest", myEmail="", myPhoto="", currentUser=null;
+let channels=[], groups=[], pages=[], myChannels=[], myGroups=[];
+let currentChannel=null, currentGroup=null, currentPage=null, channelListenerRef=null;
+let notifEnabled=true;
+
+// ---------- AUTH ----------
+auth.onAuthStateChanged(async (user)=>{
+  if(user){
+    const banSnap=await db.ref("clevelup/banned/"+user.uid).once("value").catch(()=>null);
+    if(banSnap && banSnap.exists()){ alert("Your account is banned: "+(banSnap.val().reason||"")); await auth.signOut(); return; }
+    currentUser=user; myUid=user.uid; myEmail=user.email||""; myPhoto=user.photoURL||"";
+    await db.ref("clevelup/users/"+user.uid).update({uid:user.uid,email:user.email||"",displayName:user.displayName||"",photoURL:user.photoURL||"",lastLogin:Date.now()}).catch(()=>{});
+    const snap=await db.ref("clevelup/users/"+user.uid).once("value"); const profile=snap.val()||{};
+    myName=profile.name||user.displayName||user.email;
+    if(profile.photoURL) myPhoto=profile.photoURL; if(profile.avatar) myPhoto=profile.avatar;
+    notifEnabled=localStorage.getItem('clevelup_notif')!=='off';
+    const ne=document.getElementById('notifToggleText'); if(ne) ne.textContent=notifEnabled?"ON":"OFF";
+    document.getElementById('authScreen').style.display='none'; document.getElementById('app').style.display='block';
+    document.getElementById('myName').textContent=myName; document.getElementById('myNameTop').textContent=myName.split(' ')[0]; document.getElementById('myAvatar').textContent=myName.charAt(0).toUpperCase();
+    listenFirebase(); loadWallet(); listenForIncomingCalls(); listenChannelsGroupsPages(); listenGroupLives(); checkAdmin(); listenNotifications(); listenMessenger();
+    if(typeof listenFriends==='function') listenFriends();
+    searchUsers(); loadMyFriends(); loadFriendRequests();
+    if(!localStorage.getItem('clevelup_policy_accepted')) setTimeout(()=>openModal('policyModal'),1500);
+    if(notifEnabled && 'Notification' in window && Notification.permission==='default') setTimeout(()=>requestBrowserNotif(),3000);
+  } else {
+    currentUser=null; myUid=null; myName="Guest"; myEmail=""; myPhoto="";
+    document.getElementById('authScreen').style.display='block'; document.getElementById('app').style.display='none'; showLogin();
+  }
+});
+
+// ---------- SEARCH ----------
+function setSearchMode(mode){
+  const s=document.getElementById('searchBy'); if(s) s.value=mode;
+  document.querySelectorAll('.search-tab').forEach(b=>b.classList.remove('active'));
+  if(mode==='all'&&document.getElementById('tabAll')) document.getElementById('tabAll').classList.add('active');
+  if(mode==='name'&&document.getElementById('tabName')) document.getElementById('tabName').classList.add('active');
+  if(mode==='email'&&document.getElementById('tabEmail')) document.getElementById('tabEmail').classList.add('active');
+  searchUsers();
+}
+async function searchUsers(){
+  const mode=document.getElementById('searchBy')?.value||'all';
+  const q=(document.getElementById('searchInput')?.value||'').toLowerCase().trim();
+  const list=document.getElementById('searchResults'); if(!list) return;
+  list.innerHTML='<p style="text-align:center;padding:15px;color:#888;">Searching...</p>';
+  try{
+    const snap=await db.ref('clevelup/users').once('value'); const users=snap.val()||{}; let found=[];
+    Object.keys(users).forEach(uid=>{
+      if(uid===myUid) return; const u=users[uid]||{};
+      const name=(u.name||'').toLowerCase(), username=(u.username||'').toLowerCase(), email=(u.email||'').toLowerCase(), phone=(u.phone||u.phoneNumber||'').toLowerCase();
+      let m=false; if(!q) m=true; else if(mode==='name') m=name.includes(q); else if(mode==='username') m=username.includes(q); else if(mode==='email') m=email.includes(q); else if(mode==='phone') m=phone.includes(q); else if(mode==='uid') m=uid.toLowerCase().includes(q); else m=name.includes(q)||username.includes(q)||email.includes(q)||phone.includes(q)||uid.toLowerCase().includes(q);
+      if(m) found.push({uid,...u});
+    });
+    if(!found.length){ list.innerHTML='<p style="text-align:center;padding:20px;">No users found<br><small>Create 2nd account to test</small></p>'; return; }
+    list.innerHTML=found.map(u=>`<div style="display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #eee;"><img src="${u.photoURL||u.avatar||'logo.png'}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;" onerror="this.src='logo.png'"><div style="flex:1;"><b>${u.name||u.username||'User'}</b><br><small style="color:#888;">@${u.username||'user'} • ${u.email||''}</small></div><button onclick="addFriend('${u.uid}')" style="background:#0095f6;color:#fff;border:none;padding:8px 14px;border-radius:20px;">+ Add</button><button onclick="openChat('${u.uid}')" style="background:#eee;border:none;padding:8px 14px;border-radius:20px;">Chat</button></div>`).join('');
+  }catch(e){ list.innerHTML='<p style="text-align:center;color:red;">Permission Denied - Check Firebase Rules</p>'; }
+}
+
+// ---------- FRIENDS ----------
+async function addFriend(targetUid){
+  if(targetUid===myUid) return alert("You can't add yourself");
+  const ex=await db.ref(`clevelup/friends/${myUid}/${targetUid}`).once('value'); if(ex.exists()) return alert("Already friends or request sent ✓");
+  const ts=await db.ref(`clevelup/users/${targetUid}`).once('value'); const tu=ts.val()||{};
+  await db.ref(`clevelup/friendRequests/${targetUid}/${myUid}`).set({fromUid:myUid, fromName:myName, status:'pending', createdAt:Date.now()});
+  await db.ref(`clevelup/friends/${myUid}/${targetUid}`).set({uid:targetUid, name:tu.name||tu.username||'User', status:'pending', createdAt:Date.now()});
+  alert(`✅ Request sent to ${tu.name||'User'}!`); searchUsers();
+}
+async function acceptFriend(reqUid){
+  const rs=await db.ref(`clevelup/friendRequests/${myUid}/${reqUid}`).once('value'); const r=rs.val()||{};
+  await db.ref(`clevelup/friends/${myUid}/${reqUid}`).set({uid:reqUid, name:r.fromName||'Friend', status:'accepted', createdAt:Date.now()});
+  await db.ref(`clevelup/friends/${reqUid}/${myUid}`).set({uid:myUid, name:myName, status:'accepted', createdAt:Date.now()});
+  await db.ref(`clevelup/friendRequests/${myUid}/${reqUid}`).remove(); alert("✅ Friend added!");
+}
+async function rejectFriend(reqUid){ await db.ref(`clevelup/friendRequests/${myUid}/${reqUid}`).remove(); await db.ref(`clevelup/friends/${reqUid}/${myUid}`).remove(); }
+async function unfriend(fid){ if(!confirm("Remove this friend?")) return; await db.ref(`clevelup/friends/${myUid}/${fid}`).remove(); await db.ref(`clevelup/friends/${fid}/${myUid}`).remove(); }
+function loadMyFriends(){
+  const box=document.getElementById('myFriendsBox'); const cnt=document.getElementById('friendsCount'); if(!box) return;
+  db.ref(`clevelup/friends/${myUid}`).on('value', async snap=>{
+    const data=snap.val()||{}; const accepted=Object.entries(data).filter(([_,v])=>v.status==='accepted').map(([uid,v])=>({uid,...v}));
+    if(cnt) cnt.textContent=accepted.length;
+    if(!accepted.length){ box.innerHTML='<p style="text-align:center;color:#888;padding:15px;">No friends yet.<br>Search above and click + Add!</p>'; return; }
+    let html=''; for(const f of accepted){ let ui={}; try{ const s=await db.ref(`clevelup/users/${f.uid}`).once('value'); ui=s.val()||{}; }catch(e){} html+=`<div style="display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #eee;"><img src="${ui.photoURL||ui.avatar||'logo.png'}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;" onerror="this.src='logo.png'"><div style="flex:1;"><b>${f.name||ui.name||'Friend'}</b><br><small style="color:#888;">@${ui.username||'user'}</small><br><small style="color:#25D366;">● Friends ✓</small></div><button onclick="openChat('${f.uid}')" style="background:#0095f6;color:#fff;border:none;padding:8px 14px;border-radius:20px;">Chat</button><button onclick="unfriend('${f.uid}')" style="background:#ffebee;color:#d32f2f;border:none;padding:8px 14px;border-radius:20px;">Remove</button></div>`; } box.innerHTML=html;
+  });
+}
+function loadFriendRequests(){
+  const box=document.getElementById('friendRequestsBox'); if(!box) return;
+  db.ref(`clevelup/friendRequests/${myUid}`).on('value', snap=>{
+    const reqs=snap.val()||{}; if(!Object.keys(reqs).length){ box.innerHTML='<p style="text-align:center;color:#888;">No friend requests</p>'; return; }
+    box.innerHTML=Object.keys(reqs).map(uid=>{ const r=reqs[uid]; return `<div style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #eee;"><b style="flex:1;">${r.fromName} sent request</b><button onclick="acceptFriend('${uid}')" style="background:#25D366;color:#fff;border:none;padding:8px 14px;border-radius:20px;">Accept</button><button onclick="rejectFriend('${uid}')" style="background:#eee;border:none;padding:8px 14px;border-radius:20px;">Reject</button></div>`; }).join('');
+  });
+}
+// ---------- REACT ----------
+async function reactToMsg(type, parentId, msgId, emoji){
+  const ref=db.ref(`clevelup/${type}/${parentId}/msgs/${msgId}/reactions/${myUid}`);
+  const snap=await ref.once('value');
+  if(snap.exists() && snap.val()===emoji) await ref.remove(); else await ref.set(emoji);
+}
+function renderReactions(reactions){
+  if(!reactions) return '';
+  const counts={}; Object.values(reactions).forEach(e=> counts[e]=(counts[e]||0)+1);
+  return `<div style="margin-top:5px;">${Object.entries(counts).map(([e,c])=>`<span style="background:#f0f0f0;padding:3px 8px;border-radius:15px;font-size:13px;margin-right:4px;">${e} ${c}</span>`).join('')}</div>`;
+}
+
+// ---------- LISTEN CHANNELS/GROUPS/PAGES ----------
+function listenChannelsGroupsPages(){
+  if(!firebaseReady||!myUid) return;
+  db.ref("clevelup/channels").on("value", snap=>{ const d=snap.val()||{}; channels=Object.entries(d).map(([id,v])=>({id,...v})); renderChannelsGroups(); });
+  db.ref("clevelup/groups").on("value", snap=>{ const d=snap.val()||{}; groups=Object.entries(d).map(([id,v])=>({id,...v})); renderChannelsGroups(); });
+  db.ref("clevelup/pages").on("value", snap=>{ const d=snap.val()||{}; pages=Object.entries(d).map(([id,v])=>({id,...v})); renderPages(); });
+  db.ref("clevelup/myChannels/"+myUid).on("value", snap=>{ const v=snap.val()||[]; myChannels=Array.isArray(v)?v:Object.values(v); renderChannelsGroups(); });
+  db.ref("clevelup/myGroups/"+myUid).on("value", snap=>{ const v=snap.val()||[]; myGroups=Array.isArray(v)?v:Object.values(v); renderChannelsGroups(); });
+}
+
+// ---------- CHANNELS - ONLY CREATOR POST, OTHERS VIEW + REACT ----------
 async function createChannel(){ const n=prompt("Channel Name?"); if(!n) return; await db.ref("clevelup/channels").push({name:n, members:1, live:false, viewers:0, desc:"New channel by "+myName, creatorUid:myUid, creatorName:myName, createdAt:Date.now()}); alert("✅ Channel Created!"); }
-async function joinChannel(id){ const isJoined=myChannels.includes(id); let next=isJoined?myChannels.filter(x=>x!==id):[...myChannels,id]; await db.ref("clevelup/myChannels/"+myUid).set(next); }
-function renderChannelsGroups(){ const cl=document.getElementById('channelsList'); if(cl){ cl.innerHTML=""; if(!channels.length) cl.textContent="No channels yet."; channels.forEach(c=>{ const d=document.createElement("div"); d.className="card"; const b=document.createElement("b"); b.textContent=c.name; const desc=document.createElement("div"); desc.textContent=(c.desc||"")+" • 👥 "+(c.members||1)+(c.live?" • 🔴 LIVE":""); const btn=document.createElement("button"); const joined=myChannels.includes(c.id); btn.textContent=joined?"Joined ✓":"Join"; btn.style.background=joined?"#eee":"#0095f6"; btn.style.color=joined?"#333":"#fff"; btn.onclick=()=>joinChannel(c.id); d.append(b,desc,btn); cl.appendChild(d); }); } const gl=document.getElementById('groupsList'); if(gl){ gl.innerHTML=""; if(!groups.length) gl.textContent="No groups yet."; groups.forEach(g=>{ const d=document.createElement("div"); d.className="card"; const b=document.createElement("b"); b.textContent=g.name; const desc=document.createElement("div"); desc.textContent=(g.desc||"")+" • 👥 "+(g.members||1); const openBtn=document.createElement("button"); openBtn.textContent="💬 Open"; openBtn.style.background="#25D366"; openBtn.style.color="#fff"; openBtn.onclick=()=>openGroupChat(g); d.append(b,desc,openBtn); gl.appendChild(d); }); } const lc=document.getElementById('liveChannelsList'); if(lc){ lc.innerHTML=""; const live=channels.filter(c=>c.live); if(!live.length) lc.textContent="No channel live now."; live.forEach(c=>{ const p=document.createElement("p"); p.textContent="🔴 "+c.name+" • 👀 "+(c.viewers||0); lc.appendChild(p); }); } }
+async function joinChannel(id){ const isJoined=myChannels.includes(id); let next=isJoined?myChannels.filter(x=>x!==id):[...myChannels,id]; await db.ref("clevelup/myChannels/"+myUid).set(next); await db.ref("clevelup/channels/"+id+"/members").transaction(c=> isJoined?Math.max(1,(c||1)-1):(c||1)+1); }
+function openChannel(cOrId, name){
+  let c; if(typeof cOrId==='object'){ c=cOrId; } else { c=channels.find(x=>x.id===cOrId)||{id:cOrId, name:name||'Channel'}; }
+  currentChannel=c;
+  document.getElementById('channelWindow').style.display='block';
+  document.getElementById('channelChatName').textContent="📢 "+c.name;
+  document.getElementById('channelChatInfo').textContent=(c.desc||"")+" • 👥 "+(c.members||1);
+  const isCreator=(c.creatorUid===myUid);
+  const pb=document.getElementById('channelPostBox'); if(pb) pb.style.display=isCreator?'flex':'none';
+  const vo=document.getElementById('channelViewOnly'); if(vo) vo.style.display=isCreator?'none':'block';
+  document.getElementById('channelMsgs').innerHTML='<p style="text-align:center;">Loading live...</p>';
+  if(channelListenerRef) channelListenerRef.off();
+  channelListenerRef=db.ref(`clevelup/channels/${c.id}/msgs`);
+  channelListenerRef.on("value", snap=>{
+    const data=snap.val()||{}; const msgs=Object.entries(data).map(([id,m])=>({id,...m})).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+    const box=document.getElementById('channelMsgs');
+    if(!msgs.length){ box.innerHTML="<p style='text-align:center;color:#888;'>No posts yet. Creator go post soon!</p>"; return; }
+    box.innerHTML=msgs.map(m=>`<div style="padding:12px;border-bottom:1px solid #f0f0f0;"><b>${m.fromName||'Creator'}</b> <small style="color:#888;">${new Date(m.createdAt||Date.now()).toLocaleTimeString()}</small><div style="margin:6px 0;">${m.text||''}</div>${renderReactions(m.reactions)}<div style="display:flex;gap:6px;"><button onclick="reactToMsg('channels','${c.id}','${m.id}','❤️')" style="border:none;background:#fff;cursor:pointer;">❤️</button><button onclick="reactToMsg('channels','${c.id}','${m.id}','🔥')" style="border:none;background:#fff;cursor:pointer;">🔥</button><button onclick="reactToMsg('channels','${c.id}','${m.id}','👍')" style="border:none;background:#fff;cursor:pointer;">👍</button><button onclick="reactToMsg('channels','${c.id}','${m.id}','😂')" style="border:none;background:#fff;cursor:pointer;">😂</button></div></div>`).join('');
+    box.scrollTop=box.scrollHeight;
+  });
+  db.ref(`clevelup/channels/${c.id}/viewers`).transaction(v=>(v||0)+1);
+}
+async function sendChannelMsg(){
+  if(!currentChannel) return;
+  if(currentChannel.creatorUid!==myUid) return alert("⛔ Only channel creator can post. You can view & react only.");
+  const inp=document.getElementById('channelInput'); const t=inp.value.trim(); if(!t) return;
+  await db.ref(`clevelup/channels/${currentChannel.id}/msgs`).push({fromUid:myUid, fromName:myName, text:t, createdAt:Date.now()}); inp.value='';
+}
+function closeChannelChat(){ if(currentChannel) db.ref(`clevelup/channels/${currentChannel.id}/viewers`).transaction(v=>Math.max(0,(v||1)-1)); if(channelListenerRef) channelListenerRef.off(); document.getElementById('channelWindow').style.display='none'; currentChannel=null; }
+async function toggleLive(id){ const c=channels.find(x=>x.id===id); if(!c) return; const nl=!c.live; await db.ref(`clevelup/channels/${id}`).update({live:nl, viewers:nl?1:0}); if(nl) openChannel({...c, live:true}); alert(nl?"🔴 You are LIVE!":"⚫ Live stopped"); }
+
+// ---------- GROUPS - EVERYBODY POST + REACT ----------
 async function createGroup(){ const n=prompt("Group Name?"); if(!n) return; const ref=await db.ref("clevelup/groups").push({name:n, members:1, desc:"New group by "+myName, creatorUid:myUid, createdAt:Date.now()}); await db.ref(`clevelup/groups/${ref.key}/msgs`).push({from:"System", fromName:"System", text:"Group created 🎉", createdAt:Date.now()}); await db.ref("clevelup/myGroups/"+myUid).set([...myGroups, ref.key]); alert("✅ Group Created!"); }
-function openGroupChat(g){ currentGroup=g; document.getElementById('groupWindow').style.display='block'; document.getElementById('groupChatName').textContent="👥 "+g.name; document.getElementById('groupChatInfo').textContent=(g.members||1)+" members • "+(g.desc||""); db.ref(`clevelup/groups/${g.id}/msgs`).off(); db.ref(`clevelup/groups/${g.id}/msgs`).on("value", snap=>{ const data=snap.val()||{}; const msgs=Object.values(data).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); const box=document.getElementById('groupMsgs'); box.innerHTML=""; msgs.forEach(m=>{ const d=document.createElement("div"); d.style.textAlign=m.fromUid===myUid?"right":"left"; d.textContent=`${m.fromName||m.from}: ${m.text}`; box.appendChild(d); }); }); }
+function openGroupChat(g){
+  currentGroup=g; document.getElementById('groupWindow').style.display='block'; document.getElementById('groupChatName').textContent="👥 "+g.name; document.getElementById('groupChatInfo').textContent=(g.members||1)+" members • "+(g.desc||"");
+  db.ref(`clevelup/groups/${g.id}/msgs`).off();
+  db.ref(`clevelup/groups/${g.id}/msgs`).on("value", snap=>{
+    const data=snap.val()||{}; const msgs=Object.entries(data).map(([id,m])=>({id,...m})).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+    const box=document.getElementById('groupMsgs'); box.innerHTML="";
+    msgs.forEach(m=>{
+      const d=document.createElement("div"); d.style.padding="10px"; d.style.borderBottom="1px solid #f0f0f0"; d.style.textAlign=m.fromUid===myUid?"right":"left";
+      d.innerHTML=`<b>${m.fromName||m.from}</b> <small style="color:#888;">${new Date(m.createdAt||Date.now()).toLocaleTimeString()}</small><div>${m.text||''}</div>${renderReactions(m.reactions)}<div style="display:flex;gap:6px;justify-content:${m.fromUid===myUid?'flex-end':'flex-start'};"><button onclick="reactToMsg('groups','${g.id}','${m.id}','❤️')" style="border:none;background:#fff;">❤️</button><button onclick="reactToMsg('groups','${g.id}','${m.id}','🔥')" style="border:none;background:#fff;">🔥</button><button onclick="reactToMsg('groups','${g.id}','${m.id}','👍')" style="border:none;background:#fff;">👍</button><button onclick="reactToMsg('groups','${g.id}','${m.id}','😂')" style="border:none;background:#fff;">😂</button></div>`;
+      box.appendChild(d);
+    }); box.scrollTop=box.scrollHeight;
+  });
+}
 async function sendGroupMsg(){ const inp=document.getElementById('groupInput'); const t=inp.value.trim(); if(!t||!currentGroup) return; await db.ref(`clevelup/groups/${currentGroup.id}/msgs`).push({fromUid:myUid, fromName:myName, text:t, createdAt:Date.now()}); inp.value=''; }
 function closeGroupChat(){ document.getElementById('groupWindow').style.display='none'; currentGroup=null; }
-async function createPage(){ const n=document.getElementById('newPageName').value.trim(); if(!n) return alert("Enter page name"); const cat=document.getElementById('newPageCat').value; await db.ref("clevelup/pages").push({name:n, cat, followers:1, emoji:"📄", desc:"New page by "+myName, followedBy:{[myUid]:true}, creatorUid:myUid, createdAt:Date.now()}); document.getElementById('newPageName').value=""; alert("✅ Page Created!"); }
-async function followPage(id){ const page=pages.find(p=>p.id===id); if(!page) return; const already=page.followedBy && page.followedBy[myUid]; const ref=db.ref(`clevelup/pages/${id}/followedBy/${myUid}`); if(already){ await ref.remove(); await db.ref(`clevelup/pages/${id}/followers`).transaction(c=>(c||1)-1); } else { await ref.set(true); await db.ref(`clevelup/pages/${id}/followers`).transaction(c=>(c||0)+1); try{ const token=await auth.currentUser.getIdToken(); await fetch(BACKEND_URL+"/api/notify",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({toUid:page.creatorUid,title:"👤 New Follower",body:`${myName} followed your page ${page.name}`,type:"follow"})}); }catch(e){} } }
-function renderPages(){ const box=document.getElementById('pagesList'); if(!box) return; box.innerHTML=""; if(!pages.length) box.textContent="No pages yet."; pages.forEach(p=>{ const d=document.createElement("div"); d.className="card"; const b=document.createElement("b"); b.textContent=p.emoji+" "+p.name+" ✅"; const meta=document.createElement("div"); meta.textContent=`${p.cat} • ${(p.followers||0).toLocaleString()} followers • ${p.desc||""}`; const btn=document.createElement("button"); const followed=p.followedBy && p.followedBy[myUid]; btn.textContent=followed?"Following ✓":"Follow"; btn.style.background=followed?"#eee":"#0095f6"; btn.style.color=followed?"#333":"#fff"; btn.onclick=()=>followPage(p.id); d.append(b,meta,btn); box.appendChild(d); }); const prev=document.getElementById('pagesPreview'); if(prev){ prev.innerHTML=""; pages.slice(0,3).forEach(p=>{ const d=document.createElement("div"); d.textContent=`${p.emoji} ${p.name} • ${p.followers||0}`; prev.appendChild(d); }); } }
-// ===== FIXED LIVE CHANNELS - Active Updates, No Refresh =====
-let currentChannelId = null;
-let channelPostsListener = null;
-
-function loadChannelsLive(){
-  const list = document.getElementById('channelList');
-  if(!list) return;
-  // LIVE listener for channel list
-  db.ref('clevelup/channels').on('value', (snap)=>{
-    const channels = snap.val() || {};
-    if(Object.keys(channels).length === 0){
-      list.innerHTML = '<p style="text-align:center;padding:20px;">No channels yet. Create one!</p>';
-      return;
-    }
-    list.innerHTML = Object.keys(channels).map(id=>{
-      const c = channels[id];
-      const postCount = c.posts ? Object.keys(c.posts).length : 0;
-      const lastPost = c.posts ? Object.values(c.posts).sort((a,b)=>(a.time||0)-(b.time||0)).pop() : null;
-      return `
-        <div onclick="openChannel('${id}','${(c.name||'Channel').replace(/'/g,"")}')" style="padding:14px;border-bottom:1px solid #eee;cursor:pointer;background:#fff;">
-          <b>📢 ${c.name || 'Channel'}</b> <span style="color:red;font-size:12px;">● LIVE</span><br>
-          <small style="color:#888;">${c.desc || ''}</small><br>
-          <small style="color:#555;">${postCount} posts ${lastPost ? '• Last: ' + (lastPost.text||'').substring(0,30) : ''}</small>
-        </div>
-      `;
-    }).join('');
-  });
-}
-
-function openChannel(channelId, channelName){
-  currentChannelId = channelId;
-  const title = document.getElementById('channelTitle');
-  if(title) title.innerText = channelName;
-  const box = document.getElementById('channelPosts');
-  if(box) box.innerHTML = '<p style="text-align:center;">Loading live...</p>';
-
-  // Stop old listener
-  if(channelPostsListener) db.ref('clevelup/channels/' + currentChannelId + '/posts').off();
-
-  // START LIVE LISTENER - This is the fix
-  db.ref('clevelup/channels/' + currentChannelId + '/posts').on('value', (snap)=>{
-    const posts = snap.val() || {};
-    if(!box) return;
-    if(Object.keys(posts).length === 0){
-      box.innerHTML = '<p style="text-align:center;padding:20px;">No posts yet. Be the first!</p>';
-      return;
-    }
-    const sorted = Object.keys(posts).map(id=>({id, ...posts[id]})).sort((a,b)=>(a.time||0)-(b.time||0));
-    box.innerHTML = sorted.map(p=>`
-      <div style="padding:12px;border-bottom:1px solid #eee;">
-        <b>${p.by || 'User'}</b> <small style="color:#888;">${new Date(p.time||Date.now()).toLocaleTimeString()}</small>
-        <div style="margin-top:4px;">${p.text || ''}</div>
-        ${p.image ? `<img src="${p.image}" style="width:100%;border-radius:10px;margin-top:8px;">` : ''}
-      </div>
-    `).join('');
-    box.scrollTop = box.scrollHeight;
-  });
-}
-
-async function postToChannel(){
-  const input = document.getElementById('channelInput');
-  const text = input.value.trim();
-  if(!text || !currentChannelId){
-    alert('Select a channel first');
-    return;
-  }
-  await db.ref('clevelup/channels/' + currentChannelId + '/posts').push({
-    text: text,
-    by: currentUser.displayName || currentUser.email || 'User',
-    uid: currentUser.uid,
-    time: Date.now()
-  });
-  input.value = '';
-  // No refresh needed - listener go update am
-}
-
-async function createChannel(){
-  const name = prompt('Channel name? e.g Football News');
-  if(!name) return;
-  const desc = prompt('Channel description?') || '';
-  await db.ref('clevelup/channels').push({
-    name: name,
-    desc: desc,
-    createdBy: currentUser.uid,
-    createdAt: Date.now()
-  });
-  }
   
-// ===== GO LIVE / CALLS / GROUP LIVE =====
-async function goLive(){ try{ liveStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true}); const v=document.getElementById('liveVideo'); v.srcObject=liveStream; v.style.display='block'; document.getElementById('liveStatus').textContent="🔴 YOU ARE LIVE NOW!"; document.getElementById('stopLiveBtn').style.display='inline-block'; if(myUid) await db.ref("clevelup/live/"+myUid).set({name:myName,live:true,startedAt:Date.now()}); }catch(e){ document.getElementById('liveStatus').textContent="🔴 Live blocked: "+e.message; } }
-async function stopLive(){ if(liveStream) liveStream.getTracks().forEach(t=>t.stop()); document.getElementById('liveVideo').style.display='none'; document.getElementById('liveStatus').textContent="Live Ended"; document.getElementById('stopLiveBtn').style.display='none'; if(myUid) await db.ref("clevelup/live/"+myUid).remove(); }
-function setCallStatus(t){ document.getElementById('callStatus').textContent=t; }
-async function getLocalMedia(type){ if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; } localStream=await navigator.mediaDevices.getUserMedia({video:type==="video", audio:true}); document.getElementById('localVideo').srcObject=localStream; return localStream; }
-function createPeerConnection(chatId){ pc=new RTCPeerConnection(ICE_SERVERS); remoteStream=new MediaStream(); document.getElementById('remoteVideo').srcObject=remoteStream; localStream.getTracks().forEach(track=>pc.addTrack(track, localStream)); pc.ontrack=(e)=>{ e.streams[0].getTracks().forEach(t=>remoteStream.addTrack(t)); }; pc.onicecandidate=(e)=>{ if(e.candidate){ db.ref(`clevelup/calls/${chatId}/candidates/${myUid}`).push(e.candidate.toJSON()); } }; pc.onconnectionstatechange=()=>{ setCallStatus("Call: "+pc.connectionState); if(pc.connectionState==="disconnected"||pc.connectionState==="failed") endCall(); }; return pc; }
-async function startCall(type){ if(!currentChatUid) return alert("Open a chat first"); currentCallType=type; const chatId=chatIdFor(myUid,currentChatUid); currentCallChatId=chatId; try{ await getLocalMedia(type); createPeerConnection(chatId); listenForCallForChat(chatId); const offer=await pc.createOffer(); await pc.setLocalDescription(offer); await db.ref(`clevelup/calls/${chatId}`).set({fromUid:myUid,fromName:myName,toUid:currentChatUid,type,offer:{type:offer.type,sdp:offer.sdp},status:"calling",at:Date.now()}); setCallStatus("📞 Calling "+currentChatName+"..."); showSection('liveSec'); try{ const token=await auth.currentUser.getIdToken(); await fetch(BACKEND_URL+"/api/notify",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({toUid:currentChatUid,title:"📞 Incoming Call",body:`${myName} is calling you (${type})`,type:"call",chatId})}); }catch(e){} }catch(e){ setCallStatus("Call failed: "+e.message); } }
-function listenForCallForChat(chatId){ if(callListenerOn) return; callListenerOn=true; db.ref("clevelup/calls").on("value", async (snap)=>{ const all=snap.val()||{}; for(const [cid, call] of Object.entries(all)){ if(!call) continue; if(call.toUid===myUid && call.offer && !call.answer && cid===chatIdFor(myUid, call.fromUid)){ if(!pendingOffer){ pendingOffer={chatId:cid, call}; document.getElementById('incomingCallText').textContent=`📞 Incoming ${call.type} call from ${call.fromName}`; document.getElementById('incomingCallBox').style.display='block'; setCallStatus("Incoming call from "+call.fromName); showSection('liveSec'); } } if(call.fromUid===myUid && call.answer && pc && !pc.currentRemoteDescription){ try{ await pc.setRemoteDescription(new RTCSessionDescription(call.answer)); setCallStatus("✅ Connected"); }catch(e){} } } }); db.ref("clevelup/calls").on("child_added", (snap)=>{ const cid=snap.key; db.ref(`clevelup/calls/${cid}/candidates`).on("child_added", (cSnap)=>{ const senderUid=cSnap.key; if(senderUid===myUid) return; cSnap.forEach(child=>{ const cand=child.val(); if(cand && pc){ pc.addIceCandidate(new RTCIceCandidate(cand)).catch(()=>{}); } }); }); }); }
-function listenForIncomingCalls(){ db.ref("clevelup/calls").on("value", async (snap)=>{ const all=snap.val()||{}; for(const [cid, call] of Object.entries(all)){ if(call && call.toUid===myUid && call.offer && !call.answer){ if(!pendingOffer){ pendingOffer={chatId:cid, call}; currentCallChatId=cid; currentCallType=call.type||"video"; currentChatUid=call.fromUid; currentChatName=call.fromName; document.getElementById('incomingCallText').textContent=`📞 Incoming ${call.type} call from ${call.fromName}`; document.getElementById('incomingCallBox').style.display='block'; setCallStatus("Incoming call from "+call.fromName); } } if(call && call.fromUid===myUid && call.answer && pc && !pc.currentRemoteDescription){ try{ await pc.setRemoteDescription(new RTCSessionDescription(call.answer)); setCallStatus("✅ Connected"); }catch(e){} } } }); }
-async function answerCall(){ if(!pendingOffer) return alert("No incoming call"); const {chatId, call}=pendingOffer; currentCallChatId=chatId; currentCallType=call.type||"video"; document.getElementById('incomingCallBox').style.display='none'; try{ await getLocalMedia(currentCallType); createPeerConnection(chatId); listenForCallForChat(chatId); await pc.setRemoteDescription(new RTCSessionDescription(call.offer)); const answer=await pc.createAnswer(); await pc.setLocalDescription(answer); await db.ref(`clevelup/calls/${chatId}/answer`).set({type:answer.type, sdp:answer.sdp}); await db.ref(`clevelup/calls/${chatId}/status`).set("connected"); setCallStatus("✅ Connected with "+call.fromName); pendingOffer=null; showSection('liveSec'); }catch(e){ setCallStatus("Answer failed: "+e.message); } }
-async function endCall(){ try{ if(pc){ pc.close(); pc=null; } if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; } document.getElementById('localVideo').srcObject=null; document.getElementById('remoteVideo').srcObject=null; document.getElementById('incomingCallBox').style.display='none'; pendingOffer=null; if(currentCallChatId) await db.ref(`clevelup/calls/${currentCallChatId}`).remove(); currentCallChatId=null; setCallStatus("Call Ended"); }catch(e){} }
-async function startGroupLive(){ if(!myUid) return alert("Login first"); try{ groupLiveStream=await navigator.mediaDevices.getUserMedia({video:true, audio:true}); document.getElementById('liveVideo').srcObject=groupLiveStream; document.getElementById('liveVideo').style.display='block'; document.getElementById('liveStatus').textContent="🔴 YOU ARE LIVE - Group can watch"; document.getElementById('stopLiveBtn').style.display='inline-block'; isGroupBroadcaster=true; const ref=await db.ref("clevelup/groupLive").push({broadcasterUid:myUid, broadcasterName:myName, live:true, startedAt:Date.now(), viewers:0}); groupLiveId=ref.key; document.getElementById('groupLiveStatus').textContent="🔴 You are broadcasting"; db.ref(`clevelup/groupLive/${groupLiveId}/requests`).on("child_added", async (snap)=>{ const viewerUid=snap.key; const req=snap.val(); if(!req||!req.offer) return; const pcB=new RTCPeerConnection(ICE_SERVERS); groupLivePCs[viewerUid]=pcB; groupLiveStream.getTracks().forEach(t=>pcB.addTrack(t, groupLiveStream)); pcB.onicecandidate=(e)=>{ if(e.candidate) db.ref(`clevelup/groupLive/${groupLiveId}/answers/${viewerUid}/candidates`).push(e.candidate.toJSON()); }; await pcB.setRemoteDescription(new RTCSessionDescription(req.offer)); const answer=await pcB.createAnswer(); await pcB.setLocalDescription(answer); await db.ref(`clevelup/groupLive/${groupLiveId}/answers/${viewerUid}`).set({type:answer.type, sdp:answer.sdp}); }); }catch(e){ alert("Group live failed: "+e.message); } }
-async function stopGroupLive(){ if(groupLiveStream) groupLiveStream.getTracks().forEach(t=>t.stop()); groupLiveStream=null; isGroupBroadcaster=false; Object.values(groupLivePCs).forEach(p=>{try{p.close()}catch(e){}}); groupLivePCs={}; if(groupLiveId) await db.ref("clevelup/groupLive/"+groupLiveId).remove(); groupLiveId=null; document.getElementById('groupLiveStatus').textContent="Live ended"; document.getElementById('liveVideo').style.display='none'; }
-async function watchGroupLive(){ const snap=await db.ref("clevelup/groupLive").once("value"); const all=snap.val()||{}; const firstId=Object.keys(all)[0]; if(!firstId) return alert("No group live now"); groupLiveId=firstId; const pcV=new RTCPeerConnection(ICE_SERVERS); groupLiveViewerPC=pcV; const remote=new MediaStream(); document.getElementById('groupLiveVideo').srcObject=remote; document.getElementById('groupLiveVideo').style.display='block'; pcV.ontrack=(e)=>{ e.streams[0].getTracks().forEach(t=>remote.addTrack(t)); }; const stream=await navigator.mediaDevices.getUserMedia({video:false,audio:true}).catch(()=>null); if(stream) stream.getTracks().forEach(t=>pcV.addTrack(t,stream)); const offer=await pcV.createOffer(); await pcV.setLocalDescription(offer); await db.ref(`clevelup/groupLive/${groupLiveId}/requests/${myUid}`).set({offer:{type:offer.type,sdp:offer.sdp}}); db.ref(`clevelup/groupLive/${groupLiveId}/answers/${myUid}`).on("value", async s=>{ const ans=s.val(); if(ans && ans.sdp && !pcV.currentRemoteDescription){ try{ await pcV.setRemoteDescription(new RTCSessionDescription(ans)); document.getElementById('groupLiveStatus').textContent="👀 Watching live"; }catch(e){} } }); document.getElementById('groupLiveStatus').textContent="👀 Connecting to live..."; }
-async function leaveGroupLive(){ if(groupLiveViewerPC){ try{groupLiveViewerPC.close()}catch(e){} groupLiveViewerPC=null; } if(groupLiveId && !isGroupBroadcaster) await db.ref(`clevelup/groupLive/${groupLiveId}/requests/${myUid}`).remove().catch(()=>{}); document.getElementById('groupLiveVideo').style.display='none'; document.getElementById('groupLiveStatus').textContent="Left live"; }
-async function sendGroupLiveChat(){ const inp=document.getElementById('groupLiveChatInput'); const t=inp.value.trim(); if(!t||!groupLiveId) return alert("No live to comment on"); await db.ref(`clevelup/groupLive/${groupLiveId}/chat`).push({fromName:myName,text:t,at:Date.now()}); inp.value=''; }
-function listenGroupLives(){ db.ref("clevelup/groupLive").on("value", snap=>{ const all=snap.val()||{}; const box=document.getElementById('groupLiveList'); if(!box) return; box.innerHTML=""; if(!Object.keys(all).length) box.textContent="No group live now."; Object.entries(all).forEach(([id,v])=>{ const d=document.createElement("div"); d.className="card"; const b=document.createElement("b"); b.textContent=`🔴 ${v.broadcasterName} is LIVE • 👀 ${v.viewers||0}`; const btn=document.createElement("button"); btn.textContent="Watch"; btn.onclick=()=>watchGroupLive(); d.append(b,btn); box.appendChild(d); }); const chatBox=document.getElementById('groupLiveChat'); if(chatBox && groupLiveId && all[groupLiveId]?.chat){ chatBox.innerHTML=""; Object.values(all[groupLiveId].chat).forEach(m=>{ const d=document.createElement("div"); d.textContent=`${m.fromName}: ${m.text}`; chatBox.appendChild(d); }); } }); }
-
+// ---------- PAGES - ONLY CREATOR POST, OTHERS FOLLOW + COMMENT ----------
+async function createPage(){ const n=document.getElementById('newPageName').value.trim(); if(!n) return alert("Enter page name"); const cat=document.getElementById('newPageCat').value; await db.ref("clevelup/pages").push({name:n, cat, followers:1, emoji:"📄", desc:"New page by "+myName, followedBy:{[myUid]:true}, creatorUid:myUid, createdAt:Date.now()}); document.getElementById('newPageName').value=""; alert("✅ Page Created!"); }
+async function followPage(id){ const page=pages.find(p=>p.id===id); if(!page) return; const already=page.followedBy && page.followedBy[myUid]; const ref=db.ref(`clevelup/pages/${id}/followedBy/${myUid}`); if(already){ await ref.remove(); await db.ref(`clevelup/pages/${id}/followers`).transaction(c=>(c||1)-1); } else { await ref.set(true); await db.ref(`clevelup/pages/${id}/followers`).transaction(c=>(c||0)+1); } }
+function renderPages(){
+  const box=document.getElementById('pagesList'); if(!box) return; box.innerHTML=""; if(!pages.length) box.textContent="No pages yet.";
+  pages.forEach(p=>{ const d=document.createElement("div"); d.className="card"; d.style.cursor="pointer"; const b=document.createElement("b"); b.textContent=p.emoji+" "+p.name+" ✅"; const meta=document.createElement("div"); meta.textContent=`${p.cat} • ${(p.followers||0).toLocaleString()} followers • ${p.desc||""}`; const btn=document.createElement("button"); const followed=p.followedBy && p.followedBy[myUid]; btn.textContent=followed?"Following ✓":"Follow"; btn.style.background=followed?"#eee":"#0095f6"; btn.style.color=followed?"#333":"#fff"; btn.onclick=(e)=>{ e.stopPropagation(); followPage(p.id); }; d.onclick=()=>openPage(p); d.append(b,meta,btn); box.appendChild(d); });
+}
+function openPage(p){
+  currentPage=p; document.getElementById('pageWindow').style.display='block';
+  document.getElementById('pageViewName').textContent=(p.emoji||"📄")+" "+p.name+" ✅";
+  document.getElementById('pageViewInfo').textContent=`${p.cat} • ${(p.followers||0)} followers • ${p.desc||""}`;
+  const isCreator=(p.creatorUid===myUid);
+  const pb=document.getElementById('pagePostBox'); if(pb) pb.style.display=isCreator?'flex':'none';
+  const fb=document.getElementById('pageFollowBtn'); if(fb){ const followed=p.followedBy && p.followedBy[myUid]; fb.textContent=followed?"Following ✓":"Follow"; fb.style.background=followed?"#eee":"#0095f6"; fb.style.color=followed?"#333":"#fff"; }
+  db.ref(`clevelup/pages/${p.id}/msgs`).off();
+  db.ref(`clevelup/pages/${p.id}/msgs`).on("value", snap=>{
+    const data=snap.val()||{}; const posts=Object.entries(data).map(([id,m])=>({id,...m})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    const box=document.getElementById('pagePosts');
+    if(!posts.length){ box.innerHTML="<p style='text-align:center;color:#888;'>No posts yet.</p>"; return; }
+    box.innerHTML=posts.map(m=>`<div style="border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:12px;"><b>${m.fromName}</b> <small style="color:#888;">${new Date(m.createdAt||Date.now()).toLocaleString()}</small><div style="margin:8px 0;">${m.text}</div>${renderReactions(m.reactions)}<div style="display:flex;gap:6px;"><button onclick="reactToMsg('pages','${p.id}','${m.id}','❤️')" style="border:none;background:#fff;">❤️</button><button onclick="reactToMsg('pages','${p.id}','${m.id}','🔥')" style="border:none;background:#fff;">🔥</button><button onclick="reactToMsg('pages','${p.id}','${m.id}','👍')" style="border:none;background:#fff;">👍</button></div><div style="margin-top:10px;background:#f9f9f9;padding:8px;border-radius:10px;">${m.comments ? Object.values(m.comments).map(c=>`<div><b>${c.fromName}:</b> ${c.text}</div>`).join('') : '<small style="color:#888;">No comments yet</small>'}</div><div style="display:flex;gap:6px;margin-top:8px;"><input id="comment-${m.id}" placeholder="Add comment..." style="flex:1;padding:8px;border-radius:20px;border:1px solid #ddd;"><button onclick="commentOnPagePost('${p.id}','${m.id}')" style="padding:8px 14px;border-radius:20px;border:none;background:#0095f6;color:#fff;">Comment</button></div></div>`).join('');
+  });
+}
+async function sendPagePost(){ if(!currentPage) return; if(currentPage.creatorUid!==myUid) return alert("⛔ Only page owner can post."); const inp=document.getElementById('pagePostInput'); const t=inp.value.trim(); if(!t) return; await db.ref(`clevelup/pages/${currentPage.id}/msgs`).push({fromUid:myUid, fromName:myName, text:t, createdAt:Date.now()}); inp.value=''; }
+async function commentOnPagePost(pageId, postId){ const inp=document.getElementById('comment-'+postId); const t=inp.value.trim(); if(!t) return; await db.ref(`clevelup/pages/${pageId}/msgs/${postId}/comments`).push({fromUid:myUid, fromName:myName, text:t, createdAt:Date.now()}); inp.value=''; }
+async function followCurrentPage(){ if(currentPage) followPage(currentPage.id); }
+f
+  // ---------- RENDER CHANNELS + GROUPS ----------
+function renderChannelsGroups(){
+  const cl=document.getElementById('channelsList'); if(cl){ cl.innerHTML=""; if(!channels.length) cl.textContent="No channels yet."; channels.forEach(c=>{ const d=document.createElement("div"); d.className="card"; const b=document.createElement("b"); b.textContent=c.name; const desc=document.createElement("div"); desc.textContent=(c.desc||"")+" • 👥 "+(c.members||1)+(c.live?" • 🔴 LIVE":""); const openBtn=document.createElement("button"); openBtn.textContent="👀 Open"; openBtn.style.background="#0095f6"; openBtn.style.color="#fff"; openBtn.onclick=()=>openChannel(c); const jBtn=document.createElement("button"); const joined=myChannels.includes(c.id); jBtn.textContent=joined?"Joined ✓":"Join"; jBtn.style.background=joined?"#eee":"#25D366"; jBtn.style.color=joined?"#333":"#fff"; jBtn.onclick=()=>joinChannel(c.id); d.append(b,desc,openBtn,jBtn); if(c.creatorUid===myUid){ const liveBtn=document.createElement("button"); liveBtn.textContent=c.live?"⏹️ Stop Live":"🔴 Go Live"; liveBtn.style.background=c.live?"#ff3b30":"#ff9500"; liveBtn.style.color="#fff"; liveBtn.onclick=()=>toggleLive(c.id); d.appendChild(liveBtn); } cl.appendChild(d); }); }
+  const gl=document.getElementById('groupsList'); if(gl){ gl.innerHTML=""; if(!groups.length) gl.textContent="No groups yet."; groups.forEach(g=>{ const d=document.createElement("div"); d.className="card"; const b=document.createElement("b"); b.textContent=g.name; const desc=document.createElement("div"); desc.textContent=(g.desc||"")+" • 👥 "+(g.members||1); const openBtn=document.createElement("button"); openBtn.textContent="💬 Open"; openBtn.style.background="#25D366"; openBtn.style.color="#fff"; openBtn.onclick=()=>openGroupChat(g); d.append(b,desc,openBtn); gl.appendChild(d); }); }
+  const lc=document.getElementById('liveChannelsList'); if(lc){ lc.innerHTML=""; const live=channels.filter(c=>c.live); if(!live.length) lc.textContent="No channel live now."; live.forEach(c=>{ const p=document.createElement("p"); p.style.cursor="pointer"; p.textContent="🔴 "+c.name+" • 👀 "+(c.viewers||0); p.onclick=()=>openChannel(c); lc.appendChild(p); }); }
+}
 // ===== ADMIN - ONLY ONE checkAdmin =====
 async function checkAdmin(){ try{ const token=await auth.currentUser.getIdToken(); const res=await fetch(BACKEND_URL+"/api/admin/me",{headers:{Authorization:"Bearer "+token}}); const d=await res.json(); isAdmin=d.isAdmin||false; document.getElementById('tabAdmin').style.display=isAdmin?"inline-block":"none"; if(isAdmin) loadAdminStats(); }catch(e){ isAdmin=false; } }
 async function loadAdminStats(){ const d=await adminFetch("/api/admin/stats"); if(!d.success) return; const s=d.stats; document.getElementById('adminStats').innerHTML=`👥 Users: <b>${s.totalUsers}</b> • 🛒 Orders: <b>${s.totalOrders}</b> (₦${s.totalOrdersAmount.toLocaleString()}) • 🧾 Bills: <b>${s.totalBills}</b> (₦${s.totalBillsAmount.toLocaleString()}) • 💰 Topups: <b>${s.totalTopupsCount}</b> (₦${s.totalTopups.toLocaleString()})`; }
