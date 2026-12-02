@@ -6,7 +6,7 @@ ClevelUp is a complete social media, marketplace, and wallet app for Nigeria, bu
 
 It combines Facebook + WhatsApp + Jumia + Opay inside one app.
 
-**Live App:** https://clevelup.netlify.com  
+**Live App:** https://clevelup-app.netlify.app
 **Backend:** https://clevelup-backend.onrender.com  
 **Made in:** Nigeria 🇳🇬
 
