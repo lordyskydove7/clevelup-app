@@ -108,7 +108,7 @@ video{width:100%;border-radius:12px;background:#000}
     </div>
   </div>
 
-   <!-- ===== FRIENDS - FIXED ===== -->
+  <!-- ===== FRIENDS - FIXED ===== -->
   <div id="friends" class="section">
     <div class="card">
       <h3>👥 Search Friend By</h3>
@@ -121,15 +121,15 @@ video{width:100%;border-radius:12px;background:#000}
         <option value="phone">Phone Number</option>
         <option value="uid">User ID</option>
       </select>
-      <input id="searchInput" placeholder="Type to search..." oninput="searchUsers()" />
-      <div style="display:flex;gap:8px">
-        <button id="btnTabSearch" onclick="showFriendTab('search')" style="flex:1;background:#111;color:#fff">🔍 Search</button>
-        <button id="btnTabFriends" onclick="showFriendTab('friends')" style="flex:1">❤️ My Friends (<span id="friendCount">0</span>)</button>
-      </div>
-      <div id="friendSearchTab"><div id="searchResults"></div></div>
-      <div id="friendListTab" style="display:none"><div id="friendsList">Loading friends...</div></div>
-    </div>
-    <div class="card"><h3>People</h3><div id="realUsersBox"></div></div>
+      <input id="searchInput" placeholder="Search by name or username..." oninput="searchUsers()" style="width:100%;padding:12px;border-radius:20px;border:1px solid #ddd;">
+
+<div style="display:flex;gap:8px;margin:10px 0;">
+  <button id="tabName" class="search-tab active" onclick="setSearchMode('name')" style="flex:1;padding:10px;border-radius:20px;border:none;">Search by Name</button>
+  <button id="tabEmail" class="search-tab" onclick="setSearchMode('email')" style="flex:1;padding:10px;border-radius:20px;border:none;">Search by Email</button>
+</div>
+
+<div id="searchResults"></div>
+      <div class="card"><h3>People</h3><div id="realUsersBox"></div></div>
   </div>  
 
   <div id="liveSec" class="section">
@@ -435,7 +435,9 @@ auth.onAuthStateChanged(async (user)=>{
     document.getElementById('notifToggleText').textContent=notifEnabled?"ON":"OFF";
     document.getElementById('authScreen').style.display='none'; document.getElementById('app').style.display='block';
     document.getElementById('myName').textContent=myName; document.getElementById('myNameTop').textContent=myName.split(' ')[0]; document.getElementById('myAvatar').textContent=myName.charAt(0).toUpperCase();
-    listenFirebase(); loadWallet(); listenForIncomingCalls(); listenChannelsGroupsPages(); listenGroupLives(); checkAdmin(); listenNotifications(); listenMessenger(); listenFriends();
+    listenFirebase(); loadWallet(); listenForIncomingCalls(); listenChannelsGroupsPages(); listenGroupLives(); checkAdmin(); listenNotifications(); listenMessenger(); listenFriends();// Auto load after login
+loadChannelsLive();
+searchUsers(); // show all users when search 
     if(!localStorage.getItem('clevelup_policy_accepted')) setTimeout(()=>openModal('policyModal'),1500);
     if(notifEnabled && 'Notification' in window && Notification.permission==='default') setTimeout(()=>requestBrowserNotif(),3000);
   } else { currentUser=null; myUid=null; myName="Guest"; document.getElementById('authScreen').style.display='block'; document.getElementById('app').style.display='none'; showLogin(); }
@@ -574,7 +576,66 @@ async function sendMessengerMsg(){
     await fetch(BACKEND_URL+"/api/notify",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({toUid:currentChatUid,title:"💬 New message",body:`${myName}: ${txt.slice(0,60)}`,type:"message",chatId})});
   }catch(e){}
 }
+// ===== FIXED SEARCH USERS - Name, Username, Email =====
+let searchMode = 'all';
 
+function setSearchMode(mode){
+  searchMode = mode;
+  document.querySelectorAll('.search-tab').forEach(b=>b.classList.remove('active'));
+  if(mode==='name' && document.getElementById('tabName')) document.getElementById('tabName').classList.add('active');
+  if(mode==='email' && document.getElementById('tabEmail')) document.getElementById('tabEmail').classList.add('active');
+  const inp = document.getElementById('searchInput');
+  if(inp) inp.placeholder = mode==='email' ? 'Search by email...' : 'Search by name or username...';
+  searchUsers();
+}
+
+async function searchUsers(){
+  const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+  const list = document.getElementById('searchResults');
+  if(!list) return;
+  list.innerHTML = '<p style="text-align:center;padding:20px;color:#888;">Searching...</p>';
+
+  try{
+    const snap = await db.ref('clevelup/users').once('value');
+    const users = snap.val() || {};
+    let found = [];
+
+    Object.keys(users).forEach(uid=>{
+      if(currentUser && uid === currentUser.uid) return;
+      const u = users[uid] || {};
+      const name = (u.name || u.displayName || '').toLowerCase();
+      const username = (u.username || '').toLowerCase();
+      const email = (u.email || '').toLowerCase();
+
+      // If search empty, show ALL users
+      // If you type, check ALL 3 fields - no matter the tab
+      if(!q || name.includes(q) || username.includes(q) || email.includes(q)){
+        found.push({uid, ...u});
+      }
+    });
+
+    if(found.length === 0){
+      list.innerHTML = '<p style="text-align:center;padding:20px;">No users yet<br><small>Try clear search or create a 2nd account to test</small></p>';
+      return;
+    }
+
+    list.innerHTML = found.map(u=>`
+      <div style="display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #eee;">
+        <img src="${u.photoURL || u.avatar || 'logo.png'}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;" onerror="this.src='logo.png'">
+        <div style="flex:1;min-width:0;">
+          <b>${u.name || u.username || 'User'}</b><br>
+          <small style="color:#888;">@${u.username || 'user'} • ${u.email || ''}</small>
+        </div>
+        <button onclick="addFriend('${u.uid}')" style="background:#0095f6;color:#fff;border:none;padding:8px 14px;border-radius:20px;cursor:pointer;">+ Add</button>
+        <button onclick="openChat('${u.uid}','${(u.name||u.username||'User').replace(/'/g,"")}')" style="background:#eee;border:none;padding:8px 14px;border-radius:20px;cursor:pointer;">Chat</button>
+      </div>
+    `).join('');
+
+  }catch(e){
+    console.log('Search error:', e);
+    list.innerHTML = '<p style="text-align:center;padding:20px;color:red;">Permission Denied - Check Firebase Rules</p>';
+  }
+  }
 // ===== NOTIFICATIONS =====
 function toggleNotif(){ notifEnabled=!notifEnabled; localStorage.setItem('clevelup_notif', notifEnabled?"on":"off"); document.getElementById('notifToggleText').textContent=notifEnabled?"ON":"OFF"; alert(notifEnabled?"🔔 Notifications ON":"🔕 Notifications OFF"); }
 async function requestBrowserNotif(){ if(!('Notification' in window)) return alert("Browser does not support notifications"); const p=await Notification.requestPermission(); if(p==='granted') new Notification("ClevelUp",{body:'Notifications enabled ✅'}); }
@@ -626,7 +687,94 @@ function closeGroupChat(){ document.getElementById('groupWindow').style.display=
 async function createPage(){ const n=document.getElementById('newPageName').value.trim(); if(!n) return alert("Enter page name"); const cat=document.getElementById('newPageCat').value; await db.ref("clevelup/pages").push({name:n, cat, followers:1, emoji:"📄", desc:"New page by "+myName, followedBy:{[myUid]:true}, creatorUid:myUid, createdAt:Date.now()}); document.getElementById('newPageName').value=""; alert("✅ Page Created!"); }
 async function followPage(id){ const page=pages.find(p=>p.id===id); if(!page) return; const already=page.followedBy && page.followedBy[myUid]; const ref=db.ref(`clevelup/pages/${id}/followedBy/${myUid}`); if(already){ await ref.remove(); await db.ref(`clevelup/pages/${id}/followers`).transaction(c=>(c||1)-1); } else { await ref.set(true); await db.ref(`clevelup/pages/${id}/followers`).transaction(c=>(c||0)+1); try{ const token=await auth.currentUser.getIdToken(); await fetch(BACKEND_URL+"/api/notify",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({toUid:page.creatorUid,title:"👤 New Follower",body:`${myName} followed your page ${page.name}`,type:"follow"})}); }catch(e){} } }
 function renderPages(){ const box=document.getElementById('pagesList'); if(!box) return; box.innerHTML=""; if(!pages.length) box.textContent="No pages yet."; pages.forEach(p=>{ const d=document.createElement("div"); d.className="card"; const b=document.createElement("b"); b.textContent=p.emoji+" "+p.name+" ✅"; const meta=document.createElement("div"); meta.textContent=`${p.cat} • ${(p.followers||0).toLocaleString()} followers • ${p.desc||""}`; const btn=document.createElement("button"); const followed=p.followedBy && p.followedBy[myUid]; btn.textContent=followed?"Following ✓":"Follow"; btn.style.background=followed?"#eee":"#0095f6"; btn.style.color=followed?"#333":"#fff"; btn.onclick=()=>followPage(p.id); d.append(b,meta,btn); box.appendChild(d); }); const prev=document.getElementById('pagesPreview'); if(prev){ prev.innerHTML=""; pages.slice(0,3).forEach(p=>{ const d=document.createElement("div"); d.textContent=`${p.emoji} ${p.name} • ${p.followers||0}`; prev.appendChild(d); }); } }
+// ===== FIXED LIVE CHANNELS - Active Updates, No Refresh =====
+let currentChannelId = null;
+let channelPostsListener = null;
 
+function loadChannelsLive(){
+  const list = document.getElementById('channelList');
+  if(!list) return;
+  // LIVE listener for channel list
+  db.ref('clevelup/channels').on('value', (snap)=>{
+    const channels = snap.val() || {};
+    if(Object.keys(channels).length === 0){
+      list.innerHTML = '<p style="text-align:center;padding:20px;">No channels yet. Create one!</p>';
+      return;
+    }
+    list.innerHTML = Object.keys(channels).map(id=>{
+      const c = channels[id];
+      const postCount = c.posts ? Object.keys(c.posts).length : 0;
+      const lastPost = c.posts ? Object.values(c.posts).sort((a,b)=>(a.time||0)-(b.time||0)).pop() : null;
+      return `
+        <div onclick="openChannel('${id}','${(c.name||'Channel').replace(/'/g,"")}')" style="padding:14px;border-bottom:1px solid #eee;cursor:pointer;background:#fff;">
+          <b>📢 ${c.name || 'Channel'}</b> <span style="color:red;font-size:12px;">● LIVE</span><br>
+          <small style="color:#888;">${c.desc || ''}</small><br>
+          <small style="color:#555;">${postCount} posts ${lastPost ? '• Last: ' + (lastPost.text||'').substring(0,30) : ''}</small>
+        </div>
+      `;
+    }).join('');
+  });
+}
+
+function openChannel(channelId, channelName){
+  currentChannelId = channelId;
+  const title = document.getElementById('channelTitle');
+  if(title) title.innerText = channelName;
+  const box = document.getElementById('channelPosts');
+  if(box) box.innerHTML = '<p style="text-align:center;">Loading live...</p>';
+
+  // Stop old listener
+  if(channelPostsListener) db.ref('clevelup/channels/' + currentChannelId + '/posts').off();
+
+  // START LIVE LISTENER - This is the fix
+  db.ref('clevelup/channels/' + currentChannelId + '/posts').on('value', (snap)=>{
+    const posts = snap.val() || {};
+    if(!box) return;
+    if(Object.keys(posts).length === 0){
+      box.innerHTML = '<p style="text-align:center;padding:20px;">No posts yet. Be the first!</p>';
+      return;
+    }
+    const sorted = Object.keys(posts).map(id=>({id, ...posts[id]})).sort((a,b)=>(a.time||0)-(b.time||0));
+    box.innerHTML = sorted.map(p=>`
+      <div style="padding:12px;border-bottom:1px solid #eee;">
+        <b>${p.by || 'User'}</b> <small style="color:#888;">${new Date(p.time||Date.now()).toLocaleTimeString()}</small>
+        <div style="margin-top:4px;">${p.text || ''}</div>
+        ${p.image ? `<img src="${p.image}" style="width:100%;border-radius:10px;margin-top:8px;">` : ''}
+      </div>
+    `).join('');
+    box.scrollTop = box.scrollHeight;
+  });
+}
+
+async function postToChannel(){
+  const input = document.getElementById('channelInput');
+  const text = input.value.trim();
+  if(!text || !currentChannelId){
+    alert('Select a channel first');
+    return;
+  }
+  await db.ref('clevelup/channels/' + currentChannelId + '/posts').push({
+    text: text,
+    by: currentUser.displayName || currentUser.email || 'User',
+    uid: currentUser.uid,
+    time: Date.now()
+  });
+  input.value = '';
+  // No refresh needed - listener go update am
+}
+
+async function createChannel(){
+  const name = prompt('Channel name? e.g Football News');
+  if(!name) return;
+  const desc = prompt('Channel description?') || '';
+  await db.ref('clevelup/channels').push({
+    name: name,
+    desc: desc,
+    createdBy: currentUser.uid,
+    createdAt: Date.now()
+  });
+  }
+  
 // ===== GO LIVE / CALLS / GROUP LIVE =====
 async function goLive(){ try{ liveStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true}); const v=document.getElementById('liveVideo'); v.srcObject=liveStream; v.style.display='block'; document.getElementById('liveStatus').textContent="🔴 YOU ARE LIVE NOW!"; document.getElementById('stopLiveBtn').style.display='inline-block'; if(myUid) await db.ref("clevelup/live/"+myUid).set({name:myName,live:true,startedAt:Date.now()}); }catch(e){ document.getElementById('liveStatus').textContent="🔴 Live blocked: "+e.message; } }
 async function stopLive(){ if(liveStream) liveStream.getTracks().forEach(t=>t.stop()); document.getElementById('liveVideo').style.display='none'; document.getElementById('liveStatus').textContent="Live Ended"; document.getElementById('stopLiveBtn').style.display='none'; if(myUid) await db.ref("clevelup/live/"+myUid).remove(); }
