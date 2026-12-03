@@ -9,7 +9,7 @@ firebase.initializeApp({
   projectId: "clevelup-d1778",
   storageBucket: "clevelup-d1778.firebasestorage.app",
   messagingSenderId: "271560217536",
-  appId: "e75b6f4c-08af-441f-bcf1-e873cc9b119f"
+  appId: "1:271560217536:web:fdea83d33599f51647ae25"
 });
 
 const messaging = firebase.messaging();
