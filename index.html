@@ -708,7 +708,6 @@ async function createNotification(toUid, type, title, body, refId){
     });
   }catch(e){ console.log("createNotif error", e); }
 }
-
 // 3. LISTEN - For in-app bell, ALL types
 function listenNotifications(){
   if(!myUid) return;
@@ -724,6 +723,15 @@ function listenNotifications(){
     if(typeof renderNotifList === 'function') renderNotifList(list);
   });
 }
+
+// 4. MARK AS READ
+async function markAllRead(){
+  const snap = await db.ref(`clevelup/notifications/${myUid}`).once('value');
+  const updates = {};
+  snap.forEach(child => { if(!child.val().read) updates[`${child.key}/read`] = true; });
+  if(Object.keys(updates).length) await db.ref(`clevelup/notifications/${myUid}`).update(updates);
+  }
+
 // ---------- SEARCH ----------
 function setSearchMode(mode){
   const s=document.getElementById('searchBy'); if(s) s.value=mode;
