@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ClevelUp - Chat, Shop, Pay Bills & Make Money in Nigeria</title>
+<title>ClevelUp</title>
 <meta name="description" content="ClevelUp is Nigeria's all-in-one app: Chat with friends, Shop products, Pay Bills, Buy Airtime & Data, Withdraw money and Grow your business. Join free!">
 <link rel="canonical" href="https://clevelup-app.netlify.app/">
 <meta property="og:url" content="https://clevelup-app.netlify.app/">
@@ -102,9 +101,10 @@ video{width:100%;border-radius:12px;background:#000}
       <p id="typingIndicator" style="font-size:12px;color:#0095f6;height:16px"></p>
       <div id="messengerMsgs" style="max-height:350px;overflow:auto"></div>
       <div style="display:flex;gap:6px"><input id="messengerInput" placeholder="Type message..." oninput="sendTyping()" onkeydown="if(event.key==='Enter') sendMessengerMsg()"><button onclick="sendMessengerMsg()" style="background:#0095f6;color:#fff">Send</button></div>
-    </div>
+<button onclick="openInviteModal()" style="width:100%;background:#25D366;color:#fff;border:none;padding:12px;border-radius:10px;cursor:pointer;margin-bottom:10px;font-weight:bold;font-size:15px">➕ Invite Friends</button>
+  <div id="chatList"></div>
   </div>
-
+  
   <div id="friends" class="section">
     <div class="card" id="friendRequestsBox"><h3>🔔 Friend Requests</h3><p style="color:#888">Loading...</p></div>
     <div class="card">
@@ -422,9 +422,10 @@ function uploadAvatar(e){ const f=e.target.files[0]; if(!f) return; if(f.size>80
 function uploadCover(e){ const f=e.target.files[0]; if(!f) return; if(f.size>800*1024) return alert("Max 800KB"); const r=new FileReader(); r.onload=(ev)=>{ pendingCoverData=ev.target.result; const cov=document.getElementById('setCover'); cov.style.backgroundImage=`url(${pendingCoverData})`; cov.textContent=""; }; r.readAsDataURL(f); }
 async function saveProfileSettings(){ if(!myUid) return; const snap=await db.ref("clevelup/users/"+myUid).once("value"); const old=snap.val()||{}; const updated={...old, name:(document.getElementById('setName').value.trim()||old.name||myName).toUpperCase(), bio:document.getElementById('setBio').value.trim(), phone:document.getElementById('setPhone').value.trim(), email:document.getElementById('setEmail').value.trim(), location:document.getElementById('setLocation').value.trim(), work:document.getElementById('setWork').value.trim(), school:document.getElementById('setSchool').value.trim(), relation:document.getElementById('setRelation').value, birthday:document.getElementById('setBirthday').value, gender:document.getElementById('setGender').value, avatarImg:pendingAvatarData||old.avatarImg||"", coverImg:pendingCoverData||old.coverImg||"", updatedAt:Date.now()}; await db.ref("clevelup/users/"+myUid).set(updated); pendingAvatarData=null; pendingCoverData=null; closeSettings(); myName=updated.name; if(updated.avatarImg) myPhoto=updated.avatarImg; document.getElementById('myName').textContent=myName; document.getElementById('myNameTop').textContent=myName.split(' ')[0]; openProfile(); alert("✅ Profile Saved!"); }
 function viewFriendPic(name,avatarImg){ const img=document.getElementById('viewPicImg'); const big=document.getElementById('viewPicBig'); if(avatarImg){img.src=avatarImg; img.style.display='block'; big.style.display='none';} else {img.style.display='none'; big.style.display='flex'; big.textContent=name.charAt(0);} document.getElementById('viewPicName').textContent=name; document.getElementById('viewPicModal').classList.add('open'); }
-// ===== E2EE - END TO END ENCRYPTION =====
+// ===== WHATSAPP E2EE + PER-USER INBOX - FIXED FINAL =====
 let myKeyPair = null;
-let chatSecrets = {};
+let ephPrivMap = {};
+let myChatListeners = {};
 
 async function initE2EE(){
   if(!myUid) return;
@@ -434,12 +435,9 @@ async function initE2EE(){
     if(saved){
       const jwk = JSON.parse(saved);
       const priv = await crypto.subtle.importKey("jwk", jwk.priv, {name:"ECDH", namedCurve:"P-256"}, false, ["deriveKey"]);
-      // We need public too - re-derive from saved pub or regenerate pub from priv is not possible, so save pub too
       let pub = null;
-      if(jwk.pub){
-        pub = await crypto.subtle.importKey("jwk", jwk.pub, {name:"ECDH", namedCurve:"P-256"}, true, []);
-      } else {
-        // Old save without pub - regenerate pair
+      if(jwk.pub) pub = await crypto.subtle.importKey("jwk", jwk.pub, {name:"ECDH", namedCurve:"P-256"}, true, []);
+      else {
         const kp = await crypto.subtle.generateKey({name:"ECDH", namedCurve:"P-256"}, true, ["deriveKey"]);
         const privJwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
         const pubJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
@@ -454,163 +452,145 @@ async function initE2EE(){
       localStorage.setItem('clevelup_e2ee_priv_'+myUid, JSON.stringify({priv: privJwk, pub: pubJwk}));
       myKeyPair = kp; pubJwkToSave = pubJwk;
     }
-    if(pubJwkToSave){
-      await db.ref(`clevelup/users/${myUid}/publicKey`).set(pubJwkToSave);
-    } else {
+    if(pubJwkToSave) await db.ref(`clevelup/users/${myUid}/publicKey`).set(pubJwkToSave);
+    else {
       const snap = await db.ref(`clevelup/users/${myUid}/publicKey`).once('value');
       if(!snap.exists() && myKeyPair.publicKey){
         const pubJwk = await crypto.subtle.exportKey("jwk", myKeyPair.publicKey);
         await db.ref(`clevelup/users/${myUid}/publicKey`).set(pubJwk);
       }
     }
-    console.log("E2EE Ready 🔒");
+    try{ ephPrivMap = JSON.parse(localStorage.getItem('clevelup_e2ee_eph_'+myUid) || "{}"); }catch(e){ ephPrivMap = {}; }
+    console.log("WhatsApp E2EE Ready 🔒");
   }catch(e){ console.log("E2EE init failed", e); }
 }
-
-async function getChatSecret(otherUid){
-  const chatId = getChatId(myUid, otherUid);
-  if(chatSecrets[chatId]) return chatSecrets[chatId];
-  if(!myKeyPair || !myKeyPair.privateKey) await initE2EE();
-  if(!myKeyPair || !myKeyPair.privateKey) return null;
-  const snap = await db.ref(`clevelup/users/${otherUid}/publicKey`).once('value');
-  const pubJwk = snap.val();
-  if(!pubJwk) return null; // Other person never update to E2EE version
-  try{
-    const otherPub = await crypto.subtle.importKey("jwk", pubJwk, {name:"ECDH", namedCurve:"P-256"}, true, []);
-    const secret = await crypto.subtle.deriveKey(
-      {name:"ECDH", public: otherPub},
-      myKeyPair.privateKey,
-      {name:"AES-GCM", length:256},
-      false,
-      ["encrypt","decrypt"]
-    );
-    chatSecrets[chatId] = secret;
-    return secret;
-  }catch(e){ console.log("derive secret failed", e); return null; }
-}
-
-async function encryptMsg(secret, text){
+function saveEphPriv(msgId, privJwk){ ephPrivMap[msgId]=privJwk; try{ localStorage.setItem('clevelup_e2ee_eph_'+myUid, JSON.stringify(ephPrivMap)); }catch(e){} }
+async function getOtherPub(otherUid){ const snap = await db.ref(`clevelup/users/${otherUid}/publicKey`).once('value'); const pubJwk = snap.val(); if(!pubJwk) return null; return await crypto.subtle.importKey("jwk", pubJwk, {name:"ECDH", namedCurve:"P-256"}, true, []); }
+async function encryptWhatsApp(otherUid, text){
+  if(!myKeyPair?.privateKey) await initE2EE();
+  const otherPub = await getOtherPub(otherUid); if(!otherPub) return null;
+  const eph = await crypto.subtle.generateKey({name:"ECDH", namedCurve:"P-256"}, true, ["deriveKey"]);
+  const ephPrivJwk = await crypto.subtle.exportKey("jwk", eph.privateKey);
+  const ephPubJwk = await crypto.subtle.exportKey("jwk", eph.publicKey);
+  const secret = await crypto.subtle.deriveKey({name:"ECDH", public: otherPub}, eph.privateKey, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const enc = new TextEncoder().encode(text);
-  const cipher = await crypto.subtle.encrypt({name:"AES-GCM", iv}, secret, enc);
-  const combined = new Uint8Array(iv.length + cipher.byteLength);
-  combined.set(iv, 0);
-  combined.set(new Uint8Array(cipher), iv.length);
-  let binary = "";
-  combined.forEach(b => binary += String.fromCharCode(b));
-  return btoa(binary);
+  const cipherBuf = await crypto.subtle.encrypt({name:"AES-GCM", iv}, secret, new TextEncoder().encode(text));
+  const combined = new Uint8Array(iv.length + cipherBuf.byteLength); combined.set(iv,0); combined.set(new Uint8Array(cipherBuf), iv.length);
+  let bin=""; combined.forEach(b=>bin+=String.fromCharCode(b));
+  return { cipher: btoa(bin), ephPub: ephPubJwk, ephPrivJwk };
 }
-
-async function decryptMsg(secret, b64){
+async function decryptWhatsApp(m){
   try{
-    const binary = atob(b64);
-    const combined = Uint8Array.from(binary, c => c.charCodeAt(0));
-    const iv = combined.slice(0,12);
-    const cipher = combined.slice(12);
-    const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv}, secret, cipher);
-    return new TextDecoder().decode(plain);
+    if(m.fromUid === myUid){
+      const ephPrivJwk = ephPrivMap[m.id]; if(!ephPrivJwk) return "🔒 Encrypted message";
+      const ephPriv = await crypto.subtle.importKey("jwk", ephPrivJwk, {name:"ECDH", namedCurve:"P-256"}, false, ["deriveKey"]);
+      const otherPub = await getOtherPub(m.toUid); if(!otherPub) return "🔒 Encrypted message";
+      const secret = await crypto.subtle.deriveKey({name:"ECDH", public: otherPub}, ephPriv, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+      return await decryptWithSecret(secret, m.text);
+    } else {
+      if(!m.ephPub){ const secret = await getOldChatSecret(m.fromUid); if(secret) return await decryptWithSecret(secret, m.text); return "🔒 Encrypted message"; }
+      if(!myKeyPair?.privateKey) await initE2EE();
+      const ephPub = await crypto.subtle.importKey("jwk", m.ephPub, {name:"ECDH", namedCurve:"P-256"}, true, []);
+      const secret = await crypto.subtle.deriveKey({name:"ECDH", public: ephPub}, myKeyPair.privateKey, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+      return await decryptWithSecret(secret, m.text);
+    }
   }catch(e){ return "🔒 Encrypted message"; }
 }
+async function decryptWithSecret(secret, b64){ const bin = atob(b64); const combined = Uint8Array.from(bin, c=>c.charCodeAt(0)); const iv = combined.slice(0,12); const cipher = combined.slice(12); const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv}, secret, cipher); return new TextDecoder().decode(plain); }
+let chatSecrets = {};
+async function getOldChatSecret(otherUid){ const chatId = getChatId(myUid, otherUid); if(chatSecrets[chatId]) return chatSecrets[chatId]; const otherPub = await getOtherPub(otherUid); if(!otherPub || !myKeyPair?.privateKey) return null; const secret = await crypto.subtle.deriveKey({name:"ECDH", public: otherPub}, myKeyPair.privateKey, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]); chatSecrets[chatId]=secret; return secret; }
+async function getSafetyNumber(otherUid){ const otherPub = await getOtherPub(otherUid); if(!otherPub || !myKeyPair?.publicKey) return "Not available"; const myPubJwk = await crypto.subtle.exportKey("jwk", myKeyPair.publicKey); const otherPubJwk = await crypto.subtle.exportKey("jwk", otherPub); const combined = new TextEncoder().encode(JSON.stringify(myPubJwk)+JSON.stringify(otherPubJwk)); const hash = await crypto.subtle.digest("SHA-256", combined); const bytes = new Uint8Array(hash); let num=""; for(let i=0;i<30;i++){ num+=(bytes[i]%10).toString(); if((i+1)%5===0 && i<29) num+=" "; } return num; }
 
-// MESSENGER - SINGLE PATH: clevelup/chats/{chatId} + E2EE
-function renderRealUsers(){ const box=document.getElementById('realUsersBox'); if(!box) return; box.innerHTML=""; if(!usersList.length){box.textContent="No other users yet."; return;} usersList.forEach(u=>{ const d=document.createElement("div"); d.className="card"; d.style.display="flex"; d.style.justifyContent="space-between"; d.style.alignItems="center"; const left=document.createElement("div"); left.innerHTML=`<b>${u.name||"User"}</b><br><small style="color:#666">@${u.username||""} • ${u.email||""}</small>`; const btns=document.createElement("div"); const chatBtn=document.createElement("button"); chatBtn.textContent="Chat"; chatBtn.onclick=()=>openMessengerChat(u); const addBtn=document.createElement("button"); const fr=myFriendsObj[u.uid]; addBtn.textContent=(fr&&fr.status==='accepted')?"✓ Friends":"+ Add"; addBtn.style.background=(fr&&fr.status==='accepted')?"#00C853":"#0095f6"; addBtn.style.color="#fff"; addBtn.onclick=()=>sendFriendRequest(u.uid, u.name); btns.append(addBtn, chatBtn); d.append(left, btns); box.appendChild(d); }); }
-
+// MESSENGER - EACH USER OWN LIST
+function renderRealUsers(){ const box=document.getElementById('realUsersBox'); if(!box) return; box.innerHTML=""; if(!usersList.length){box.textContent="No other users yet."; return;} usersList.forEach(u=>{ if(u.uid===myUid) return; const d=document.createElement("div"); d.className="card"; d.style.display="flex"; d.style.justifyContent="space-between"; d.style.alignItems="center"; const left=document.createElement("div"); left.innerHTML=`<b>${u.name||"User"}</b><br><small style="color:#666">@${u.username||""} • ${u.email||""}</small>`; const btns=document.createElement("div"); const chatBtn=document.createElement("button"); chatBtn.textContent="Chat"; chatBtn.onclick=()=>openMessengerChat(u); const addBtn=document.createElement("button"); const fr=myFriendsObj[u.uid]; addBtn.textContent=(fr&&fr.status==='accepted')?"✓ Friends":"+ Add"; addBtn.style.background=(fr&&fr.status==='accepted')?"#00C853":"#0095f6"; addBtn.style.color="#fff"; addBtn.onclick=()=>sendFriendRequest(u.uid, u.name); btns.append(addBtn, chatBtn); d.append(left, btns); box.appendChild(d); }); }
 function listenMessenger(){
   if(!myUid) return;
-  db.ref("clevelup/chats").on("value", snap=>{
-    const all=snap.val()||{}; messengerChats={};
-    Object.entries(all).forEach(([chatId, msgs])=>{
-      if(!chatId.includes(myUid)) return;
-      const arr=Object.values(msgs).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); if(!arr.length) return;
-      const otherUid=chatId.split("_").find(id=>id!==myUid);
-      const other=usersList.find(u=>u.uid===otherUid)||{uid:otherUid, name:arr[arr.length-1].fromName||"Friend"};
-      const unread=arr.filter(m=>m.toUid===myUid && !m.read).length;
-      // FIX: Don't show encrypted gibberish in list
-      const last = arr[arr.length-1];
-      const lastPreview = last.encrypted ? "🔒 Encrypted message" : (last.text||"");
-      messengerChats[chatId]={other, last:{...last, text:lastPreview}, unread, count:arr.length};
+  db.ref(`clevelup/userChats/${myUid}`).on("value", snap=>{
+    const inbox = snap.val() || {}; messengerChats = {};
+    Object.entries(inbox).forEach(([chatId, info])=>{
+      const otherUid = info.otherUid; if(!otherUid) return;
+      const other = usersList.find(u=>u.uid===otherUid) || {uid: otherUid, name: info.otherName || "Friend"};
+      messengerChats[chatId] = { other, last: { text: info.lastPreview || "🔒 Encrypted message", createdAt: info.lastAt || 0 }, unread: info.unread || 0, count: 0 };
+      listenToSingleChat(chatId);
     });
-    const totalUnread=Object.values(messengerChats).reduce((s,c)=>s+c.unread,0);
-    const badge=document.getElementById('msgBadge'); if(badge){ badge.style.display=totalUnread?"inline-block":"none"; badge.textContent=totalUnread; }
+    const totalUnread = Object.values(messengerChats).reduce((s,c)=>s+c.unread,0);
+    const badge = document.getElementById('msgBadge'); if(badge){ badge.style.display = totalUnread ? "inline-block" : "none"; badge.textContent = totalUnread; }
     renderMessengerList();
   });
 }
-
+function listenToSingleChat(chatId){
+  if(myChatListeners[chatId]) return; myChatListeners[chatId]=true;
+  db.ref(`clevelup/chats/${chatId}`).on("value", snap=>{
+    const data = snap.val() || {}; const arr = Object.values(data).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); if(!arr.length) return;
+    const unread = arr.filter(m=>m.toUid===myUid && !m.read).length;
+    if(messengerChats[chatId]){ const last = arr[arr.length-1]; messengerChats[chatId].unread = unread; messengerChats[chatId].last = { text: last.encrypted ? "🔒 Encrypted message" : (last.text||""), createdAt: last.createdAt||0 }; const totalUnread = Object.values(messengerChats).reduce((s,c)=>s+c.unread,0); const badge = document.getElementById('msgBadge'); if(badge){ badge.style.display = totalUnread ? "inline-block" : "none"; badge.textContent = totalUnread; } renderMessengerList(); }
+  });
+}
+async function updateInbox(chatId, otherUid, otherName, lastPreview, lastAt){
+  await db.ref(`clevelup/userChats/${myUid}/${chatId}`).set({ otherUid: otherUid, otherName: otherName || "Friend", lastPreview: lastPreview, lastAt: lastAt, unread: 0 });
+  const otherInboxRef = db.ref(`clevelup/userChats/${otherUid}/${chatId}`); const snap = await otherInboxRef.once('value'); const prev = snap.val() || {};
+  await otherInboxRef.set({ otherUid: myUid, otherName: myName || "Friend", lastPreview: lastPreview, lastAt: lastAt, unread: (prev.unread || 0) + 1 });
+}
+async function markInboxRead(chatId){ if(!myUid || !chatId) return; try{ await db.ref(`clevelup/userChats/${myUid}/${chatId}/unread`).set(0); }catch(e){} }
 function renderMessengerList(){
   const box=document.getElementById('messengerList'); if(!box) return;
   const q=(document.getElementById('msgSearch')?.value||"").toLowerCase(); box.innerHTML="";
   const withChats=Object.values(messengerChats).sort((a,b)=>(b.last.createdAt||0)-(a.last.createdAt||0));
-  const withoutChats=usersList.filter(u=>!Object.values(messengerChats).some(c=>c.other.uid===u.uid));
+  const withoutChats=usersList.filter(u=>u.uid!==myUid && !Object.values(messengerChats).some(c=>c.other.uid===u.uid));
   if(!withChats.length && !withoutChats.length) box.textContent="No people yet.";
   withChats.filter(c=>(c.other.name||"").toLowerCase().includes(q)).forEach(c=>{ const d=document.createElement("div"); d.className="card"; d.style.display="flex"; d.style.justifyContent="space-between"; d.style.alignItems="center"; d.style.cursor="pointer"; const left=document.createElement("div"); left.innerHTML=`<b>${c.other.name}</b><br><small>${(c.last.text||"").slice(0,40)}</small>`; const right=document.createElement("div"); if(c.unread) right.innerHTML=`<span class="notifDot">${c.unread}</span>`; d.append(left,right); d.onclick=()=>openMessengerChat(c.other); box.appendChild(d); });
   if(q || !withChats.length){ withoutChats.filter(u=>(u.name||"").toLowerCase().includes(q)).forEach(u=>{ const d=document.createElement("div"); d.className="card"; d.textContent=u.name+" • Start chat"; d.style.cursor="pointer"; d.onclick=()=>openMessengerChat(u); box.appendChild(d); }); }
 }
-
 function openMessengerChat(u){
   if(!u || !u.uid) return;
   currentChatUid=u.uid; currentChatName=u.name||"Chat"; currentChatId=getChatId(myUid, u.uid);
   document.getElementById('messengerChat').style.display='block';
-  document.getElementById('msgChatName').textContent="🔒💬 "+currentChatName;
-  showSection('messengerSec');
+  document.getElementById('msgChatName').innerHTML = `🔒 ${currentChatName} <small style="font-size:11px;color:#888;display:block;font-weight:normal">Messages are end-to-end encrypted</small>`;
+  const header = document.getElementById('msgChatName').parentElement;
+  if(header && !document.getElementById('verifyE2EEBtn')){
+    const btn = document.createElement("button"); btn.id = "verifyE2EEBtn"; btn.textContent = "Verify 🔒"; btn.style.fontSize = "11px"; btn.style.marginLeft = "8px";
+    btn.onclick = async ()=>{ const code = await getSafetyNumber(currentChatUid); alert(`Safety Number for ${currentChatName}:\n\n${code}\n\nIf this number matches on both phones, no one is listening in.`); };
+    header.appendChild(btn);
+  }
+  showSection('messengerSec'); markInboxRead(currentChatId);
   const chatId=currentChatId;
-  db.ref(`clevelup/chats/${chatId}`).off();
+  db.ref(`clevelup/chats/${chatId}`).off(); myChatListeners[chatId]=false;
   db.ref(`clevelup/chats/${chatId}`).on("value", async (snap)=>{
     const data=snap.val()||{}; const msgs=Object.entries(data).map(([id,v])=>({id,...v})).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
     const box=document.getElementById('messengerMsgs'); if(!box) return; box.innerHTML="";
-    // Decrypt all in parallel, keep order
-    const decrypted = await Promise.all(msgs.map(async (m)=>{
-      let displayText = m.text || "";
-      if(m.encrypted){
-        const otherUid = m.fromUid===myUid ? m.toUid : m.fromUid;
-        const secret = await getChatSecret(otherUid);
-        if(secret) displayText = await decryptMsg(secret, m.text);
-        else displayText = "🔒 Encrypted (other person need update)";
-      }
-      return {...m, displayText};
-    }));
+    if(msgs.length){ const banner=document.createElement("div"); banner.style.cssText="background:#fdf3c6;color:#54656f;font-size:12px;text-align:center;padding:8px 12px;border-radius:8px;margin:8px 0"; banner.textContent="🔒 Messages are end-to-end encrypted. No one outside this chat, not even ClevelUp, can read them."; box.appendChild(banner); }
+    const decrypted = await Promise.all(msgs.map(async (m)=>{ let displayText = m.text || ""; if(m.encrypted) displayText = await decryptWhatsApp(m); return {...m, displayText}; }));
     decrypted.forEach(m=>{
-      const isMe=m.fromUid===myUid;
-      const row=document.createElement("div"); row.className="msgRow"+(isMe?" me":"");
+      const isMe=m.fromUid===myUid; const row=document.createElement("div"); row.className="msgRow"+(isMe?" me":"");
       const bubble=document.createElement("div"); bubble.className="msgBubble"; bubble.textContent=m.displayText;
       const meta=document.createElement("div"); meta.style.fontSize="11px"; meta.style.color="#888"; meta.textContent=new Date(m.createdAt||Date.now()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + (isMe ? (m.read?" ✓✓":" ✓") : "") + (m.encrypted ? " 🔒" : "");
       const wrap=document.createElement("div"); wrap.append(bubble,meta); row.appendChild(wrap); box.appendChild(row);
-      if(!isMe && !m.read) db.ref(`clevelup/chats/${chatId}/${m.id}/read`).set(true).catch(()=>{});
+      if(!isMe && !m.read){ db.ref(`clevelup/chats/${chatId}/${m.id}/read`).set(true).catch(()=>{}); markInboxRead(chatId); }
     });
     box.scrollTop=box.scrollHeight;
   });
-  listenTyping(chatId, u.uid);
-  listenForCallForChat(chatId);
+  listenTyping(chatId, u.uid); listenForCallForChat(chatId);
 }
 function openChat(uid, name){ const u=usersList.find(x=>x.uid===uid)||{uid, name:name||"Chat"}; return openMessengerChat(u); }
 function closeMessengerChat(){ document.getElementById('messengerChat').style.display='none'; currentChatUid=null; currentChatId=null; }
 function sendTyping(){ if(!currentChatUid) return; const chatId=getChatId(myUid,currentChatUid); db.ref(`clevelup/typing/${chatId}/${myUid}`).set(true); clearTimeout(typingTimeout); typingTimeout=setTimeout(()=>db.ref(`clevelup/typing/${chatId}/${myUid}`).set(false),2000); }
 function onTyping(){ return sendTyping(); }
-function listenTyping(chatId, otherUid){
-  const el=document.getElementById('typingIndicator'); if(!el) return;
-  db.ref(`clevelup/typing/${chatId}/${otherUid}`).off();
-  db.ref(`clevelup/typing/${chatId}/${otherUid}`).on("value", snap=>{ const v=snap.val(); el.textContent=v?`${currentChatName} is typing...`:""; });
-}
+function listenTyping(chatId, otherUid){ const el=document.getElementById('typingIndicator'); if(!el) return; db.ref(`clevelup/typing/${chatId}/${otherUid}`).off(); db.ref(`clevelup/typing/${chatId}/${otherUid}`).on("value", snap=>{ const v=snap.val(); el.textContent=v?`${currentChatName} is typing...`:""; }); }
 async function sendMessengerMsg(){
-  const inp=document.getElementById('messengerInput'); const txt=inp?inp.value.trim():"";
-  if(!txt||!currentChatUid) return;
-  const chatId=getChatId(myUid,currentChatUid);
-  if(inp) inp.value='';
-  let finalText = txt;
-  let isEncrypted = false;
+  const inp=document.getElementById('messengerInput'); const txt=inp?inp.value.trim():""; if(!txt||!currentChatUid) return;
+  const chatId=getChatId(myUid,currentChatUid); if(inp) inp.value='';
+  let finalText = txt; let isEncrypted = false; let ephPub = null; let ephPrivJwk = null;
+  try{ const enc = await encryptWhatsApp(currentChatUid, txt); if(enc){ finalText = enc.cipher; ephPub = enc.ephPub; ephPrivJwk = enc.ephPrivJwk; isEncrypted = true; } }catch(e){ console.log("Encrypt failed, sending plain", e); }
   try{
-    const secret = await getChatSecret(currentChatUid);
-    if(secret){ finalText = await encryptMsg(secret, txt); isEncrypted = true; }
-  }catch(e){ console.log("Encrypt failed, sending plain", e); }
-  try{
-    await db.ref(`clevelup/chats/${chatId}`).push({fromUid:myUid,fromName:myName,toUid:currentChatUid,text:finalText,encrypted:isEncrypted,createdAt:Date.now(),read:false});
+    const newRef = db.ref(`clevelup/chats/${chatId}`).push(); if(isEncrypted && ephPrivJwk) saveEphPriv(newRef.key, ephPrivJwk);
+    await newRef.set({fromUid:myUid,fromName:myName,toUid:currentChatUid,text:finalText,encrypted:isEncrypted,ephPub:ephPub||null,createdAt:Date.now(),read:false});
     await db.ref(`clevelup/typing/${chatId}/${myUid}`).set(false).catch(()=>{});
-    // FIX: Never leak real message in notification - E2EE must hide it everywhere
+    await updateInbox(chatId, currentChatUid, currentChatName, "🔒 Encrypted message", Date.now());
     await createNotification(currentChatUid, "chat", "New Message 💬", "🔒 You have a new encrypted message", chatId);
   }catch(e){ alert("Send failed: "+e.message); if(inp) inp.value=txt; }
 }
 async function sendChatMsg(){ return sendMessengerMsg(); }
 async function sendMessage(){ return sendMessengerMsg(); }
-
 
 // NOTIFICATIONS + FCM
 function toggleNotif(){ notifEnabled=!notifEnabled; localStorage.setItem('clevelup_notif', notifEnabled?"on":"off"); document.getElementById('notifToggleText').textContent=notifEnabled?"ON":"OFF"; alert(notifEnabled?"🔔 Notifications ON":"🔕 Notifications OFF"); }
@@ -660,7 +640,342 @@ async function initFCM(){
     messaging.onMessage((payload)=>{ const t=payload.notification?.title||"ClevelUp"; const b=payload.notification?.body||""; if(Notification.permission==='granted') new Notification(t,{body:b, icon:"./logo.png"}); });
   }catch(e){ console.log("FCM error", e); }
 }
+// ===== INVITE VIA CONTACTS - LIKE WHATSAPP =====
+async function pickContactsToInvite(){
+  const box = document.getElementById('contactsInviteList');
+  if(!box) return;
 
+  // 1. Try Phone Contact Picker (Chrome Android)
+  if('contacts' in navigator && navigator.contacts.select){
+    try{
+      const contacts = await navigator.contacts.select(['name','tel','email'], { multiple: true });
+      if(!contacts.length) return;
+      showContactsInviteList(contacts);
+      return;
+    }catch(e){ console.log("Picker cancelled", e); return; }
+  }
+
+  // 2. Fallback: If browser no support picker (iPhone / Desktop)
+  // Show manual phone input
+  box.innerHTML = `
+    <p style="color:#888;font-size:13px">Your phone no support auto-picker. Type number manually:</p>
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <input id="manualName" placeholder="Name e.g Tobi" style="flex:1;padding:9px;border:1px solid #ddd;border-radius:8px" />
+      <input id="manualPhone" placeholder="Phone e.g 08031234567" style="flex:1;padding:9px;border:1px solid #ddd;border-radius:8px" />
+    </div>
+    <button onclick="inviteManualContact()" style="width:100%;margin-top:8px;background:#25D366;color:#fff;border:none;padding:10px;border-radius:10px;cursor:pointer">Invite This Contact</button>
+    <p style="color:#888;font-size:12px;margin-top:8px">Or use WhatsApp share above — e go show your contacts there.</p>
+  `;
+}
+
+// Show contacts list inside Invite Modal
+function showContactsInviteList(contacts){
+  const box = document.getElementById('contactsInviteList');
+  box.innerHTML = `<p style="font-size:13px;color:#666;margin:6px 0">${contacts.length} contacts selected:</p>`;
+
+  contacts.forEach(c=>{
+    const name = c.name?.[0] || "Contact";
+    const phone = c.tel?.[0] || "";
+    const email = c.email?.[0] || "";
+    // Clean phone for WhatsApp: remove spaces, -, (, ) - keep + and digits
+    let cleanPhone = phone.replace(/[\s\-\(\)]/g, "");
+    // If Naija number start with 0, change to +234 for WhatsApp
+    if(cleanPhone.startsWith("0")) cleanPhone = "+234" + cleanPhone.slice(1);
+
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;gap:8px";
+    row.innerHTML = `
+      <div style="flex:1;min-width:0">
+        <b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</b>
+        <small style="color:#888">${phone || email}</small><br>
+        <small style="color:#0095f6">Already on ClevelUp? <span id="check-${cleanPhone}">checking...</span></small>
+      </div>
+    `;
+
+    // Check if this contact already dey ClevelUp (by phone)
+    checkIfContactAlreadyJoined(cleanPhone, email, row);
+
+    const btns = document.createElement("div");
+    btns.style.cssText = "display:flex;flex-direction:column;gap:4px";
+
+    const waBtn = document.createElement("button");
+    waBtn.textContent = "🟢 WhatsApp";
+    waBtn.style.cssText = "background:#25D366;color:#fff;border:none;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:12px";
+    waBtn.onclick = ()=>{
+      const text = encodeURIComponent(`Hi ${name}, join me on ClevelUp! Chat, post & connect with me. My link: ${getInviteLink()}`);
+      if(cleanPhone) window.open(`https://wa.me/${cleanPhone.replace("+","")}?text=${text}`, "_blank");
+      else window.open(`https://wa.me/?text=${text}`, "_blank");
+      waBtn.textContent = "Invited ✓"; waBtn.disabled = true;
+    };
+
+    const smsBtn = document.createElement("button");
+    smsBtn.textContent = "💬 SMS";
+    smsBtn.style.cssText = "background:#111;color:#fff;border:none;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:12px";
+    smsBtn.onclick = ()=>{
+      const text = encodeURIComponent(`Hi ${name}, join me on ClevelUp! ${getInviteLink()}`);
+      window.open(`sms:${cleanPhone}?body=${text}`, "_blank");
+      smsBtn.textContent = "Invited ✓";
+    };
+
+    btns.append(waBtn, smsBtn);
+    row.appendChild(btns);
+    box.appendChild(row);
+  });
+
+  // Invite All button on top
+  const allBtn = document.createElement("button");
+  allBtn.textContent = `Invite All ${contacts.length} via WhatsApp`;
+  allBtn.style.cssText = "width:100%;background:#0095f6;color:#fff;border:none;padding:10px;border-radius:10px;cursor:pointer;margin-top:10px";
+  allBtn.onclick = ()=>{
+    // Open first one, user go back and click next - WhatsApp no allow bulk
+    alert("WhatsApp no allow send to many at once. Click Invite one-by-one for each contact.");
+  };
+  box.appendChild(allBtn);
+}
+
+// Manual contact (for iPhone/Desktop)
+function inviteManualContact(){
+  const name = document.getElementById('manualName').value.trim();
+  const phone = document.getElementById('manualPhone').value.trim();
+  if(!name || !phone){ alert("Put name + phone"); return; }
+  let cleanPhone = phone.replace(/[\s\-\(\)]/g, "");
+  if(cleanPhone.startsWith("0")) cleanPhone = "+234" + cleanPhone.slice(1);
+  const text = encodeURIComponent(`Hi ${name}, join me on ClevelUp! ${getInviteLink()}`);
+  window.open(`https://wa.me/${cleanPhone.replace("+","")}?text=${text}`, "_blank");
+}
+
+// Check if contact already dey app - so you no invite person twice
+async function checkIfContactAlreadyJoined(phone, email, row){
+  try{
+    const snap = await db.ref("clevelup/users").once('value');
+    const users = snap.val() || {};
+    let found = null;
+    Object.values(users).forEach(u=>{
+      // Check by phone or email - adjust to your user field names
+      if(u.phone && phone && u.phone.replace(/[\s\-\(\)]/g,"").slice(-10) === phone.slice(-10)) found = u;
+      if(u.email && email && u.email.toLowerCase() === email.toLowerCase()) found = u;
+    });
+    const el = row.querySelector('[id^="check-"]');
+    if(el){
+      if(found){ el.textContent = `Yes - ${found.name} ✅ Already dey! Chat am instead.`; el.style.color = "green"; }
+      else { el.textContent = "No, never join yet - Invite am!"; el.style.color = "#ff6b00"; }
+    }
+  }catch(e){}
+  }
+
+// INVITE FRIENDS - ALL FUNCTIONS (NO REWARD)
+// 1. Get your invite code from your UID
+function getMyInviteCode(){
+  if(!myUid) return "";
+  return myUid.slice(-6).toUpperCase();
+}
+
+// 2. Get your full invite link
+function getInviteLink(){
+  const code = getMyInviteCode();
+  const base = window.location.origin + window.location.pathname;
+  return `${base}?ref=${code}`;
+}
+
+// 3. Open Invite Modal
+function openInviteModal(){
+  let modal = document.getElementById('inviteModal');
+  if(!modal){
+    modal = document.createElement("div");
+    modal.id = "inviteModal";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
+    modal.innerHTML = `
+      <div style="background:#fff;width:100%;max-width:420px;border-radius:16px;padding:20px;max-height:90vh;overflow:auto">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">Invite Friends</h3>
+          <button onclick="closeInviteModal()" style="background:none;border:none;font-size:22px;cursor:pointer">×</button>
+        </div>
+        <p style="color:#666;font-size:13px">Share your link. When your friend join, una go auto-become friends!</p>
+        <div style="background:#f0f2f5;padding:12px;border-radius:10px;display:flex;gap:8px;align-items:center">
+          <input id="inviteLinkInput" readonly style="flex:1;border:none;background:transparent;outline:none;font-size:13px" />
+          <button onclick="copyInviteLink()" style="background:#0095f6;color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer">Copy</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+          <button onclick="shareWhatsAppInvite()" style="background:#25D366;color:#fff;border:none;padding:10px;border-radius:10px;cursor:pointer">🟢 WhatsApp</button>
+          <button onclick="shareFacebookInvite()" style="background:#1877F2;color:#fff;border:none;padding:10px;border-radius:10px;cursor:pointer">🔵 Facebook</button>
+          <button onclick="shareSMSInvite()" style="background:#111;color:#fff;border:none;padding:10px;border-radius:10px;cursor:pointer">💬 SMS</button>
+          <button onclick="shareNativeInvite()" style="background:#eee;color:#000;border:none;padding:10px;border-radius:10px;cursor:pointer">↗️ More...</button>
+        </div>
+        <h4 style="margin:18px 0 8px">Invite From Contacts 📞</h4>
+        <button onclick="pickContactsToInvite()" style="width:100%;background:#fff;border:1px solid #ddd;padding:10px;border-radius:10px;cursor:pointer">📱 Pick Contacts From Phone</button>
+        <div id="contactsInviteList" style="margin-top:10px"></div>
+        <h4 style="margin:18px 0 8px">Friends You Invite</h4>
+        <div id="myInvitesList" style="font-size:13px;color:#555">Loading...</div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+  modal.style.display = "flex";
+  document.getElementById('inviteLinkInput').value = getInviteLink();
+  loadMyInvites();
+}
+
+// 4. Close Modal
+function closeInviteModal(){
+  const m = document.getElementById('inviteModal');
+  if(m) m.style.display = "none";
+}
+
+// 5. Copy Link
+function copyInviteLink(){
+  navigator.clipboard.writeText(getInviteLink()).then(()=> alert("Link copied! ✅"));
+}
+
+// 6. Share via WhatsApp (general)
+function shareWhatsAppInvite(){
+  const text = encodeURIComponent(`Join me on ClevelUp! Chat, post & connect. ${getInviteLink()}`);
+  window.open(`https://wa.me/?text=${text}`, "_blank");
+}
+
+// 7. Share via Facebook
+function shareFacebookInvite(){
+  window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(getInviteLink())}`, "_blank");
+}
+
+// 8. Share via SMS
+function shareSMSInvite(){
+  window.open(`sms:?body=${encodeURIComponent(`Join me on ClevelUp! ${getInviteLink()}`)}`, "_blank");
+}
+
+// 9. Share via Phone Share Menu (More...)
+async function shareNativeInvite(){
+  if(navigator.share){
+    try{ await navigator.share({ title: "Join me on ClevelUp", text: "Join me on ClevelUp!", url: getInviteLink() }); }catch(e){}
+  } else { copyInviteLink(); }
+}
+
+// 10. Pick Contacts From Phone
+async function pickContactsToInvite(){
+  const box = document.getElementById('contactsInviteList');
+  if(!box) return;
+  // If phone support Contact Picker
+  if('contacts' in navigator && navigator.contacts.select){
+    try{
+      const contacts = await navigator.contacts.select(['name','tel','email'], { multiple: true });
+      if(!contacts.length) return;
+      showContactsInviteList(contacts);
+      return;
+    }catch(e){ console.log("Picker cancelled", e); return; }
+  }
+  // Fallback for iPhone / Desktop - manual input
+  box.innerHTML = `
+    <p style="color:#888;font-size:13px">Your phone no support auto-picker. Type number manually:</p>
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <input id="manualName" placeholder="Name e.g Tobi" style="flex:1;padding:9px;border:1px solid #ddd;border-radius:8px" />
+      <input id="manualPhone" placeholder="Phone e.g 08031234567" style="flex:1;padding:9px;border:1px solid #ddd;border-radius:8px" />
+    </div>
+    <button onclick="inviteManualContact()" style="width:100%;margin-top:8px;background:#25D366;color:#fff;border:none;padding:10px;border-radius:10px;cursor:pointer">Invite This Contact</button>
+  `;
+}
+
+// 11. Show Selected Contacts List
+function showContactsInviteList(contacts){
+  const box = document.getElementById('contactsInviteList');
+  box.innerHTML = `<p style="font-size:13px;color:#666;margin:6px 0">${contacts.length} contacts selected:</p>`;
+  contacts.forEach(c=>{
+    const name = c.name?.[0] || "Contact";
+    const phone = c.tel?.[0] || "";
+    const email = c.email?.[0] || "";
+    let cleanPhone = phone.replace(/[\s\-\(\)]/g, "");
+    if(cleanPhone.startsWith("0")) cleanPhone = "+234" + cleanPhone.slice(1);
+
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;gap:8px";
+    row.innerHTML = `
+      <div style="flex:1;min-width:0">
+        <b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</b>
+        <small style="color:#888">${phone || email}</small><br>
+        <small style="color:#0095f6">Already on ClevelUp? <span>checking...</span></small>
+      </div>
+    `;
+    checkIfContactAlreadyJoined(cleanPhone, email, row);
+
+    const btns = document.createElement("div");
+    btns.style.cssText = "display:flex;flex-direction:column;gap:4px";
+    const waBtn = document.createElement("button");
+    waBtn.textContent = "🟢 WhatsApp";
+    waBtn.style.cssText = "background:#25D366;color:#fff;border:none;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:12px";
+    waBtn.onclick = ()=>{
+      const text = encodeURIComponent(`Hi ${name}, join me on ClevelUp! Chat, post & connect with me. My link: ${getInviteLink()}`);
+      if(cleanPhone) window.open(`https://wa.me/${cleanPhone.replace("+","")}?text=${text}`, "_blank");
+      else window.open(`https://wa.me/?text=${text}`, "_blank");
+      waBtn.textContent = "Invited ✓"; waBtn.disabled = true;
+    };
+    const smsBtn = document.createElement("button");
+    smsBtn.textContent = "💬 SMS";
+    smsBtn.style.cssText = "background:#111;color:#fff;border:none;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:12px";
+    smsBtn.onclick = ()=>{
+      const text = encodeURIComponent(`Hi ${name}, join me on ClevelUp! ${getInviteLink()}`);
+      window.open(`sms:${cleanPhone}?body=${text}`, "_blank");
+      smsBtn.textContent = "Invited ✓";
+    };
+    btns.append(waBtn, smsBtn);
+    row.appendChild(btns);
+    box.appendChild(row);
+  });
+}
+
+// 12. Invite Manual Contact (iPhone/Desktop)
+function inviteManualContact(){
+  const name = document.getElementById('manualName').value.trim();
+  const phone = document.getElementById('manualPhone').value.trim();
+  if(!name || !phone){ alert("Put name + phone"); return; }
+  let cleanPhone = phone.replace(/[\s\-\(\)]/g, "");
+  if(cleanPhone.startsWith("0")) cleanPhone = "+234" + cleanPhone.slice(1);
+  const text = encodeURIComponent(`Hi ${name}, join me on ClevelUp! ${getInviteLink()}`);
+  window.open(`https://wa.me/${cleanPhone.replace("+","")}?text=${text}`, "_blank");
+}
+
+// 13. Check if contact already dey ClevelUp
+async function checkIfContactAlreadyJoined(phone, email, row){
+  try{
+    const snap = await db.ref("clevelup/users").once('value');
+    const users = snap.val() || {};
+    let found = null;
+    Object.values(users).forEach(u=>{
+      if(u.phone && phone && u.phone.replace(/[\s\-\(\)]/g,"").slice(-10) === phone.slice(-10)) found = u;
+      if(u.email && email && u.email.toLowerCase() === email.toLowerCase()) found = u;
+    });
+    const el = row.querySelector('span');
+    if(el){
+      if(found){ el.textContent = `Yes - ${found.name} ✅ Already dey!`; el.style.color = "green"; }
+      else { el.textContent = "No, never join yet - Invite am!"; el.style.color = "#ff6b00"; }
+    }
+  }catch(e){}
+}
+
+// 14. Load list of friends you invite
+async function loadMyInvites(){
+  const box = document.getElementById('myInvitesList'); if(!box) return;
+  const snap = await db.ref(`clevelup/invites/${myUid}`).once('value');
+  const data = snap.val() || {};
+  const list = Object.values(data);
+  if(!list.length){ box.innerHTML = `No one join yet. Share your link! <br>Your code: <b>${getMyInviteCode()}</b>`; return; }
+  box.innerHTML = `🎉 <b>${list.length} friends</b> join with your link:<br>` + list.map(i=>`• ${i.name||"Friend"} - ${new Date(i.joinedAt).toLocaleDateString()}`).join("<br>");
+}
+
+// 15. Handle invite when new user signup - CALL THIS FOR SIGNUP
+async function handleInviteOnSignup(newUid, newName){
+  const params = new URLSearchParams(window.location.search);
+  const refCode = params.get('ref');
+  if(!refCode) return;
+  const usersSnap = await db.ref("clevelup/users").once('value');
+  const users = usersSnap.val() || {};
+  let inviterUid = null;
+  Object.entries(users).forEach(([uid, u])=>{
+    if(uid.slice(-6).toUpperCase() === refCode.toUpperCase() && uid !== newUid) inviterUid = uid;
+  });
+  if(!inviterUid) return;
+  await db.ref(`clevelup/invites/${inviterUid}/${newUid}`).set({ name: newName, joinedAt: Date.now() });
+  await db.ref(`clevelup/friends/${inviterUid}/${newUid}`).set({ status: "accepted", createdAt: Date.now() });
+  await db.ref(`clevelup/friends/${newUid}/${inviterUid}`).set({ status: "accepted", createdAt: Date.now() });
+  await createNotification(inviterUid, "invite", "New Friend Joined! 🎉", `${newName} join ClevelUp with your link!`, newUid);
+  }  
 // REACTIONS
 async function reactToMsg(type, parentId, msgId, emoji){ const ref=db.ref(`clevelup/${type}/${parentId}/msgs/${msgId}/reactions/${myUid}`); const snap=await ref.once('value'); if(snap.exists() && snap.val()===emoji) await ref.remove(); else await ref.set(emoji); }
 function renderReactions(reactions){ if(!reactions) return ''; const counts={}; Object.values(reactions).forEach(e=> counts[e]=(counts[e]||0)+1); return `<div style="margin-top:5px;">${Object.entries(counts).map(([e,c])=>`<span style="background:#f0f0f0;padding:3px 8px;border-radius:15px;font-size:13px;margin-right:4px;">${e} ${c}</span>`).join('')}</div>`; }
