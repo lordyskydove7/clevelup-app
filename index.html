@@ -580,7 +580,183 @@ async function sendChatMsg(){
   await db.ref(`clevelup/typing/${chatId}/${myUid}`).remove();
   inp.value='';
   }
+ // ===== FIXED SEND MESSAGE =====
+async function sendMessage(){
+  const input = document.getElementById('chatInput') || document.getElementById('messageInput') || document.querySelector('input[placeholder*="Message"]');
+  const text = input ? input.value.trim() : "";
   
+  console.log("Send clicked", { text, myUid, currentChatUid, currentChatId });
+
+  if(!text){ alert("Type message first"); return; }
+  if(!myUid){ alert("Please login again"); return; }
+  if(!currentChatUid && !currentChatId){ alert("Select a chat first"); return; }
+
+  // Clear input immediately so e feel fast like WhatsApp
+  if(input) input.value = "";
+
+  try{
+    // Use chatId - must be same for both users
+    const chatId = currentChatId || [myUid, currentChatUid].sort().join('_');
+    
+    const msgRef = db.ref(`clevelup/chats/${chatId}/messages`).push();
+    await msgRef.set({
+      senderId: myUid,
+      senderName: myName || "Me",
+      senderPhoto: myPhoto || "",
+      text: text,
+      type: "text",
+      createdAt: Date.now(),
+      read: false
+    });
+
+    // Update last message for chat list
+    await db.ref(`clevelup/chats/${chatId}/lastMessage`).set({
+      text: text,
+      senderId: myUid,
+      createdAt: Date.now()
+    });
+
+    // Send notification - but DON'T let am block chat if e fail
+    try{
+      await createNotification(currentChatUid, "chat", "New Message 💬", `${myName}: ${text}`, chatId);
+    }catch(e){ console.log("Notif failed but chat sent", e); }
+
+    console.log("Message sent ✅");
+
+  }catch(e){
+    console.log("Send FAILED", e);
+    alert("Send failed: " + e.message);
+    if(input) input.value = text; // Put text back if e fail
+  }
+  }// ===== FIXED FRIEND SYSTEM - WITH DEBUG =====
+
+// SEND - Fixed
+async function sendFriendRequest(toUid, toName){
+  console.log("Add Friend clicked", { toUid, toName, myUid, myName });
+
+  if(!myUid){ alert("Please login again, then try"); return; }
+  if(!toUid){ alert("User ID missing - click profile again"); return; }
+  if(toUid === myUid){ alert("You cannot add yourself"); return; }
+
+  try{
+    // Check if already friends
+    const check = await db.ref(`clevelup/friends/${myUid}/${toUid}`).once('value');
+    if(check.exists()){ alert("Una don be friends already ✅"); return; }
+
+    // Check if request already sent
+    const checkReq = await db.ref(`clevelup/friendRequests/${toUid}/${myUid}`).once('value');
+    if(checkReq.exists()){ alert("Request already sent, wait for accept"); return; }
+
+    console.log("Sending request to DB...");
+
+    await db.ref(`clevelup/friendRequests/${toUid}/${myUid}`).set({
+      fromUid: myUid,
+      fromName: myName || "Someone",
+      fromPhoto: myPhoto || "",
+      toUid: toUid,
+      status: "pending",
+      createdAt: Date.now()
+    });
+
+    console.log("Request saved ✅, sending notification...");
+
+    // FIX: Don't let notification block am - wrap in try
+    try{
+      if(typeof createNotification === 'function'){
+        await createNotification(toUid, "follow", "New Friend Request 👤", `${myName} sent you a friend request`, myUid);
+      } else {
+        // If createNotification no exist, create directly
+        const nRef = db.ref(`clevelup/notifications/${toUid}`).push();
+        await nRef.set({ toUid, fromUid: myUid, fromName: myName || "Someone", type: "follow", title: "New Friend Request 👤", body: `${myName} sent you a friend request`, refId: myUid, read: false, createdAt: Date.now() });
+      }
+    }catch(notifErr){ console.log("Notif failed but request sent", notifErr); }
+
+    alert("Friend request sent ✅");
+  }catch(e){
+    console.log("Add Friend FAILED", e);
+    alert("Add Friend failed: " + e.message + "\n\nCheck Firebase Rules!");
+  }
+}
+
+// ACCEPT - Fixed
+async function acceptFriendRequest(fromUid){
+  console.log("Accept clicked", { fromUid, myUid });
+
+  if(!myUid){ alert("Please login again"); return; }
+  if(!fromUid){ alert("Request ID missing"); return; }
+
+  try{
+    const snap = await db.ref(`clevelup/friendRequests/${myUid}/${fromUid}`).once('value');
+    console.log("Request data:", snap.val());
+    const req = snap.val();
+    if(!req){ alert("Request no longer exists - e don delete or e don accept before"); if(typeof loadFriendRequests === 'function') loadFriendRequests(); return; }
+
+    const now = Date.now();
+
+    // 1. Add both as friends
+    await db.ref(`clevelup/friends/${myUid}/${fromUid}`).set({
+      uid: fromUid, name: req.fromName || "Friend", photo: req.fromPhoto || "", friendsSince: now
+    });
+    await db.ref(`clevelup/friends/${fromUid}/${myUid}`).set({
+      uid: myUid, name: myName || "Friend", photo: myPhoto || "", friendsSince: now
+    });
+
+    // 2. Follow each other
+    await db.ref(`clevelup/followers/${fromUid}/${myUid}`).set(true);
+    await db.ref(`clevelup/following/${myUid}/${fromUid}`).set(true);
+
+    // 3. Delete request
+    await db.ref(`clevelup/friendRequests/${myUid}/${fromUid}`).remove();
+
+    // 4. Notify other person - don't block
+    try{
+      if(typeof createNotification === 'function'){
+        await createNotification(fromUid, "follow", "Friend Request Accepted ✅", `${myName} accepted your friend request`, myUid);
+      }
+    }catch(e){ console.log("Notify accept failed", e); }
+
+    alert("You are now friends ✅");
+    if(typeof loadFriendRequests === 'function') loadFriendRequests();
+    if(typeof loadFriends === 'function') loadFriends();
+
+  }catch(e){
+    console.log("Accept FAILED", e);
+    alert("Accept failed: " + e.message);
+  }
+}
+
+// REJECT - Fixed
+async function rejectFriendRequest(fromUid){
+  try{
+    await db.ref(`clevelup/friendRequests/${myUid}/${fromUid}`).remove();
+    if(typeof loadFriendRequests === 'function') loadFriendRequests();
+  }catch(e){ alert("Decline failed: " + e.message); }
+}
+
+// LOAD - Fixed + Auto-refresh
+function loadFriendRequests(){
+  if(!myUid){ console.log("loadFriendRequests: myUid empty, waiting for login"); return; }
+  console.log("Loading friend requests for", myUid);
+  db.ref(`clevelup/friendRequests/${myUid}`).on('value', snap => {
+    const data = snap.val() || {};
+    console.log("Friend requests found:", Object.keys(data).length, data);
+    const list = Object.entries(data).map(([id, r]) => ({id, ...r}));
+    const container = document.getElementById('friendRequestsList');
+    if(!container){ console.log("ERROR: No element with id='friendRequestsList'"); return; }
+    if(list.length === 0){
+      container.innerHTML = "<p style='text-align:center;opacity:0.6;padding:20px'>No friend requests</p>";
+      return;
+    }
+    container.innerHTML = list.map(r => `
+      <div style="display:flex;align-items:center;gap:10px;padding:10px;background:#fff;border-radius:12px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1)">
+        <img src="${r.fromPhoto || './logo.png'}" style="width:48px;height:48px;border-radius:50%;object-fit:cover">
+        <div style="flex:1"><b>${r.fromName || 'Someone'}</b><br><span style="font-size:12px;opacity:0.6">Wants to be your friend</span></div>
+        <button onclick="acceptFriendRequest('${r.fromUid}')" style="background:#0095f6;color:#fff;border:none;padding:8px 14px;border-radius:20px;font-weight:bold;cursor:pointer">Accept</button>
+        <button onclick="rejectFriendRequest('${r.fromUid}')" style="background:#eee;border:none;padding:8px 12px;border-radius:20px;cursor:pointer">Decline</button>
+      </div>
+    `).join('');
+  });
+  } 
 // ---------- AUTH ----------
 auth.onAuthStateChanged(async (user)=>{
   if(user){
