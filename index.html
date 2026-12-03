@@ -320,7 +320,7 @@ auth.onAuthStateChanged(async (user)=>{
     const nt=document.getElementById('notifToggleText'); if(nt) nt.textContent=notifEnabled?"ON":"OFF";
     document.getElementById('authScreen').style.display='none'; document.getElementById('app').style.display='block';
     document.getElementById('myName').textContent=myName; document.getElementById('myNameTop').textContent=myName.split(' ')[0]; document.getElementById('myAvatar').textContent=myName.charAt(0).toUpperCase();
-    listenFirebase(); loadWallet(); listenForIncomingCalls(); listenChannelsGroupsPages(); listenGroupLives(); checkAdmin(); listenNotifications(); initFCM(); listenMessenger(); listenFriends(); loadFriendRequests(); searchUsers(); loadMyFriends();
+    listenFirebase(); loadWallet(); listenForIncomingCalls(); listenChannelsGroupsPages(); listenGroupLives(); checkAdmin(); listenNotifications(); initFCM(); initE2EE(); listenMessenger(); listenFriends(); loadFriendRequests(); searchUsers(); loadMyFriends();
     if(!localStorage.getItem('clevelup_policy_accepted')) setTimeout(()=>openModal('policyModal'),1500);
     if(notifEnabled && 'Notification' in window && Notification.permission==='default') setTimeout(()=>requestBrowserNotif(),3000);
   } else { currentUser=null; myUid=null; myName="Guest"; myEmail=""; myPhoto=""; document.getElementById('authScreen').style.display='block'; document.getElementById('app').style.display='none'; showLogin(); }
@@ -422,9 +422,99 @@ function uploadAvatar(e){ const f=e.target.files[0]; if(!f) return; if(f.size>80
 function uploadCover(e){ const f=e.target.files[0]; if(!f) return; if(f.size>800*1024) return alert("Max 800KB"); const r=new FileReader(); r.onload=(ev)=>{ pendingCoverData=ev.target.result; const cov=document.getElementById('setCover'); cov.style.backgroundImage=`url(${pendingCoverData})`; cov.textContent=""; }; r.readAsDataURL(f); }
 async function saveProfileSettings(){ if(!myUid) return; const snap=await db.ref("clevelup/users/"+myUid).once("value"); const old=snap.val()||{}; const updated={...old, name:(document.getElementById('setName').value.trim()||old.name||myName).toUpperCase(), bio:document.getElementById('setBio').value.trim(), phone:document.getElementById('setPhone').value.trim(), email:document.getElementById('setEmail').value.trim(), location:document.getElementById('setLocation').value.trim(), work:document.getElementById('setWork').value.trim(), school:document.getElementById('setSchool').value.trim(), relation:document.getElementById('setRelation').value, birthday:document.getElementById('setBirthday').value, gender:document.getElementById('setGender').value, avatarImg:pendingAvatarData||old.avatarImg||"", coverImg:pendingCoverData||old.coverImg||"", updatedAt:Date.now()}; await db.ref("clevelup/users/"+myUid).set(updated); pendingAvatarData=null; pendingCoverData=null; closeSettings(); myName=updated.name; if(updated.avatarImg) myPhoto=updated.avatarImg; document.getElementById('myName').textContent=myName; document.getElementById('myNameTop').textContent=myName.split(' ')[0]; openProfile(); alert("✅ Profile Saved!"); }
 function viewFriendPic(name,avatarImg){ const img=document.getElementById('viewPicImg'); const big=document.getElementById('viewPicBig'); if(avatarImg){img.src=avatarImg; img.style.display='block'; big.style.display='none';} else {img.style.display='none'; big.style.display='flex'; big.textContent=name.charAt(0);} document.getElementById('viewPicName').textContent=name; document.getElementById('viewPicModal').classList.add('open'); }
+// ===== E2EE - END TO END ENCRYPTION =====
+let myKeyPair = null;
+let chatSecrets = {};
 
-// MESSENGER - SINGLE PATH: clevelup/chats/{chatId} direct push
+async function initE2EE(){
+  if(!myUid) return;
+  try{
+    const saved = localStorage.getItem('clevelup_e2ee_priv_'+myUid);
+    let pubJwkToSave = null;
+    if(saved){
+      const jwk = JSON.parse(saved);
+      const priv = await crypto.subtle.importKey("jwk", jwk.priv, {name:"ECDH", namedCurve:"P-256"}, false, ["deriveKey"]);
+      // We need public too - re-derive from saved pub or regenerate pub from priv is not possible, so save pub too
+      let pub = null;
+      if(jwk.pub){
+        pub = await crypto.subtle.importKey("jwk", jwk.pub, {name:"ECDH", namedCurve:"P-256"}, true, []);
+      } else {
+        // Old save without pub - regenerate pair
+        const kp = await crypto.subtle.generateKey({name:"ECDH", namedCurve:"P-256"}, true, ["deriveKey"]);
+        const privJwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
+        const pubJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
+        localStorage.setItem('clevelup_e2ee_priv_'+myUid, JSON.stringify({priv: privJwk, pub: pubJwk}));
+        myKeyPair = kp; pubJwkToSave = pubJwk;
+      }
+      if(!myKeyPair) myKeyPair = { privateKey: priv, publicKey: pub };
+    } else {
+      const kp = await crypto.subtle.generateKey({name:"ECDH", namedCurve:"P-256"}, true, ["deriveKey"]);
+      const privJwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
+      const pubJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
+      localStorage.setItem('clevelup_e2ee_priv_'+myUid, JSON.stringify({priv: privJwk, pub: pubJwk}));
+      myKeyPair = kp; pubJwkToSave = pubJwk;
+    }
+    if(pubJwkToSave){
+      await db.ref(`clevelup/users/${myUid}/publicKey`).set(pubJwkToSave);
+    } else {
+      const snap = await db.ref(`clevelup/users/${myUid}/publicKey`).once('value');
+      if(!snap.exists() && myKeyPair.publicKey){
+        const pubJwk = await crypto.subtle.exportKey("jwk", myKeyPair.publicKey);
+        await db.ref(`clevelup/users/${myUid}/publicKey`).set(pubJwk);
+      }
+    }
+    console.log("E2EE Ready 🔒");
+  }catch(e){ console.log("E2EE init failed", e); }
+}
+
+async function getChatSecret(otherUid){
+  const chatId = getChatId(myUid, otherUid);
+  if(chatSecrets[chatId]) return chatSecrets[chatId];
+  if(!myKeyPair || !myKeyPair.privateKey) await initE2EE();
+  if(!myKeyPair || !myKeyPair.privateKey) return null;
+  const snap = await db.ref(`clevelup/users/${otherUid}/publicKey`).once('value');
+  const pubJwk = snap.val();
+  if(!pubJwk) return null; // Other person never update to E2EE version
+  try{
+    const otherPub = await crypto.subtle.importKey("jwk", pubJwk, {name:"ECDH", namedCurve:"P-256"}, true, []);
+    const secret = await crypto.subtle.deriveKey(
+      {name:"ECDH", public: otherPub},
+      myKeyPair.privateKey,
+      {name:"AES-GCM", length:256},
+      false,
+      ["encrypt","decrypt"]
+    );
+    chatSecrets[chatId] = secret;
+    return secret;
+  }catch(e){ console.log("derive secret failed", e); return null; }
+}
+
+async function encryptMsg(secret, text){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const enc = new TextEncoder().encode(text);
+  const cipher = await crypto.subtle.encrypt({name:"AES-GCM", iv}, secret, enc);
+  const combined = new Uint8Array(iv.length + cipher.byteLength);
+  combined.set(iv, 0);
+  combined.set(new Uint8Array(cipher), iv.length);
+  let binary = "";
+  combined.forEach(b => binary += String.fromCharCode(b));
+  return btoa(binary);
+}
+
+async function decryptMsg(secret, b64){
+  try{
+    const binary = atob(b64);
+    const combined = Uint8Array.from(binary, c => c.charCodeAt(0));
+    const iv = combined.slice(0,12);
+    const cipher = combined.slice(12);
+    const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv}, secret, cipher);
+    return new TextDecoder().decode(plain);
+  }catch(e){ return "🔒 Encrypted message"; }
+}
+
+// MESSENGER - SINGLE PATH: clevelup/chats/{chatId} + E2EE
 function renderRealUsers(){ const box=document.getElementById('realUsersBox'); if(!box) return; box.innerHTML=""; if(!usersList.length){box.textContent="No other users yet."; return;} usersList.forEach(u=>{ const d=document.createElement("div"); d.className="card"; d.style.display="flex"; d.style.justifyContent="space-between"; d.style.alignItems="center"; const left=document.createElement("div"); left.innerHTML=`<b>${u.name||"User"}</b><br><small style="color:#666">@${u.username||""} • ${u.email||""}</small>`; const btns=document.createElement("div"); const chatBtn=document.createElement("button"); chatBtn.textContent="Chat"; chatBtn.onclick=()=>openMessengerChat(u); const addBtn=document.createElement("button"); const fr=myFriendsObj[u.uid]; addBtn.textContent=(fr&&fr.status==='accepted')?"✓ Friends":"+ Add"; addBtn.style.background=(fr&&fr.status==='accepted')?"#00C853":"#0095f6"; addBtn.style.color="#fff"; addBtn.onclick=()=>sendFriendRequest(u.uid, u.name); btns.append(addBtn, chatBtn); d.append(left, btns); box.appendChild(d); }); }
+
 function listenMessenger(){
   if(!myUid) return;
   db.ref("clevelup/chats").on("value", snap=>{
@@ -435,13 +525,17 @@ function listenMessenger(){
       const otherUid=chatId.split("_").find(id=>id!==myUid);
       const other=usersList.find(u=>u.uid===otherUid)||{uid:otherUid, name:arr[arr.length-1].fromName||"Friend"};
       const unread=arr.filter(m=>m.toUid===myUid && !m.read).length;
-      messengerChats[chatId]={other, last:arr[arr.length-1], unread, count:arr.length};
+      // FIX: Don't show encrypted gibberish in list
+      const last = arr[arr.length-1];
+      const lastPreview = last.encrypted ? "🔒 Encrypted message" : (last.text||"");
+      messengerChats[chatId]={other, last:{...last, text:lastPreview}, unread, count:arr.length};
     });
     const totalUnread=Object.values(messengerChats).reduce((s,c)=>s+c.unread,0);
     const badge=document.getElementById('msgBadge'); if(badge){ badge.style.display=totalUnread?"inline-block":"none"; badge.textContent=totalUnread; }
     renderMessengerList();
   });
 }
+
 function renderMessengerList(){
   const box=document.getElementById('messengerList'); if(!box) return;
   const q=(document.getElementById('msgSearch')?.value||"").toLowerCase(); box.innerHTML="";
@@ -451,22 +545,34 @@ function renderMessengerList(){
   withChats.filter(c=>(c.other.name||"").toLowerCase().includes(q)).forEach(c=>{ const d=document.createElement("div"); d.className="card"; d.style.display="flex"; d.style.justifyContent="space-between"; d.style.alignItems="center"; d.style.cursor="pointer"; const left=document.createElement("div"); left.innerHTML=`<b>${c.other.name}</b><br><small>${(c.last.text||"").slice(0,40)}</small>`; const right=document.createElement("div"); if(c.unread) right.innerHTML=`<span class="notifDot">${c.unread}</span>`; d.append(left,right); d.onclick=()=>openMessengerChat(c.other); box.appendChild(d); });
   if(q || !withChats.length){ withoutChats.filter(u=>(u.name||"").toLowerCase().includes(q)).forEach(u=>{ const d=document.createElement("div"); d.className="card"; d.textContent=u.name+" • Start chat"; d.style.cursor="pointer"; d.onclick=()=>openMessengerChat(u); box.appendChild(d); }); }
 }
+
 function openMessengerChat(u){
   if(!u || !u.uid) return;
   currentChatUid=u.uid; currentChatName=u.name||"Chat"; currentChatId=getChatId(myUid, u.uid);
   document.getElementById('messengerChat').style.display='block';
-  document.getElementById('msgChatName').textContent="💬 "+currentChatName;
+  document.getElementById('msgChatName').textContent="🔒💬 "+currentChatName;
   showSection('messengerSec');
   const chatId=currentChatId;
   db.ref(`clevelup/chats/${chatId}`).off();
-  db.ref(`clevelup/chats/${chatId}`).on("value", snap=>{
+  db.ref(`clevelup/chats/${chatId}`).on("value", async (snap)=>{
     const data=snap.val()||{}; const msgs=Object.entries(data).map(([id,v])=>({id,...v})).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
     const box=document.getElementById('messengerMsgs'); if(!box) return; box.innerHTML="";
-    msgs.forEach(m=>{
+    // Decrypt all in parallel, keep order
+    const decrypted = await Promise.all(msgs.map(async (m)=>{
+      let displayText = m.text || "";
+      if(m.encrypted){
+        const otherUid = m.fromUid===myUid ? m.toUid : m.fromUid;
+        const secret = await getChatSecret(otherUid);
+        if(secret) displayText = await decryptMsg(secret, m.text);
+        else displayText = "🔒 Encrypted (other person need update)";
+      }
+      return {...m, displayText};
+    }));
+    decrypted.forEach(m=>{
       const isMe=m.fromUid===myUid;
       const row=document.createElement("div"); row.className="msgRow"+(isMe?" me":"");
-      const bubble=document.createElement("div"); bubble.className="msgBubble"; bubble.textContent=m.text||"";
-      const meta=document.createElement("div"); meta.style.fontSize="11px"; meta.style.color="#888"; meta.textContent=new Date(m.createdAt||Date.now()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + (isMe ? (m.read?" ✓✓":" ✓") : "");
+      const bubble=document.createElement("div"); bubble.className="msgBubble"; bubble.textContent=m.displayText;
+      const meta=document.createElement("div"); meta.style.fontSize="11px"; meta.style.color="#888"; meta.textContent=new Date(m.createdAt||Date.now()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + (isMe ? (m.read?" ✓✓":" ✓") : "") + (m.encrypted ? " 🔒" : "");
       const wrap=document.createElement("div"); wrap.append(bubble,meta); row.appendChild(wrap); box.appendChild(row);
       if(!isMe && !m.read) db.ref(`clevelup/chats/${chatId}/${m.id}/read`).set(true).catch(()=>{});
     });
@@ -489,14 +595,22 @@ async function sendMessengerMsg(){
   if(!txt||!currentChatUid) return;
   const chatId=getChatId(myUid,currentChatUid);
   if(inp) inp.value='';
+  let finalText = txt;
+  let isEncrypted = false;
   try{
-    await db.ref(`clevelup/chats/${chatId}`).push({fromUid:myUid,fromName:myName,toUid:currentChatUid,text:txt,createdAt:Date.now(),read:false});
+    const secret = await getChatSecret(currentChatUid);
+    if(secret){ finalText = await encryptMsg(secret, txt); isEncrypted = true; }
+  }catch(e){ console.log("Encrypt failed, sending plain", e); }
+  try{
+    await db.ref(`clevelup/chats/${chatId}`).push({fromUid:myUid,fromName:myName,toUid:currentChatUid,text:finalText,encrypted:isEncrypted,createdAt:Date.now(),read:false});
     await db.ref(`clevelup/typing/${chatId}/${myUid}`).set(false).catch(()=>{});
-    await createNotification(currentChatUid, "chat", "New Message 💬", `${myName}: ${txt.slice(0,60)}`, chatId);
+    // FIX: Never leak real message in notification - E2EE must hide it everywhere
+    await createNotification(currentChatUid, "chat", "New Message 💬", "🔒 You have a new encrypted message", chatId);
   }catch(e){ alert("Send failed: "+e.message); if(inp) inp.value=txt; }
 }
 async function sendChatMsg(){ return sendMessengerMsg(); }
 async function sendMessage(){ return sendMessengerMsg(); }
+
 
 // NOTIFICATIONS + FCM
 function toggleNotif(){ notifEnabled=!notifEnabled; localStorage.setItem('clevelup_notif', notifEnabled?"on":"off"); document.getElementById('notifToggleText').textContent=notifEnabled?"ON":"OFF"; alert(notifEnabled?"🔔 Notifications ON":"🔕 Notifications OFF"); }
