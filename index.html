@@ -412,7 +412,7 @@ const firebaseConfig = {
   projectId: "clevelup-d1778",
   storageBucket: "clevelup-d1778.firebasestorage.app",
   messagingSenderId: "271560217536",
-  appId: "1:271560217536:web:fdea83d33599f51647ae25"
+  appId: "e75b6f4c-08af-441f-bcf1-e873cc9b119f"
 };
 const PAYSTACK_PUBLIC = "pk_test_d70e535a4fa385e8763c548672336c73b7bd4709";
 const BACKEND_URL = "https://clevelup-backend.onrender.com";
@@ -595,7 +595,7 @@ auth.onAuthStateChanged(async (user)=>{
     const ne=document.getElementById('notifToggleText'); if(ne) ne.textContent=notifEnabled?"ON":"OFF";
     document.getElementById('authScreen').style.display='none'; document.getElementById('app').style.display='block';
     document.getElementById('myName').textContent=myName; document.getElementById('myNameTop').textContent=myName.split(' ')[0]; document.getElementById('myAvatar').textContent=myName.charAt(0).toUpperCase();
-    listenFirebase(); loadWallet(); listenForIncomingCalls(); listenChannelsGroupsPages(); listenGroupLives(); checkAdmin(); listenNotifications(); listenMessenger();
+    listenFirebase(); loadWallet(); listenForIncomingCalls(); listenChannelsGroupsPages(); listenGroupLives(); checkAdmin(); listenNotifications(); initFCM(); listenMessenger();
     if(typeof listenFriends==='function') listenFriends();
     searchUsers(); loadMyFriends(); loadFriendRequests();
     if(!localStorage.getItem('clevelup_policy_accepted')) setTimeout(()=>openModal('policyModal'),1500);
@@ -605,7 +605,125 @@ auth.onAuthStateChanged(async (user)=>{
     document.getElementById('authScreen').style.display='block'; document.getElementById('app').style.display='none'; showLogin();
   }
 });
+  // functions/index.js - FIXED FOR ALL NOTIFICATIONS
+const { onValueCreated } = require("firebase-functions/v2/database");
+const { initializeApp } = require("firebase-admin/app");
+const { getDatabase } = require("firebase-admin/database");
+const { getMessaging } = require("firebase-admin/messaging");
 
+initializeApp();
+
+exports.sendPushOnNotification = onValueCreated(
+  "/clevelup/notifications/{uid}/{notifId}",
+  async (event) => {
+    const notif = event.data.val();
+    if (!notif) return null;
+    const toUid = event.params.uid;
+    if (notif.fromUid === toUid) return null;
+
+    const tokenSnap = await getDatabase().ref(`clevelup/fcmTokens/${toUid}/token`).once("value");
+    const token = tokenSnap.val();
+    if (!token) return null;
+
+    // FIX: Emoji + title for each type
+    let title = notif.title || "ClevelUp";
+    let body = notif.body || "New notification";
+    if(!notif.title){
+      if(notif.type === "like") title = "New Like ❤️";
+      if(notif.type === "comment") title = "New Comment 💬";
+      if(notif.type === "follow") title = "New Follower 👤";
+      if(notif.type === "chat") title = "New Message 💬";
+      if(notif.type === "mention") title = "You were mentioned 📣";
+    }
+
+    const message = {
+      token,
+      notification: { title, body },
+      data: {
+        type: String(notif.type || "general"),
+        fromUid: String(notif.fromUid || ""),
+        refId: String(notif.refId || ""),
+        notifId: String(event.params.notifId || "")
+      },
+      webpush: {
+        fcmOptions: { link: "https://lordyskydove7.github.io/clevelup-app/" },
+        notification: { icon: "https://lordyskydove7.github.io/clevelup-app/logo.png" }
+      },
+      android: { priority: "high", notification: { sound: "default", channelId: "clevelup" } },
+      apns: { payload: { aps: { sound: "default" } } }
+    };
+
+    try { await getMessaging().send(message); console.log("Push sent", notif.type, "to", toUid); }
+    catch(e){
+      console.log("Push failed", e.code);
+      if(e.code === "messaging/registration-token-not-registered" || e.code === "messaging/invalid-registration-token"){
+        await getDatabase().ref(`clevelup/fcmTokens/${toUid}`).remove();
+      }
+    }
+    return null;
+  }
+);
+// ===== FIXED: ALL NOTIFICATIONS SYSTEM =====
+let fcmToken = null;
+
+// 1. INIT FCM - Call after login
+async function initFCM(){
+  if(!('serviceWorker' in navigator) || !('Notification' in window)) return;
+  try{
+    const perm = await Notification.requestPermission();
+    if(perm !== 'granted'){ console.log("Notification blocked"); return; }
+    const reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+    const messaging = firebase.messaging();
+    const token = await messaging.getToken({
+      vapidKey: "BNjXN2-U8ULXyq67Thnq0hXhG_3adLo-1P-zzsIMW800IIUhpT8hhBLCiSyiYNTG6pHhKbpsX6Iw-H9Yxmjb8B8",
+      serviceWorkerRegistration: reg
+    });
+    if(token){
+      fcmToken = token;
+      await db.ref(`clevelup/fcmTokens/${myUid}`).set({ token, updatedAt: Date.now() });
+      await db.ref(`clevelup/users/${myUid}/fcmToken`).set(token);
+      console.log("FCM OK ✅");
+    }
+    // Foreground - app OPEN
+    messaging.onMessage((payload) => {
+      const t = payload.notification?.title || "ClevelUp";
+      const b = payload.notification?.body || "";
+      // Show toast + refresh bell
+      if(typeof showToast === 'function') showToast(t + ": " + b);
+      if(typeof loadNotifications === 'function') loadNotifications();
+      // Also show system notification when open
+      if(Notification.permission === 'granted') new Notification(t, { body: b, icon: "./logo.png" });
+    });
+  }catch(e){ console.log("FCM error", e); }
+}
+
+// 2. CREATE NOTIFICATION - For ALL actions
+async function createNotification(toUid, type, title, body, refId){
+  if(!toUid || !myUid || toUid === myUid) return;
+  try{
+    const newRef = db.ref(`clevelup/notifications/${toUid}`).push();
+    await newRef.set({
+      toUid, fromUid: myUid, fromName: myName || "Someone", fromPhoto: myPhoto || "",
+      type, title, body, refId: refId || "", read: false, createdAt: Date.now()
+    });
+  }catch(e){ console.log("createNotif error", e); }
+}
+
+// 3. LISTEN - For in-app bell, ALL types
+function listenNotifications(){
+  if(!myUid) return;
+  db.ref(`clevelup/notifications/${myUid}`).orderByChild('createdAt').limitToLast(50).on('value', snap => {
+    const data = snap.val() || {};
+    const list = Object.entries(data).map(([id, n]) => ({id, ...n})).sort((a,b) => b.createdAt - a.createdAt);
+    const unread = list.filter(n => !n.read).length;
+    // Update bell
+    const bell = document.getElementById('notifBadge') || document.getElementById('notifCount');
+    if(bell){ bell.textContent = unread > 0 ? unread : ""; bell.style.display = unread > 0 ? "block" : "none"; }
+    // Render list if function exists
+    if(typeof renderNotifications === 'function') renderNotifications(list);
+    if(typeof renderNotifList === 'function') renderNotifList(list);
+  });
+}
 // ---------- SEARCH ----------
 function setSearchMode(mode){
   const s=document.getElementById('searchBy'); if(s) s.value=mode;
