@@ -195,6 +195,42 @@ video{width:100%;border-radius:14px;background:#000}
 <div id="inviteModal" class="modal" onclick="if(event.target==this)closeModal('inviteModal')"><div class="modal-box"><h3>➕ Invite Friends</h3><p>Share your link and earn when friends join!</p><input id="inviteLink" readonly value="https://clevelup-app.netlify.app/"><button onclick="copyInvite()">📋 Copy Link</button><button onclick="shareWhatsApp()">💚 Share on WhatsApp</button><br><br><button onclick="closeModal('inviteModal')">Close</button></div></div>
 <div id="notifModal" class="modal" onclick="if(event.target==this)closeModal('notifModal')"><div class="modal-box"><h3>🔔 Notifications</h3><button onclick="markAllRead()">Mark all read</button><button onclick="requestBrowserNotif()" style="background:#0095f6;color:#fff">Enable Browser Notifications</button><div id="notifList"><p>No new notifications.</p></div><button onclick="closeModal('notifModal')">Close</button></div></div>
 <div id="policyModal" class="modal" onclick="if(event.target==this)closeModal('policyModal')"><div class="modal-box"><h2>📜 ClevelUp Policy</h2><p style="font-size:12px;color:#666">Last updated: 22 April 2026 • ClevelUp • Nigeria</p><p>ClevelUp is social + shop + wallet. By using it, you agree to this policy. 18+ or with guardian. Staff will NEVER ask for password/PIN/OTP. We may suspend spam, scam, impersonation.</p><p>Wallet: Balance verified by server. Send min ₦10, max ₦500,000. Withdraw min ₦500, fee ₦50, admin approves in 24h.</p><p>Be respectful. No scam, no spam, no hate.</p><label style="display:flex;gap:8px;align-items:center;margin:14px 0"><input type="checkbox" id="policyAgree" style="width:auto"> I have read and agree</label><button onclick="acceptPolicy()" style="background:#00C853;color:#fff;width:100%">Accept & Continue</button><button onclick="closeModal('policyModal')">Close</button></div></div>
+<!-- RULES MODAL - MUST ACCEPT -->
+<div id="rulesModal" class="modal" style="z-index:200">
+  <div class="modal-box" style="max-height:95vh">
+    <h2>📜 ClevelUp Rules</h2>
+    <p style="font-size:12px;color:#888">You must accept to use ClevelUp</p>
+
+    <div style="max-height:320px;overflow:auto;background:#f9f9fb;padding:12px;border-radius:12px;font-size:14px;line-height:1.6">
+      <b>1. Who fit use am</b><br>
+      18+ only. One person, one account. No fake name, no impersonation.<br><br>
+      <b>2. Behave well</b><br>
+      No scam, no spam, no hate, no insult, no porn, no threat. Break am = warn, suspend or ban.<br><br>
+      <b>3. Chat Rules</b><br>
+      Chat na E2EE, but no be excuse to do bad thing. No scam link, no fake giveaway, no “send money I go double am.”<br><br>
+      <b>4. Shop Rules</b><br>
+      Sell only real product. Put correct price + picture. Use wallet so we fit help you.<br><br>
+      <b>5. Wallet Rules</b><br>
+      Send: Min ₦10, Max ₦500,000. Add Money: Min ₦100 via Paystack. Withdraw: Min ₦500, Fee ₦50, Admin approve within 24h. Double-check before you pay — no refund after approve.<br><br>
+      <b>6. Bills Rules</b><br>
+      Airtime/Data min ₦50. Check Meter / IUC / ID well. Wrong number = money lost.<br><br>
+      <b>7. Live / Call Rules</b><br>
+      No naked live, no fighting live, no drug live. No record call without permission. If person decline, no call 20 times.<br><br>
+      <b>8. Security</b><br>
+      Staff will NEVER ask password, PIN or OTP. Anybody wey ask na scammer. No share OTP.<br><br>
+      <b>9. Admin</b><br>
+      Admin decision na final. Admin fit suspend serious offender without warning.<br><br>
+      <b>10. Golden Rule</b><br>
+      Do for ClevelUp wetin you go like make person do for you. Break rules 3 times = Ban.
+    </div>
+
+    <label style="display:flex;gap:8px;align-items:center;margin:14px 0">
+      <input type="checkbox" id="rulesAgree" style="width:auto"> I have read and agree to all Rules
+    </label>
+    <button onclick="acceptRules()" style="background:#00C853;color:#fff;width:100%">✅ Accept Rules & Continue</button>
+    <p style="font-size:12px;color:#888;text-align:center">If you no accept, you no fit use app.</p>
+  </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   </div>
 <div id="profileModal" class="modal" onclick="if(event.target==this)closeModal('profileModal')"><div class="modal-box"><h3>👤 Profile</h3><div style="display:flex;gap:10px;align-items:center"><div class="avatar" id="profileAvatar">G</div><b id="profileName">Guest</b></div><input id="profileNameInput" placeholder="Your name"><button onclick="saveProfile()">Save Profile</button><br><button onclick="closeModal('profileModal')">Close</button></div></div>
 <div id="cartModal" class="modal"><div class="modal-box"><h3>Cart</h3><div id="cartItems"></div><p id="modalTotal"></p><button onclick="payWithWallet()" style="background:#00C853;color:#fff">Pay (server verified)</button><button onclick="closeModal('cartModal')">Close</button></div></div>
 <div id="addModal" class="modal"><div class="modal-box"><h3>Add Money</h3><input id="payEmail" type="email" placeholder="Email for receipt"><input id="addAmount" type="number" placeholder="Amount min ₦100"><button onclick="realAddMoneyNaija()" style="background:#00C853;color:#fff;width:100%">Pay with Paystack</button><button onclick="closeModal('addModal')">Cancel</button></div></div>
@@ -353,18 +389,48 @@ function listenFriends(){
   db.ref(`clevelup/friends/${myUid}`).on("value", snap=>{ myFriendsObj=snap.val()||{}; const ids=Object.keys(myFriendsObj).filter(id=>myFriendsObj[id].status==='accepted'); const countEl=document.getElementById('friendCount'); if(countEl) countEl.textContent=ids.length; const cnt2=document.getElementById('friendsCount'); if(cnt2) cnt2.textContent=ids.length; const box=document.getElementById('friendsList'); if(box){ if(!ids.length){ box.innerHTML="You never add friend yet."; } else { box.innerHTML=ids.map(fid=>{ const u=usersList.find(x=>x.uid===fid)||{name:"Unknown"}; return `<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>${u.name||myFriendsObj[fid].name}</b><br><span style="color:#666;font-size:13px">@${u.username||""} • ${u.email||""}</span></div><button onclick="unfriend('${fid}')">Remove</button></div>`; }).join(''); } } });
 }
 function loadMyFriends(){ listenFriends(); }
+// ===== SETTINGS / PROFILE SAVE - FIXED =====
+async function saveSettings(){
+  const old = usersList.find(u=>u.uid===myUid) || {};
+  const updated = {
+    uid: myUid,
+    name: document.getElementById('setName').value.trim() || old.name || myName,
+    username: document.getElementById('setUsername')?.value.trim() || old.username || "",
+    email: old.email || myEmail,
+    phone: document.getElementById('setPhone')?.value.trim() || old.phone || "",
+    school: document.getElementById('setSchool').value.trim(),
+    relation: document.getElementById('setRelation').value,
+    birthday: document.getElementById('setBirthday').value,
+    gender: document.getElementById('setGender').value,
+    avatarImg: pendingAvatarData || old.avatarImg || "",
+    coverImg: pendingCoverData || old.coverImg || "",
+    publicKey: old.publicKey || null,
+    updatedAt: Date.now()
+  };
+  await db.ref("clevelup/users/"+myUid).update(updated);
+  pendingAvatarData = null;
+  pendingCoverData = null;
+  closeSettings();
+  myName = updated.name;
+  if(updated.avatarImg) myPhoto = updated.avatarImg;
+  openProfile();
+  alert("✅ Profile Saved!");
+}
 
-// PROFILE
-async function openProfile(){ if(!myUid) return alert("Login first"); const snap=await db.ref("clevelup/users/"+myUid).once("value"); const u=snap.val()||{name:myName}; document.getElementById('profilePage').style.display='block'; document.getElementById('profileNameBig2').textContent=u.name||myName; document.getElementById('profileBio2').textContent=u.bio||""; document.getElementById('profilePhoneBig').textContent=u.phone||""; document.getElementById('profileExtra').textContent=(u.location||"")+" • "+(u.relation||""); document.getElementById('profileSchoolWork').textContent="💼 "+(u.work||"")+" • 🎓 "+(u.school||"")+" • 📍 "+(u.location||""); const pic=document.getElementById('profileBigPic'); const picImg=document.getElementById('profileBigPicImg'); if(u.avatarImg||u.avatar){picImg.src=u.avatarImg||u.avatar; picImg.style.display='block'; pic.style.display='none';} else {picImg.style.display='none'; pic.style.display='flex'; pic.textContent=(u.name||myName).charAt(0).toUpperCase();} const cov=document.getElementById('profileCover'); if(u.coverImg) cov.style.backgroundImage=`url(${u.coverImg})`; document.getElementById('profilePostsCount').textContent=posts.filter(p=>p.uid===myUid).length; document.getElementById('profileFriendsCount').textContent=Object.keys(myFriendsObj||{}).length; loadWallet(); const list=document.getElementById('profilePostsList'); list.innerHTML=""; posts.filter(p=>p.uid===myUid).slice(0,10).forEach(p=>{ const d=document.createElement("div"); d.textContent="• "+(p.text||"").slice(0,60); list.appendChild(d); }); window.scrollTo(0,0); }
-function closeProfile(){ document.getElementById('profilePage').style.display='none'; }
-function openProfileSettings(){ if(!myUid) return; db.ref("clevelup/users/"+myUid).once("value").then(snap=>{ const u=snap.val()||{}; document.getElementById('setName').value=u.name||myName; document.getElementById('setBio').value=u.bio||""; document.getElementById('setPhone').value=u.phone||""; document.getElementById('setEmail').value=u.email||""; document.getElementById('setLocation').value=u.location||"Lagos, Nigeria"; document.getElementById('setWork').value=u.work||""; document.getElementById('setSchool').value=u.school||""; document.getElementById('setRelation').value=u.relation||"Single"; document.getElementById('setBirthday').value=u.birthday||""; document.getElementById('setGender').value=u.gender||"Male"; document.getElementById('setPreviewName').textContent=u.name||myName; document.getElementById('setPreviewBio').textContent=u.bio||""; const avBig=document.getElementById('setAvatarBig'); const avImg=document.getElementById('setAvatarImg'); if(u.avatarImg){avImg.src=u.avatarImg; avImg.style.display='block'; avBig.style.display='none';} else {avImg.style.display='none'; avBig.style.display='flex'; avBig.textContent=(u.name||myName).charAt(0);} const cov=document.getElementById('setCover'); if(u.coverImg){cov.style.backgroundImage=`url(${u.coverImg})`; cov.textContent="";} document.getElementById('settingsModal').classList.add('open'); }); }
-function closeSettings(){ document.getElementById('settingsModal').classList.remove('open'); }
-function uploadAvatar(e){ const f=e.target.files[0]; if(!f) return; if(f.size>800*1024) return alert("Max 800KB"); const r=new FileReader(); r.onload=(ev)=>{ pendingAvatarData=ev.target.result; const img=document.getElementById('setAvatarImg'); img.src=pendingAvatarData; img.style.display='block'; document.getElementById('setAvatarBig').style.display='none'; }; r.readAsDataURL(f); }
-function uploadCover(e){ const f=e.target.files[0]; if(!f) return; if(f.size>800*1024) return alert("Max 800KB"); const r=new FileReader(); r.onload=(ev)=>{ pendingCoverData=ev.target.result; const cov=document.getElementById('setCover'); cov.style.backgroundImage=`url(${pendingCoverData})`; cov.textContent=""; }; r.readAsDataURL(f); }
-async function saveProfileSettings(){ if(!myUid) return; const snap=await db.ref("clevelup/users/"+myUid).once("value"); const old=snap.val()||{}; const updated={...old, name:(document.getElementById('setName').value.trim()||old.name||myName).toUpperCase(), bio:document.getElementById('setBio').value.trim(), phone:document.getElementById('setPhone').value.trim(), email:document.getElementById('setEmail').value.trim(), location:document.getElementById('setLocation').value.trim(), work:document.getElementByt
-                                                                                                                                                                  school:document.getElementById('setSchool').value.trim(), relation:document.getElementById('setRelation').value, birthday:document.getElementById('setBirthday').value, gender:document.getElementById('setGender').value, avatarImg:pendingAvatarData||old.avatarImg||"", coverImg:pendingCoverData||old.coverImg||"", updatedAt:Date.now()}; await db.ref("clevelup/users/"+myUid).set(updated); pendingAvatarData=null; pendingCoverData=null; closeSettings(); myName=updated.name; if(updated.avatarImg) myPhoto=updated.avatarImg; openProfile(); alert("✅ Profile Saved!"); }
-function viewFriendPic(name,avatar){ const img=document.getElementById('viewPicImg'), big=document.getElementById('viewPicBig'); if(avatar){ img.src=avatar; img.style.display='block'; big.style.display='none'; } else { img.style.display='none'; big.style.display='flex'; big.textContent=name.charAt(0); } document.getElementById('viewPicName').textContent=name; document.getElementById('viewPicModal').classList.add('open'); }
-function saveProfile(){ const n=document.getElementById('profileNameInput').value; if(n) document.getElementById('profileName').textContent=n; closeModal('profileModal'); }
+function viewFriendPic(name,avatar){
+  const img=document.getElementById('viewPicImg'), big=document.getElementById('viewPicBig');
+  if(avatar){ img.src=avatar; img.style.display='block'; big.style.display='none'; }
+  else { img.style.display='none'; big.style.display='flex'; big.textContent=name.charAt(0); }
+  document.getElementById('viewPicName').textContent=name;
+  document.getElementById('viewPicModal').classList.add('open');
+}
+
+function saveProfile(){
+  const n=document.getElementById('profileNameInput').value;
+  if(n) document.getElementById('profileName').textContent=n;
+  closeModal('profileModal');
+  }
+
 
 // ===== E2EE =====
 let myKeyPair=null, ephPrivMap={};
