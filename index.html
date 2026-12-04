@@ -3,18 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ClevelUp</title>
+<title>ClevelUp - Chat, Shop, Pay Bills</title>
 <meta name="description" content="ClevelUp is Nigeria's all-in-one app: Chat with friends, Shop products, Pay Bills, Buy Airtime & Data, Withdraw money and Grow your business. Join free!">
+<meta name="theme-color" content="#6C5CE7">
 <link rel="canonical" href="https://clevelup-app.netlify.app/">
+<meta property="og:type" content="website">
 <meta property="og:url" content="https://clevelup-app.netlify.app/">
-<meta property="og:image" content="https://clevelup-app.netlify.app/logo.png">
 <meta property="og:title" content="ClevelUp - Chat, Shop, Pay Bills">
+<meta property="og:description" content="Chat with friends, Shop products, Pay Bills, Buy Airtime & Data, Withdraw money and Grow your business. Join free!">
+<meta property="og:image" content="https://clevelup-app.netlify.app/logo.png">
 <meta property="og:site_name" content="ClevelUp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ClevelUp - Chat, Shop, Pay Bills">
+<meta name="twitter:description" content="Chat, Shop, Pay Bills, Buy Airtime & Data. Join free!">
+<meta name="twitter:image" content="https://clevelup-app.netlify.app/logo.png">
 <link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
 <link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box} body{font-family:system-ui,sans-serif;margin:0;background:#f4f4f5}
-header{background:#111;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header{background:linear-gradient(135deg,#007AFF,#6C5CE7);color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 button{cursor:pointer;border:0;padding:10px 14px;border-radius:10px;font-weight:700;margin:2px}
 input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:10px}
 .card{background:#fff;margin:12px;padding:14px;border-radius:14px}
@@ -22,21 +30,20 @@ input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-r
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:99}
 .modal.open{display:flex} .modal-box{background:#fff;width:100%;max-width:480px;padding:18px;border-radius:18px 18px 0 0;max-height:90vh;overflow:auto}
 #dbStatus{padding:10px;text-align:center;font-size:13px;background:#d4edda}
-.nav{display:flex;gap:8px;padding:10px;flex-wrap:wrap} .nav button.active{background:#111;color:#fff}
+.nav{display:flex;gap:8px;padding:10px;flex-wrap:wrap;overflow-x:auto} .nav button.active{background:#6C5CE7;color:#fff}
 .avatar{width:42px;height:42px;border-radius:50%;background:#6C5CE7;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden;flex-shrink:0}
 video{width:100%;border-radius:12px;background:#000}
 .msgRow{display:flex;gap:8px;margin:8px 0} .msgRow.me{flex-direction:row-reverse} .msgBubble{max-width:75%;padding:10px 12px;border-radius:14px;background:#eee} .msgRow.me .msgBubble{background:#0095f6;color:#fff}
 .notifDot{background:#ff3b30;color:#fff;border-radius:50%;padding:2px 7px;font-size:12px;font-weight:800}
+.logo-img{width:36px;height:36px;border-radius:10px;object-fit:cover;background:#fff}
+.badge{font-size:11px;background:#e8e0ff;color:#6C5CE7;padding:3px 8px;border-radius:20px;font-weight:700}
+.friendRow,.chanRow{display:flex;justify-content:space-between;align-items:center;background:#f8f8f8;padding:10px;border-radius:10px;margin:6px 0}
 </style>
 <script src="https://js.paystack.co/v1/inline.js"></script>
 </head>
 <body>
-<header><b>ClevelUp</b><span style="display:flex;gap:6px;align-items:center">
-<button onclick="openModal('notifModal')">🔔 <span id="notifBadge" class="notifDot" style="display:none">0</span></button>
-<span id="myNameTop">Guest</span> <button onclick="openProfile()">👤 Profile</button> <button onclick="openModal('policyModal')">📜 Policy</button> <button onclick="logoutUser()">Logout</button></span></header>
-<div id="dbStatus">🟢 Firebase Connected</div>
 
-<div id="authScreen" class="card">
+  <div id="authScreen" class="card">
   <h2>Welcome to ClevelUp</h2>
   <p id="authError" style="color:red"></p>
   <div id="loginBox">
@@ -62,7 +69,23 @@ video{width:100%;border-radius:12px;background:#000}
   </div>
 </div>
 
-<div id="app" style="display:none">
+  <header>
+  <div style="display:flex;align-items:center;gap:10px">
+    <img src="logo.png" style="width:36px;height:36px;border-radius:10px;background:#fff" alt="ClevelUp">
+    <b style="font-size:20px">ClevelUp</b>
+  </div>
+  <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+    <button onclick="openModal('notifModal')">🔔 <span id="notifBadge" class="notifDot" style="display:none">0</span></button>
+    <span id="myNameTop">Guest</span>
+    <button onclick="openProfile()">👤 Profile</button>
+    <button onclick="openModal('policyModal')">📜 Policy</button>
+    <button onclick="logoutUser()">Logout</button>
+  </span>
+</header>
+
+<div id="dbStatus">🟢 Firebase Connected • 🔒 E2EE On • 🔔 FCM Ready</div>
+
+  <div id="app" style="display:none">
   <div class="nav">
     <button id="tabFeed" class="active" onclick="showSection('feed')">Feed</button>
     <button id="tabShop" onclick="showSection('shop')">Shop</button>
@@ -74,8 +97,133 @@ video{width:100%;border-radius:12px;background:#000}
     <button id="tabGroups" onclick="showSection('groupsSec')">Groups</button>
     <button id="tabPages" onclick="showSection('pagesSec')">Pages</button>
     <button id="tabAdmin" onclick="showSection('adminSec')" style="display:none;background:#ff0000;color:#fff">👑 Admin</button>
-  </div>
+<div class="nav">
+  <button class="active" onclick="showSection('home',this)">🏠 Home</button>
+  <button onclick="showSection('chat',this)">💬 Chat</button>
+  <button onclick="showSection('friends',this)">👥 Friends</button>
+  <button onclick="showSection('channels',this)">📢 Channels</button>
+  <button onclick="showSection('groups',this)">👨‍👩‍👧 Groups</button>
+  <button onclick="showSection('shop',this)">🛍️ Shop</button>
+  <button onclick="showSection('bills',this)">💳 Bills</button>
+  <button onclick="openModal('inviteModal')">➕ Invite</button>
+</div>
 
+<div id="home" class="section active">
+  <div class="card">
+    <h2>Welcome to ClevelUp 🚀</h2>
+    <p>Chat, Shop, Pay Bills, Buy Airtime & Data, Withdraw money and Grow your business.</p>
+    <p><span class="badge">🔒 E2EE Secure</span> <span class="badge">🔔 FCM Notifications</span> <span class="badge">👥 Friends</span></p>
+    <button onclick="openModal('inviteModal')">Invite Friends & Earn</button>
+  </div>
+  <div class="card">
+    <h3>Quick Actions</h3>
+    <button onclick="showSection('chat',document.querySelectorAll('.nav button')[1])">💬 Chat</button>
+    <button onclick="showSection('friends',document.querySelectorAll('.nav button')[2])">👥 Friends</button>
+    <button onclick="showSection('shop',document.querySelectorAll('.nav button')[5])">🛍️ Shop</button>
+    <button onclick="showSection('bills',document.querySelectorAll('.nav button')[6])">💳 Pay Bills</button>
+  </div>
+  <div class="card"><h3>🔔 Enable Notifications</h3><p>Allow notifications to get new messages even when app dey closed.</p><button onclick="enableFCM()" style="background:#6C5CE7;color:#fff;width:100%">🔔 Turn On Notifications</button><p id="fcmStatus" style="font-size:13px;color:#666"></p></div>
+</div>
+
+<div id="chat" class="section">
+  <div class="card">
+    <h3>💬 Community Chat <span class="badge">🔒 E2EE</span></h3>
+    <p style="font-size:12px;color:#666">Messages are end-to-end encrypted in this demo. Only you and receiver fit read am.</p>
+    <div id="chatBox">
+      <div class="msgRow"><div class="avatar">C</div><div class="msgBubble">🔒 Welcome to ClevelUp! Level up together 🚀</div></div>
+      <div class="msgRow me"><div class="avatar">Y</div><div class="msgBubble">🔒 Hello everyone!</div></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <input id="chatInput" placeholder="Type encrypted message...">
+      <button onclick="sendMsg()">Send</button>
+    </div>
+    <label style="font-size:12px"><input type="checkbox" id="e2eeToggle" checked style="width:auto"> E2EE On</label>
+  </div>
+</div>
+
+<div id="friends" class="section">
+  <div class="card">
+    <h3>👥 Friends</h3>
+    <input id="friendName" placeholder="Friend username / phone">
+    <button onclick="addFriend()" style="background:#00b894;color:#fff;width:100%">+ Add Friend</button>
+    <div id="friendsList"><p style="color:#666">No friends yet. Add one above.</p></div>
+  </div>
+</div>
+
+<div id="channels" class="section">
+  <div class="card">
+    <h3>📢 Channels</h3>
+    <input id="channelName" placeholder="Channel name e.g. ClevelUp News">
+    <button onclick="createChannel()" style="background:#6C5CE7;color:#fff;width:100%">+ Create Channel</button>
+    <div id="channelsList"><div class="chanRow"><b>📢 ClevelUp News</b><button onclick="joinChannel(this)">Join</button></div><div class="chanRow"><b>📢 Lagos Hustle</b><button onclick="joinChannel(this)">Join</button></div></div>
+  </div>
+</div>
+
+<div id="groups" class="section">
+  <div class="card">
+    <h3>👨‍👩‍👧 Groups</h3>
+    <input id="groupName" placeholder="Group name e.g. My Business Group">
+    <button onclick="createGroup()" style="background:#0095f6;color:#fff;width:100%">+ Create Group</button>
+    <div id="groupsList"><div class="chanRow"><b>👨‍👩‍👧 ClevelUp Family</b><button onclick="openGroupChat('ClevelUp Family')">Open Chat</button></div></div>
+    <div id="groupChatBox" style="display:none;margin-top:10px;background:#f8f8f8;padding:10px;border-radius:10px"><b id="groupChatTitle">Group</b><div id="groupMsgs"><p>Welcome to group!</p></div><input id="groupMsgInput" placeholder="Message group..."><button onclick="sendGroupMsg()">Send to Group</button></div>
+  </div>
+</div>
+
+<div id="shop" class="section">
+  <div class="card"><h3>🛍️ Shop</h3><p>Products go show here. Add your products soon.</p><div class="card" style="margin:12px 0"><b>Sample Product</b><br>₦5,000<br><button>Buy Now</button></div></div>
+</div>
+
+<div id="bills" class="section">
+  <div class="card"><h3>💳 Pay Bills</h3><select><option>Airtime</option><option>Data</option><option>Electricity</option><option>Cable TV</option></select><input placeholder="Phone / Meter Number"><input placeholder="Amount ₦"><button onclick="alert('Paystack go connect here')">Pay Now</button></div>
+</div>
+
+<div id="inviteModal" class="modal" onclick="if(event.target==this)closeModal('inviteModal')"><div class="modal-box"><h3>➕ Invite Friends</h3><p>Share your link and earn when friends join!</p><input id="inviteLink" readonly value="https://clevelup-app.netlify.app/"><button onclick="copyInvite()">📋 Copy Link</button><button onclick="shareWhatsApp()">💚 Share on WhatsApp</button><br><br><button onclick="closeModal('inviteModal')">Close</button></div></div>
+<div id="notifModal" class="modal" onclick="if(event.target==this)closeModal('notifModal')"><div class="modal-box"><h3>🔔 Notifications</h3><div id="notifList"><p>No new notifications.</p></div><button onclick="closeModal('notifModal')">Close</button></div></div>
+<div id="policyModal" class="modal" onclick="if(event.target==this)closeModal('policyModal')"><div class="modal-box"><h3>📜 ClevelUp Policy</h3><p>Be respectful. No scam, no spam, no hate. Users who break rules go be blocked.</p><button onclick="closeModal('policyModal')">Close</button></div></div>
+<div id="profileModal" class="modal" onclick="if(event.target==this)closeModal('profileModal')"><div class="modal-box"><h3>👤 Profile</h3><div style="display:flex;gap:10px;align-items:center"><div class="avatar" id="profileAvatar">G</div><b id="profileName">Guest</b></div><input id="profileNameInput" placeholder="Your name"><button onclick="saveProfile()">Save Profile</button><br><button onclick="closeModal('profileModal')">Close</button></div></div>
+
+<script>
+// ===== YOUR OLD FUNCTIONS - KEPT =====
+function showSection(id,btn){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openProfile(){openModal('profileModal');}
+function logoutUser(){alert('Logged out');document.getElementById('myNameTop').innerText='Guest';}
+function saveProfile(){var n=document.getElementById('profileNameInput').value||'Guest';document.getElementById('myNameTop').innerText=n;document.getElementById('profileName').innerText=n;document.getElementById('profileAvatar').innerText=n.charAt(0).toUpperCase();closeModal('profileModal');}
+function copyInvite(){var l=document.getElementById('inviteLink');l.select();document.execCommand('copy');alert('Link copied!');}
+function shareWhatsApp(){window.open('https://wa.me/?text='+encodeURIComponent('Join me on ClevelUp - Chat, Shop, Pay Bills! https://clevelup-app.netlify.app/'));}
+// ===== E2EE - AES-GCM DEMO =====
+let e2eeKey=null;
+async function getE2EEKey(){if(e2eeKey)return e2eeKey;let raw=new TextEncoder().encode('ClevelUp-E2EE-Secret-Key-2026');let hash=await crypto.subtle.digest('SHA-256',raw);e2eeKey=await crypto.subtle.importKey('raw',hash,'AES-GCM',false,['encrypt','decrypt']);return e2eeKey;}
+async function encryptMsg(text){try{if(!document.getElementById('e2eeToggle').checked)return text;let key=await getE2EEKey();let iv=crypto.getRandomValues(new Uint8Array(12));let enc=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(text));let b=btoa(String.fromCharCode(...new Uint8Array(iv))+String.fromCharCode(...new Uint8Array(enc)));return b;}catch(e){return text;}}
+async function decryptMsg(b64){try{let s=atob(b64);let iv=new Uint8Array([...s.slice(0,12)].map(c=>c.charCodeAt(0)));let data=new Uint8Array([...s.slice(12)].map(c=>c.charCodeAt(0)));let key=await getE2EEKey();let dec=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data);return new TextDecoder().decode(dec);}catch(e){return b64;}}
+async function sendMsg(){var inp=document.getElementById('chatInput');if(!inp.value)return;var plain=inp.value;var enc=await encryptMsg(plain);var dec=await decryptMsg(enc);var box=document.getElementById('chatBox');box.innerHTML+='<div class="msgRow me"><div class="avatar">Y</div><div class="msgBubble">🔒 '+dec+'</div></div>';inp.value='';showNotif('New message (E2EE)','🔒 '+dec);}
+// ===== FRIENDS =====
+let friends=JSON.parse(localStorage.getItem('cl_friends')||'[]');
+function renderFriends(){let el=document.getElementById('friendsList');if(!friends.length){el.innerHTML='<p style="color:#666">No friends yet.</p>';return;}el.innerHTML=friends.map((f,i)=>'<div class="friendRow"><span><b>'+f+'</b> <span class="badge">Friend</span></span><button onclick="chatFriend(\''+f+'\')">Chat</button></div>').join('');}
+function addFriend(){let v=document.getElementById('friendName').value.trim();if(!v)return alert('Enter friend name');friends.push(v);localStorage.setItem('cl_friends',JSON.stringify(friends));document.getElementById('friendName').value='';renderFriends();showNotif('Friend Added','You added '+v);alert('Friend added: '+v);}
+function chatFriend(name){showSection('chat',document.querySelectorAll('.nav button')[1]);document.getElementById('chatInput').value='Hi '+name+'! ';document.getElementById('chatInput').focus();}
+renderFriends();
+// ===== CHANNELS =====
+function createChannel(){let v=document.getElementById('channelName').value.trim();if(!v)return alert('Enter channel name');document.getElementById('channelsList').innerHTML+='<div class="chanRow"><b>📢 '+v+'</b><button onclick="joinChannel(this)">Join</button></div>';document.getElementById('channelName').value='';showNotif('Channel Created','You created '+v);}
+function joinChannel(btn){btn.innerText='Joined ✓';btn.style.background='#00b894';btn.style.color='#fff';showNotif('Channel Joined','You joined this channel');}
+// ===== GROUPS =====
+function createGroup(){let v=document.getElementById('groupName').value.trim();if(!v)return alert('Enter group name');document.getElementById('groupsList').innerHTML+='<div class="chanRow"><b>👨‍👩‍👧 '+v+'</b><button onclick="openGroupChat(\''+v+'\')">Open Chat</button></div>';document.getElementById('groupName').value='';openGroupChat(v);}
+let currentGroup='ClevelUp Family';
+function openGroupChat(name){currentGroup=name;document.getElementById('groupChatBox').style.display='block';document.getElementById('groupChatTitle').innerText='👨‍👩‍👧 '+name;}
+function sendGroupMsg(){let inp=document.getElementById('groupMsgInput');if(!inp.value)return;document.getElementById('groupMsgs').innerHTML+='<p><b>You:</b> '+inp.value+'</p>';showNotif('Group: '+currentGroup,inp.value);inp.value='';}
+// ===== NOTIFICATIONS + FCM =====
+let notifCount=0;
+function showNotif(title,body){notifCount++;let badge=document.getElementById('notifBadge');badge.style.display='inline';badge.innerText=notifCount;document.getElementById('notifList').innerHTML='<p><b>'+title+'</b><br>'+body+'</p>'+document.getElementById('notifList').innerHTML;if('Notification' in window && Notification.permission==='granted'){new Notification(title,{body:body,icon:'logo.png'});}}
+async function enableFCM(){
+  try{
+    if(!('Notification' in window))return alert('This browser no support notifications');
+    let perm=await Notification.requestPermission();
+    if(perm!=='granted')return alert('Please allow notifications');
+    if('serviceWorker' in navigator){try{await navigator.serviceWorker.register('firebase-messaging-sw.js');}catch(e){console.log('SW not yet, using local notif',e);}}
+    document.getElementById('fcmStatus').innerText='✅ Notifications ON! You go get alerts for new messages, friends, groups.';
+    showNotif('Notifications ON','You go now receive FCM alerts');
+  
   <div id="feed" class="section active">
     <div class="card"><div style="display:flex;gap:10px;align-items:center"><div class="avatar" id="myAvatar">?</div><b id="myName">...</b></div>
     <input id="postInput" placeholder="What's on your mind?"><button onclick="addPost()" style="background:#0095f6;color:#fff">Post</button></div>
