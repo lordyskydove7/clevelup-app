@@ -50,7 +50,14 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
 #pageWindow{position:fixed;inset:0;background:#fff;z-index:950;display:none;flex-direction:column}
 </style>
 </head>
-<body>
+<script>
+document.addEventListener('click', function(e){
+  if(e.target.textContent.includes('Login') || e.target.textContent.includes('Sign')) {
+    alert('Button don work now!');
+  }
+});
+  </script>
+  <body>
 
 <!-- ===== HEADER - FULL ===== -->
 <header style="position:sticky;top:0;z-index:800;background:linear-gradient(135deg,#007AFF,#6C5CE7,#E1306C);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;box-shadow:0 4px 18px rgba(0,0,0,.18)">
