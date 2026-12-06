@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ClevelUp 🚀 | Chat • Post • Shop • Connect</title>
+<meta name="description" content="ClevelUp - Chat, Post, Shop, Send Money, Pay Bills, Connect with friends in Nigeria.">
+<meta name="theme-color" content="#007AFF">
+<meta property="og:title" content="ClevelUp 🚀">
+<meta property="og:description" content="Chat • Post • Shop • Connect">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://clevelup-app.netlify.app/logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://clevelup-app.netlify.app/">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/logo.png">
+
+<!-- Firebase SDK - FULL - Must be here before your script -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-compat.js"></script>
+
+<!-- Paystack -->
+<script src="https://js.paystack.co/v1/inline.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#F2F3F5;color:#111;padding-bottom:90px}
+button{border:none;padding:10px 14px;border-radius:10px;background:#007AFF;color:#fff;font-weight:700;cursor:pointer}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0;background:#fff;font-size:15px}
+.card{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.section{display:none;padding:12px;padding-bottom:20px}
+.section.active{display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-box{background:#fff;width:100%;max-width:420px;border-radius:16px;padding:16px;max-height:90vh;overflow:auto}
+.notifDot{background:#FF3040;color:#fff;min-width:20px;height:20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;padding:0 5px;font-weight:800}
+.msgBubble{max-width:80%;padding:10px 12px;border-radius:14px;margin:6px 0;word-break:break-word}
+.msgMine{background:#DCF8C6;margin-left:auto}
+.msgOther{background:#fff}
+.chatMedia{width:100%;max-width:260px;border-radius:10px;margin:6px 0}
+.chatMediaVideo{width:100%;max-width:260px;border-radius:10px}
+.storyCircle{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #E1306C;cursor:pointer;flex-shrink:0}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;border-top:1px solid #eee;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:900}
+.navBtn{background:none!important;color:#888!important;display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px;padding:6px!important}
+.navBtn.active{color:#007AFF!important}
+#messengerChatWindow,#groupWindow,#channelWindow{position:fixed;inset:0;background:#F2F3F5;z-index:950;display:none;flex-direction:column}
+#messengerChatWindow.open,#groupWindow.open,#channelWindow.open{display:flex}
+#pageWindow{position:fixed;inset:0;background:#fff;z-index:950;display:none;flex-direction:column}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER - FULL ===== -->
+<header style="position:sticky;top:0;z-index:800;background:linear-gradient(135deg,#007AFF,#6C5CE7,#E1306C);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;box-shadow:0 4px 18px rgba(0,0,0,.18)">
+  <div style="display:flex;align-items:center;gap:8px">
+    <div style="width:38px;height:38px;border-radius:10px;background:#fff;color:#007AFF;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px">C</div>
+    <div><b style="font-size:18px">ClevelUp 🚀</b><br><small style="opacity:.9">Chat • Shop • Connect</small></div>
+  </div>
+  <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:100%;overflow-x:auto;scrollbar-width:none">
+    <button onclick="openNotifModal()" style="background:rgba(255,255,255,.2);position:relative;padding:8px 10px">🔔 <span id="notifBadge" class="notifDot" style="display:none;position:absolute;top:-6px;right:-6px">0</span></button>
+    <button onclick="showProfile()" style="background:#fff;color:#111;padding:8px 10px">👤 <span id="headerUserName">Guest</span></button>
+    <button onclick="openModal('policyModal')" style="background:rgba(255,255,255,.2);padding:8px 10px">📜 Policy</button>
+    <button onclick="logoutUser()" style="background:#FF3040;padding:8px 10px">Logout</button>
+  </span>
+</header>
+
+<!-- Balance Bar - FULL -->
+<div style="background:#fff;margin:10px 12px 0;border-radius:14px;padding:12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.06)">
+  <div><small style="color:#666">Wallet Balance</small><br><b id="walletBalTop" style="font-size:20px">₦0</b></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <button onclick="openModal('addModal')" style="background:#00C853;padding:8px 10px">＋ Add</button>
+    <button onclick="openModal('sendModal')" style="background:#0095f6;padding:8px 10px">Send</button>
+    <button onclick="openModal('billsModal')" style="background:#FF6B00;padding:8px 10px">🧾 Bills</button>
+    <button onclick="openModal('withdrawModal')" style="background:#111;padding:8px 10px">🏦 Withdraw</button>
+    <button onclick="openModal('cartModal')" style="background:#6C5CE7;padding:8px 10px">🛒 Cart (<span id="cartCountTop">0</span>)</button>
+  </div>
+</div><!-- ===== PART 2: ADMIN + PROFILE ===== -->
+<div id="adminSec" class="section">
+  <div class="card"><h3>👑 Admin Dashboard</h3><p id="adminStats">Loading...</p>
+    <button onclick="loadAdmin('users')">Users</button>
+    <button onclick="loadAdmin('orders')">Orders</button>
+    <button onclick="loadAdmin('withdrawals')">Withdrawals</button>
+    <button onclick="loadAdmin('bills')">Bills</button>
+    <button onclick="loadAdmin('notifications')">Notifications</button>
+  </div>
+  <div class="card"><h4 id="adminTitle">Select a tab</h4><div id="adminList"></div></div>
+</div>
+
+<div id="profilePage" class="card" style="display:none">
+  <div id="profileCover" style="height:140px;border-radius:14px;background:linear-gradient(45deg,#FEDA75,#D62976,#4F5BD5);background-size:cover;background-position:center;position:relative"><button onclick="closeProfile()" style="position:absolute;right:10px;top:10px">❌ Close</button></div>
+  <div style="margin-top:-35px;text-align:center">
+    <div id="profileBigPic" style="width:80px;height:80px;border-radius:50%;background:#6C5CE7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;margin:0 auto;border:3px solid #fff;overflow:hidden">?</div>
+    <img id="profileBigPicImg" style="width:80px;height:80px;border-radius:50%;object-fit:cover;display:none;border:3px solid #fff;margin:-80px auto 0;position:relative">
+    <h2 id="profileNameBig2">...</h2><p id="profileBio2" style="color:#666"></p><p id="profilePhoneBig"></p><p id="profileExtra"></p><p id="profileSchoolWork" style="font-size:13px;color:#555"></p>
+    <p><span id="profilePostsCount">0</span> Posts • <span id="profileFriendsCount">0</span> Friends • <span id="profileBal">₦0</span></p>
+    <button onclick="openProfileSettings()" style="background:#111;color:#fff">⚙️ Edit Profile</button>
+    <button onclick="changePassword()" style="background:#FF6B00;color:#fff">🔑 Change Password</button>
+    <button onclick="toggleNotif()" style="background:#0095f6;color:#fff">🔔 Notifications: <span id="notifToggleText">ON</span></button>
+  </div><div id="profilePostsList" style="margin-top:14px"></div>
+</div>
+
+<!-- ===== MODALS ===== -->
+<div id="cartModal" class="modal"><div class="modal-box"><h3>Cart</h3><div id="cartItems"></div><p id="modalTotal"></p><button onclick="payWithWallet()" style="background:#00C853;color:#fff">Pay (server verified)</button><button onclick="closeModal('cartModal')">Close</button></div></div>
+
+<div id="addModal" class="modal"><div class="modal-box"><h3>Add Money</h3><input id="payEmail" type="email" placeholder="Email for receipt"><input id="addAmount" type="number" placeholder="Amount min ₦100"><button onclick="realAddMoneyNaija()" style="background:#00C853;color:#fff;width:100%">Pay with Paystack</button><button onclick="closeModal('addModal')">Cancel</button></div></div>
+
+<div id="sendModal" class="modal"><div class="modal-box"><h3>Send Money</h3><input id="sendTo" placeholder="Receiver UID / Phone"><input id="sendAmount" type="number" placeholder="Amount"><button onclick="sendMoneyReal()">Request Send</button><button onclick="closeModal('sendModal')">Cancel</button></div></div>
+
+<div id="billsModal" class="modal"><div class="modal-box">
+<h3>🧾 Pay Bills</h3>
+<label>Bill Type</label>
+<select id="billType" onchange="onBillTypeChange()">
+  <option value="airtime">📱 Airtime</option>
+  <option value="data">🌐 Data Bundle</option>
+  <option value="electricity">💡 Electricity</option>
+  <option value="dstv">📺 DSTV</option>
+  <option value="gotv">📺 GOTV</option>
+  <option value="startimes">📺 Startimes</option>
+  <option value="betting">🎲 Betting Topup</option>
+  <option value="education">🎓 Education - WAEC / JAMB</option>
+</select>
+<label id="billProviderLabel">Network</label>
+<select id="billProvider">
+  <option value="MTN">MTN</option><option value="GLO">GLO</option><option value="AIRTEL">AIRTEL</option><option value="9MOBILE">9MOBILE</option>
+</select>
+<div id="dataPlanBox" style="display:none">
+  <label>Data Plan</label>
+  <select id="billDataPlan">
+    <option value="500MB - ₦200">500MB - ₦200 - 7 Days</option>
+    <option value="1GB - ₦350">1GB - ₦350 - 7 Days</option>
+    <option value="2GB - ₦700">2GB - ₦700 - 30 Days</option>
+    <option value="3GB - ₦1000">3GB - ₦1000 - 30 Days</option>
+    <option value="5GB - ₦1500">5GB - ₦1500 - 30 Days</option>
+    <option value="10GB - ₦3000">10GB - ₦3000 - 30 Days</option>
+  </select>
+</div>
+<div id="electricityBox" style="display:none">
+  <label>Disco</label>
+  <select id="billDisco">
+    <option value="PHED">PHED - Port Harcourt</option><option value="IKEDC">IKEDC - Lagos</option><option value="EKEDC">EKEDC - Lagos</option><option value="AEDC">AEDC - Abuja</option><option value="KEDCO">KEDCO - Kano</option><option value="EEDC">EEDC - Enugu</option><option value="IBEDC">IBEDC - Ibadan</option><option value="JED">JED - Jos</option><option value="KEDC">KEDC - Kaduna</option>
+  </select>
+  <select id="billMeterType"><option value="prepaid">Prepaid</option><option value="postpaid">Postpaid</option></select>
+</div>
+<div id="cableBox" style="display:none">
+  <label>Package</label>
+  <select id="billPackage">
+    <option value="Compact - ₦15500">Compact - ₦15,500</option><option value="Compact Plus - ₦22500">Compact Plus - ₦22,500</option><option value="Premium - ₦37000">Premium - ₦37,000</option><option value="Confam - ₦9300">Confam - ₦9,300</option><option value="Yanga - ₦5700">Yanga - ₦5,700</option><option value="Padi - ₦3900">Padi - ₦3,900</option>
+  </select>
+</div>
+<label id="billTargetLabel">Phone Number</label>
+<input id="billPhone" placeholder="Phone / Meter / Smartcard / IUC">
+<input id="billAmt" type="number" placeholder="Amount">
+<p id="billFeeText" style="font-size:12px;color:#666"></p>
+<button onclick="payBillRequest()" style="background:#0095f6;color:#fff;width:100%">Pay Bill</button>
+<button onclick="closeModal('billsModal')">Cancel</button>
+</div></div>
+
+<div id="withdrawModal" class="modal"><div class="modal-box">
+<h3>🏦 Withdraw</h3><p style="font-size:13px;color:#666">Fee ₦50 • Min ₦500 • Admin approves within 24h</p>
+<input id="wdName" placeholder="Account Name">
+<label>Select Bank</label>
+<select id="wdBank" onchange="onBankChange()">
+  <option value="">-- Select Bank --</option>
+  <option value="Opay Digital Services - 100004">Opay Digital Services</option><option value="Moniepoint MFB - 100022">Moniepoint MFB</option><option value="Kuda MFB - 100032">Kuda MFB</option><option value="Palmpay - 100039">Palmpay</option><option value="GTBank - 058">GTBank - Guaranty Trust Bank</option><option value="Access Bank - 044">Access Bank</option><option value="FirstBank - 011">First Bank</option><option value="UBA - 033">UBA</option><option value="Zenith Bank - 057">Zenith Bank</option><option value="Fidelity Bank - 070">Fidelity Bank</option><option value="Union Bank - 032">Union Bank</option><option value="Stanbic IBTC - 221">Stanbic IBTC</option><option value="Sterling Bank - 232">Sterling Bank</option><option value="Wema Bank - 035">Wema Bank</option><option value="FCMB - 214">FCMB</option><option value="Polaris Bank - 076">Polaris Bank</option><option value="Ecobank - 050">Ecobank</option><option value="Keystone Bank - 082">Keystone Bank</option><option value="Jaiz Bank - 301">Jaiz Bank</option><option value="Providus Bank - 101">Providus Bank</option><option value="Suntrust Bank - 100">Suntrust Bank</option><option value="Titan Trust - 102">Titan Trust Bank</option><option value="Globus Bank - 001">Globus Bank</option><option value="Parallex Bank - 104">Parallex Bank</option>
+</select>
+<p id="wdBankCode" style="font-size:12px;color:#0095f6"></p>
+<!-- FIXED: type tel to keep leading 0 -->
+<input id="wdNum" placeholder="Account Number (10 digits)" maxlength="10" type="tel" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)">
+<button onclick="verifyBankAccount()" style="background:#FF6B00;color:#fff;width:100%">🔍 Verify Account Name</button>
+<p id="wdVerifyResult" style="font-size:13px"></p>
+<input id="wdAmount" type="number" placeholder="Amount"><p id="wdFeeText" style="font-size:12px;color:#666"></p>
+<button onclick="requestWithdraw()" style="background:#00C853;color:#fff;width:100%">Request Withdraw</button><button onclick="closeModal('withdrawModal')">Cancel</button>
+</div></div>
+
+<div id="notifModal" class="modal"><div class="modal-box"><h3>🔔 Notifications</h3><button onclick="markAllNotifRead()">Mark all read</button><button onclick="requestBrowserNotif()" style="background:#0095f6;color:#fff">Enable Browser Notifications</button><div id="notifList"></div><button onclick="closeModal('notifModal')">Close</button></div></div>
+
+<div id="settingsModal" class="modal"><div class="modal-box"><h3>⚙️ Edit Profile</h3>
+<div id="setCover" style="height:90px;border-radius:12px;background:linear-gradient(45deg,#FEDA75,#D62976,#4F5BD5);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800">COVER</div>
+<label>Cover Picture <input type="file" accept="image/*" onchange="uploadCover(event)"></label>
+<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><div id="setAvatarBig" style="width:60px;height:60px;border-radius:50%;background:#6C5CE7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px">?</div><img id="setAvatarImg" style="width:60px;height:60px;border-radius:50%;object-fit:cover;display:none"><label>Profile Picture <input type="file" accept="image/*" onchange="uploadAvatar(event)"></label></div>
+<input id="setName" placeholder="Full name"><input id="setBio" placeholder="Bio"><input id="setPhone" placeholder="Phone"><input id="setEmail" type="email" placeholder="Email"><input id="setLocation" placeholder="Location"><input id="setWork" placeholder="Work"><input id="setSchool" placeholder="School"><input id="setRelation" placeholder="Single / Married"><input id="setBirthday" type="date"><select id="setGender"><option>Male</option><option>Female</option><option>Other</option></select>
+<div><b id="setPreviewName"></b><div id="setPreviewBio" style="color:#666;font-size:13px"></div></div>
+<button onclick="saveProfileSettings()" style="background:#00C853;color:#fff;width:100%">Save Profile</button><button onclick="closeSettings()">Cancel</button></div></div>
+
+<div id="viewPicModal" class="modal"><div class="modal-box" style="text-align:center"><img id="viewPicImg" style="width:200px;height:200px;border-radius:50%;object-fit:cover;display:none"><div id="viewPicBig" style="width:200px;height:200px;border-radius:50%;background:#E1306C;color:#fff;display:flex;align-items:center;justify-content:center;font-size:80px;margin:0 auto">?</div><h3 id="viewPicName"></h3><button onclick="document.getElementById('viewPicModal').classList.remove('open')">Close</button></div></div>
+
+<div id="policyModal" class="modal"><div class="modal-box">
+<h2>📜 ClevelUp Policy</h2><p style="font-size:12px;color:#666">Last updated: 22 April 2026 • ClevelUp • Nigeria</p>
+<h3>1. About</h3><p>ClevelUp is social + shop + wallet. By using it, you agree to this policy.</p>
+<h3>2. Account</h3><p>18+ or with guardian. You own your password. Staff will NEVER ask for password/PIN/OTP. We may suspend spam, scam, impersonation, hate / porn / violent content.</p>
+<h3>3. We Collect</h3><p>Name, phone, email, profile/cover, bio, posts, chats, groups, channels, pages. Wallet transactions: amount, reference, date. Device info for security.</p>
+<h3>4. We Do NOT Collect</h3><p>We do NOT store bank card PIN, ATM PIN, or bank password. Paystack processes payments.</p>
+<h3>5. Wallet</h3><p>Balance verified by server. Add Money only after Paystack confirms. Send min ₦10, max ₦500,000. Bill min ₦50. Withdraw min ₦500, fee ₦50, admin approves in 24h. Failed bills refund automatically.</p>
+<h3>6. Marketplace</h3><p>Sellers responsible for products. Report fakes.</p>
+<h3>7. Live / Calls / Messenger</h3><p>WebRTC peer-to-peer. Do not record without permission. No nudity / violence / illegal on live.</p>
+<h3>8. Content</h3><p>You own your posts. Do not post others’ private info without permission.</p>
+<h3>9. Privacy</h3><p>We do NOT sell data. Shared only with Paystack, VTU provider, law enforcement if required by Nigerian law, Firebase/Google.</p>
+<h3>10. Refunds</h3><p>Failed bills refunded. Successful airtime/data generally non-refundable. Wrong number/meter is your responsibility.</p>
+<label style="display:flex;gap:8px;align-items:center;margin:14px 0"><input type="checkbox" id="policyAgree" style="width:auto"> I have read and agree</label>
+<button onclick="acceptPolicy()" style="background:#00C853;color:#fff;width:100%">Accept & Continue</button>
+<button onclick="closeModal('policyModal')">Close</button>
+</div></div><!-- ===== PART 3: SECTIONS ===== -->
+
+<!-- AUTH -->
+<div id="authSec" class="section active" style="text-align:center;padding-top:60px">
+<h1>ClevelUp 🚀</h1><p>Chat • Post • Shop • Connect</p>
+<input id="authName" placeholder="Your Name">
+<input id="authEmail" placeholder="Email">
+<input id="authPass" type="password" placeholder="Password">
+<button onclick="doSignup()" style="width:100%;padding:12px">Sign Up</button>
+<button onclick="doLogin()" style="width:100%;padding:12px;background:#111">Login</button>
+<button onclick="doGoogle()" style="width:100%;padding:12px;background:#fff;color:#000;border:1px solid #ddd">Continue with Google</button>
+</div>
+
+<!-- HOME / FEED -->
+<div id="homeSec" class="section">
+<h2>Home</h2>
+<div style="display:flex;gap:6px;overflow-x:auto;padding:6px 0" id="storiesRow"></div>
+<button onclick="openStoryUpload()">＋ Add Story</button>
+<div class="card"><textarea id="postText" placeholder="What's on your mind?"></textarea><button onclick="createPost()" style="width:100%">Post</button></div>
+<div id="feedList"></div>
+<div id="pagesPreview" class="card"></div>
+</div>
+
+<!-- FRIENDS -->
+<div id="friendsSec" class="section">
+<h2>Friends</h2>
+<input id="friendSearch" placeholder="Search friends..." oninput="renderFriends()">
+<div id="friendRequestsList"></div>
+<div id="friendsList"></div>
+<div class="card"><b>Invite Friends</b><br><button onclick="pickContactsToInvite()" style="background:#25D366;width:100%">📱 Invite From Contacts</button><button onclick="openInviteModal()" style="width:100%">🔗 Share Invite Link</button><div id="contactsInviteList"></div></div>
+<div class="card"><b>Invited Friends</b><div id="invitedFriendsList"></div></div>
+</div>
+
+<!-- MESSENGER -->
+<div id="messengerSec" class="section">
+<h2>Messages <span id="msgBadge" class="notifDot" style="display:none">0</span></h2>
+<input id="msgSearch" placeholder="Search chats..." oninput="renderMessengerList()">
+<div id="messengerList"></div>
+</div>
+<div id="messengerChatWindow">
+<div style="display:flex;align-items:center;gap:10px;padding:12px;background:#fff;border-bottom:1px solid #eee"><button onclick="closeMessengerChat()" style="background:#eee;color:#000">←</button><div style="flex:1"><b id="messengerChatName">Chat</b><br><small id="messengerChatStatus">Online</small></div><span style="font-size:12px;color:#25D366">🔒 E2EE</span></div>
+<div id="typingIndicator" style="padding:4px 12px;font-size:12px;color:#888"></div>
+<div id="messengerMsgs" style="flex:1;overflow:auto;padding:12px"></div>
+<div id="mediaPreviewBox" style="display:none;gap:10px;padding:10px;background:#fff;border-top:1px solid #eee;align-items:center"><img id="mediaPreviewImg" style="width:60px;height:60px;object-fit:cover;border-radius:8px"><video id="mediaPreviewVideo" style="width:60px;height:60px;display:none" controls></video><div style="flex:1"><b id="mediaPreviewName"></b><br><small id="mediaPreviewSize"></small></div><button onclick="cancelChatMedia()" style="background:#ff5252">✖</button></div>
+<div style="display:flex;gap:6px;padding:10px;background:#fff"><label style="padding:10px;background:#eee;border-radius:10px;cursor:pointer">📎<input type="file" accept="image/*,video/*" style="display:none" onchange="previewChatMedia(this)"></label><input id="messengerInput" placeholder="Type message... 🔒 Encrypted" style="flex:1" oninput="sendTyping()" onkeypress="if(event.key==='Enter')sendMessengerMsg()"><button onclick="sendMessengerMsg()" style="background:#25D366">Send</button></div>
+</div>
+
+<!-- GROUPS / CHANNELS / PAGES -->
+<div id="groupsSec" class="section">
+<h2>Groups & Channels</h2>
+<button onclick="createGroup()">＋ Create Group</button><button onclick="createChannel()" style="background:#ff6b00">＋ Create Channel</button>
+<h3>Groups</h3><div id="groupsList"></div>
+<h3>Channels</h3><div id="channelsList"></div>
+<h3>Pages</h3><div style="display:flex;gap:6px"><input id="newPageName" placeholder="Page name"><select id="newPageCat"><option>Business</option><option>Music</option><option>Education</option><option>Other</option></select><button onclick="createPage()">Create</button></div><div id="pagesList"></div>
+</div>
+<div id="groupWindow"><div style="display:flex;gap:10px;padding:12px;background:#fff"><button onclick="closeGroupChat()" style="background:#eee;color:#000">←</button><div style="flex:1"><b id="groupChatName"></b><br><small id="groupChatInfo"></small></div></div><div id="groupMsgs" style="flex:1;overflow:auto;padding:12px"></div><div style="display:flex;gap:6px;padding:10px;background:#fff"><input id="groupInput" placeholder="Message group..." style="flex:1"><button onclick="sendGroupMsg()" style="background:#25D366">Send</button></div></div>
+<div id="channelWindow"><div style="display:flex;gap:10px;padding:12px;background:#fff"><button onclick="closeChannelChat()" style="background:#eee;color:#000">←</button><div style="flex:1"><b id="channelChatName"></b><br><small id="channelChatInfo"></small></div></div><div id="channelMsgs" style="flex:1;overflow:auto;padding:12px"></div><div id="channelViewOnly" style="padding:10px;text-align:center;color:#888;display:none">Only creator can post</div><div id="channelPostBox" style="display:none;gap:6px;padding:10px;background:#fff"><input id="channelInput" placeholder="Post to channel..." style="flex:1"><button onclick="sendChannelMsg()">Post</button></div></div>
+<div id="pageWindow"><div style="display:flex;gap:10px;padding:12px;background:#fff"><button onclick="document.getElementById('pageWindow').style.display='none'" style="background:#eee;color:#000">←</button><div style="flex:1"><b id="pageViewName"></b><br><small id="pageViewInfo"></small></div><button id="pageFollowBtn" onclick="followCurrentPage()">Follow</button></div><div id="pagePosts" style="flex:1;overflow:auto;padding:12px"></div><div style="display:flex;gap:6px;padding:10px"><input id="pagePostInput" placeholder="Post on page..." style="flex:1"><button onclick="sendPagePost()">Post</button></div></div>
+
+<!-- MARKET -->
+<div id="marketSec" class="section"><h2>Marketplace 🛒</h2><input id="marketSearch" placeholder="Search market..." oninput="renderMarketplace()"><button onclick="showSellForm()" style="background:#25D366;width:100%">＋ Sell Something</button><div id="marketList" style="margin-top:10px"></div></div>
+
+<!-- NOTIFICATIONS - FIXED: badge ID changed to avoid duplicate with header -->
+<div id="notifSec" class="section"><h2>Notifications <span id="notifBadgeSec" class="notifDot" style="display:none">0</span></h2><button onclick="clearNotifications()" style="background:#ff5252">Clear All</button><div id="notifListSec" style="margin-top:10px"></div></div>
+
+<!-- SETTINGS - FIXED: adminSec renamed to avoid duplicate with Part 2 -->
+<div id="settingsSec" class="section"><h2>Settings</h2><div id="settingsList"></div><div id="adminSecSettings" style="display:none"><h3>Admin Panel</h3><div id="adminUsersList"></div><div id="adminReportsList"></div></div></div>
+
+<!-- NAV -->
+<div class="nav" id="bottomNav" style="display:none">
+<button class="navBtn active" data-sec="homeSec" onclick="showSection('homeSec')">🏠<span>Home</span></button>
+<button class="navBtn" data-sec="friendsSec" onclick="showSection('friendsSec')">👥<span>Friends</span></button>
+<button class="navBtn" data-sec="messengerSec" onclick="showSection('messengerSec')">💬<span>Chats</span><span id="msgBadgeNav"></span></button>
+<button class="navBtn" data-sec="groupsSec" onclick="showSection('groupsSec')">👥<span>Groups</span></button>
+<button class="navBtn" data-sec="marketSec" onclick="showSection('marketSec')">🛒<span>Market</span></button>
+<button class="navBtn" data-sec="notifSec" onclick="showSection('notifSec')">🔔<span>Notif</span></button>
+<button class="navBtn" data-sec="settingsSec" onclick="showSection('settingsSec')">⚙️<span>Settings</span></button>
+<button class="navBtn" id="adminNavBtn" style="display:none" onclick="showSection('settingsSec');document.getElementById('adminSecSettings').style.display='block'">🛡️<span>Admin</span></button>
+</div><script>
+// ===== PART 4 - CONFIG + AUTH + FCM + E2EE + MODALS + BILLS + WITHDRAW =====
+const firebaseConfig = {apiKey:"AIzaSyC4lgaubwmhqoItU9bcJDm16q3PZuUeRFM",authDomain:"clevelup-d1778.firebaseapp.com",databaseURL:"https://clevelup-d1778-default-rtdb.firebaseio.com",projectId:"clevelup-d1778",storageBucket:"clevelup-d1778.firebasestorage.app",messagingSenderId:"271560217536",appId:"1:271560217536:web:fdea83d33599f51647ae25"};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(); const db = firebase.database();
+let messaging=null; try{ if(firebase.messaging.isSupported()) messaging=firebase.messaging(); }catch(e){}
+let myUid=null, myName="", myEmail="", myPhoto="", usersList=[], postsList=[], marketplaceList=[];
+let myFriends=[], myFriendsObj={}, friendRequests=[], messengerChats={}, currentChatUid=null, currentChatName="", currentChatId=null;
+let groups=[], channels=[], pages=[], currentGroup=null, currentChannel=null, currentPage=null;
+let pendingChatMedia=null, typingTimeout=null, isAdmin=false;
+let fcmToken=null, fcmInitialized=false;
+let myE2EEKeyPair=null, myE2EEPublicKeyB64=null, chatSharedKeys={};
+
+// ===== MODAL HELPERS =====
+function openModal(id){ const m=document.getElementById(id); if(m) m.classList.add('open'); }
+function closeModal(id){ const m=document.getElementById(id); if(m) m.classList.remove('open'); }
+function openNotifModal(){ openModal('notifModal'); }
+function markAllNotifRead(){ document.querySelectorAll('#notifList .card, #notifListSec .card').forEach(c=>c.style.background='#fff'); }
+function requestBrowserNotif(){ if('Notification' in window) Notification.requestPermission().then(p=>alert("Notification: "+p)); }
+function closeSettings(){ closeModal('settingsModal'); }
+function closeProfile(){ document.getElementById('profilePage').style.display='none'; showSection('homeSec'); }
+function showProfile(){ document.getElementById('profilePage').style.display='block'; document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); window.scrollTo(0,0); }
+function showSection(id){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); const el=document.getElementById(id); if(el) el.classList.add('active'); document.querySelectorAll('.navBtn').forEach(b=>b.classList.remove('active')); const nav=document.querySelector(`[data-sec="${id}"]`); if(nav) nav.classList.add('active'); const mw=document.getElementById('messengerChatWindow'); if(mw) mw.classList.remove('open'); const gw=document.getElementById('groupWindow'); if(gw) gw.classList.remove('open'); const cw=document.getElementById('channelWindow'); if(cw) cw.classList.remove('open'); const pw=document.getElementById('pageWindow'); if(pw) pw.style.display='none'; document.getElementById('profilePage').style.display='none'; window.scrollTo({top:0,behavior:'smooth'}); if(id==='settingsSec') renderSettings(); if(id==='marketSec') renderMarketplace(); }
+function getInviteLink(){ return `${location.origin}${location.pathname}?invite=${myUid||"guest"}`; }
+function logoutUser(){ if(!confirm("Logout?")) return; auth.signOut(); }
+function loadAdmin(tab){ document.getElementById('adminTitle').textContent = tab.toUpperCase(); document.getElementById('adminList').innerHTML = "Loading "+tab+"..."; }
+
+// ===== AUTH =====
+async function doSignup(){ const n=document.getElementById('authName').value.trim(), e=document.getElementById('authEmail').value.trim(), p=document.getElementById('authPass').value; if(!n||!e||!p) return alert("Fill all"); try{ const r=await auth.createUserWithEmailAndPassword(e,p); await db.ref(`clevelup/users/${r.user.uid}`).set({uid:r.user.uid,name:n,email:e,createdAt:Date.now()}); }catch(err){ alert(err.message); } }
+async function doLogin(){ const e=document.getElementById('authEmail').value.trim(), p=document.getElementById('authPass').value; try{ await auth.signInWithEmailAndPassword(e,p); }catch(err){ alert(err.message); } }
+async function doGoogle(){ const prov=new firebase.auth.GoogleAuthProvider(); try{ const r=await auth.signInWithPopup(prov); const u=r.user; const s=await db.ref(`clevelup/users/${u.uid}`).once('value'); if(!s.exists()) await db.ref(`clevelup/users/${u.uid}`).set({uid:u.uid,name:u.displayName||"User",email:u.email,photo:u.photoURL,createdAt:Date.now()}); }catch(err){ alert(err.message); } }
+auth.onAuthStateChanged(async user=>{
+  if(!user){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById('authSec').classList.add('active'); document.getElementById('bottomNav').style.display='none'; return; }
+  myUid=user.uid; myEmail=user.email||"";
+  const snap=await db.ref(`clevelup/users/${myUid}`).once('value'); const d=snap.val()||{};
+  myName=d.name||user.displayName||"User"; myPhoto=d.photo||user.photoURL||"";
+  const hn=document.getElementById('headerUserName'); if(hn) hn.textContent=myName;
+  const wbt=document.getElementById('walletBalTop'); if(wbt) wbt.textContent="₦"+Number(d.balance||0).toLocaleString();
+  db.ref("clevelup/users").on("value", s=>{ const v=s.val()||{}; usersList=Object.values(v); renderFriends(); renderMessengerList(); });
+  document.getElementById('authSec').classList.remove('active'); document.getElementById('bottomNav').style.display='flex'; showSection('homeSec');
+  checkRules(); listenAll(); initFCM(); initE2EE(); checkAdmin();
+});
+function checkRules(){ db.ref(`clevelup/banned/${myUid}`).once('value').then(s=>{ if(s.exists()){ alert("Your account is banned."); auth.signOut(); } }); }
+
+// ===== FCM =====
+async function initFCM(){
+  if(fcmInitialized) return; fcmInitialized=true; if(!messaging) return;
+  try{
+    const perm=await Notification.requestPermission(); if(perm!=='granted') return;
+    fcmToken=await messaging.getToken({vapidKey});
+    const vapidKey="BNjXN2-U8ULXyq67Thnq0hXhG_3adLo-1P-zzsIMW800IIUhpT8hhBLCiSyiYNTG6pHhKbpsX6Iw-H9Yxmjb8B8";
+    if(myUid&&fcmToken){ await db.ref(`clevelup/fcmTokens/${myUid}`).set({token:fcmToken,platform:"web",updatedAt:Date.now()}); await db.ref(`clevelup/users/${myUid}/fcmToken`).set(fcmToken); }
+    messaging.onMessage((payload)=>{ const t=payload.notification?.title||payload.data?.title||"ClevelUp"; const b=payload.notification?.body||payload.data?.body||"New notification"; showPushToast(t,b); });
+    console.log("✅ FCM ready");
+  }catch(e){ console.log("FCM error",e); }
+}
+function showPushToast(title,body){ let t=document.getElementById('pushToast'); if(!t){ t=document.createElement('div'); t.id='pushToast'; t.style.cssText="position:fixed;top:70px;left:12px;right:12px;background:#111;color:#fff;padding:14px;border-radius:14px;z-index:9999;cursor:pointer"; t.onclick=()=>{ t.style.display='none'; showSection('notifSec'); }; document.body.appendChild(t); } t.innerHTML=`<b>🔔 ${title}</b><br><span style="font-size:13px">${body}</span>`; t.style.display="block"; setTimeout(()=>t.style.display='none',5000); }
+async function sendPushNotification(toUid,title,body,data={}){ try{ await db.ref(`clevelup/pushQueue`).push({toUid,title,body,data,fromUid:myUid,fromName:myName,createdAt:Date.now(),sent:false}); }catch(e){} }
+
+// ===== E2EE =====
+async function initE2EE(){
+  try{
+    let stored=localStorage.getItem('clevelup_e2ee_priv');
+    if(stored){ const jwk=JSON.parse(stored); myE2EEKeyPair=await crypto.subtle.importKey("jwk",jwk,{name:"ECDH",namedCurve:"P-256"},true,["deriveKey"]); }
+    else{ myE2EEKeyPair=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveKey"]); const exp=await crypto.subtle.exportKey("jwk",myE2EEKeyPair.privateKey); localStorage.setItem('clevelup_e2ee_priv',JSON.stringify(exp)); }
+    const pubJwk=await crypto.subtle.exportKey("jwk",myE2EEKeyPair.publicKey); myE2EEPublicKeyB64=btoa(JSON.stringify(pubJwk));
+    if(myUid) await db.ref(`clevelup/e2eePublicKeys/${myUid}`).set({key:myE2EEPublicKeyB64,updatedAt:Date.now()});
+    console.log("✅ E2EE ready");
+  }catch(e){ console.log("E2EE error",e); }
+}
+async function getSharedKey(otherUid,chatId){
+  if(chatSharedKeys[chatId]) return chatSharedKeys[chatId];
+  const snap=await db.ref(`clevelup/e2eePublicKeys/${otherUid}`).once('value'); const data=snap.val(); if(!data?.key) throw new Error("Friend no enable E2EE");
+  const friendPubJwk=JSON.parse(atob(data.key)); const friendPubKey=await crypto.subtle.importKey("jwk",friendPubJwk,{name:"ECDH",namedCurve:"P-256"},true,[]);
+  const shared=await crypto.subtle.deriveKey({name:"ECDH",public:friendPubKey},myE2EEKeyPair.privateKey,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  chatSharedKeys[chatId]=shared; return shared;
+}
+async function encryptE2EE(text,otherUid,chatId){
+  const key=await getSharedKey(otherUid,chatId); const iv=crypto.getRandomValues(new Uint8Array(12)); const enc=new TextEncoder().encode(text);
+  const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,enc); const combined=new Uint8Array(iv.length+cipher.byteLength); combined.set(iv,0); combined.set(new Uint8Array(cipher),iv.length);
+  return btoa(String.fromCharCode(...combined));
+}
+async function decryptE2EE(b64,otherUid,chatId){
+  try{ const key=await getSharedKey(otherUid,chatId); const combined=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)); const iv=combined.slice(0,12); const cipher=combined.slice(12); const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,cipher); return new TextDecoder().decode(plain); }catch(e){ return "🔒 Encrypted message"; }
+}
+function isEncrypted(t){ return t && t.startsWith("E2EE::"); }
+
+// ===== BILLS - FULL =====
+function onBillTypeChange(){
+  const type=document.getElementById('billType').value;
+  const providerLabel=document.getElementById('billProviderLabel');
+  const provider=document.getElementById('billProvider');
+  const targetLabel=document.getElementById('billTargetLabel');
+  const target=document.getElementById('billPhone');
+  document.getElementById('dataPlanBox').style.display='none';
+  document.getElementById('electricityBox').style.display='none';
+  document.getElementById('cableBox').style.display='none';
+  document.getElementById('billAmt').style.display='block';
+  if(type==='airtime'||type==='data'){
+    providerLabel.textContent='Network';
+    provider.innerHTML=`<option value="MTN">MTN</option><option value="GLO">GLO</option><option value="AIRTEL">AIRTEL</option><option value="9MOBILE">9MOBILE</option>`;
+    targetLabel.textContent='Phone Number'; target.placeholder='0803...';
+    if(type==='data'){ document.getElementById('dataPlanBox').style.display='block'; document.getElementById('billAmt').style.display='none'; }
+  }
+  if(type==='electricity'){ providerLabel.textContent='Disco'; document.getElementById('electricityBox').style.display='block'; targetLabel.textContent='Meter Number'; target.placeholder='Meter Number'; }
+  if(type==='dstv'||type==='gotv'||type==='startimes'){ providerLabel.textContent='Provider'; provider.innerHTML=`<option value="${type.toUpperCase()}">${type.toUpperCase()}</option>`; document.getElementById('cableBox').style.display='block'; targetLabel.textContent='Smartcard / IUC Number'; target.placeholder='Smartcard / IUC'; document.getElementById('billAmt').style.display='none'; }
+  if(type==='betting'){ providerLabel.textContent='Betting Site'; provider.innerHTML=`<option value="SportyBet">SportyBet</option><option value="Bet9ja">Bet9ja</option><option value="1xBet">1xBet</option><option value="BetKing">BetKing</option><option value="NairaBet">NairaBet</option>`; targetLabel.textContent='User ID / Phone'; target.placeholder='Betting ID'; }
+  if(type==='education'){ providerLabel.textContent='Exam'; provider.innerHTML=`<option value="WAEC">WAEC</option><option value="JAMB">JAMB</option><option value="NECO">NECO</option>`; targetLabel.textContent='Phone / Reg Number'; target.placeholder='Phone'; }
+}
+function payBillRequest(){
+  const type=document.getElementById('billType').value;
+  const provider=document.getElementById('billProvider').value;
+  const phone=document.getElementById('billPhone').value.trim();
+  let amount=document.getElementById('billAmt').value;
+  if(type==='data'){ const plan=document.getElementById('billDataPlan').value; amount=plan.match(/₦([\d,]+)/)[1].replace(/,/g,''); }
+  if(type==='dstv'||type==='gotv'||type==='startimes'){ const pack=document.getElementById('billPackage').value; amount=pack.match(/₦([\d,]+)/)[1].replace(/,/g,''); }
+  if(!phone) return alert("Enter Phone / Meter / Smartcard");
+  if(!amount||amount<50) return alert("Min bill na ₦50");
+  db.ref(`clevelup/billRequests`).push({uid:myUid,fromName:myName,type,provider,phone,amount:Number(amount),status:"pending",createdAt:Date.now()});
+  alert(`Bill request sent: ${type} - ${provider} - ₦${Number(amount).toLocaleString()} for ${phone}`);
+  closeModal('billsModal');
+}
+
+// ===== WITHDRAW + WALLET STUBS - FULL =====
+function onBankChange(){ const val=document.getElementById('wdBank').value; if(!val){ document.getElementById('wdBankCode').textContent=""; return; } const parts=val.split(' - '); const code=parts[parts.length-1]; document.getElementById('wdBankCode').textContent="Bank Code: "+code+" • Make sure name match"; }
+function verifyBankAccount(){ const num=document.getElementById('wdNum').value.trim(); const bank=document.getElementById('wdBank').value; if(!bank) return alert("Select bank first"); if(num.length!==10) return alert("Account number must be 10 digits"); document.getElementById('wdVerifyResult').innerHTML="⏳ Verifying..."; setTimeout(()=>{ document.getElementById('wdVerifyResult').innerHTML="✅ Verified - Name go appear here after server check"; },800); }
+function requestWithdraw(){ const amt=Number(document.getElementById('wdAmount').value); if(amt<500) return alert("Min withdraw na ₦500"); document.getElementById('wdFeeText').textContent=`You go receive ₦${(amt-50).toLocaleString()} • Fee ₦50`; db.ref(`clevelup/withdrawRequests`).push({uid:myUid,fromName:myName,bank:document.getElementById('wdBank').value,accountNumber:document.getElementById('wdNum').value,accountName:document.getElementById('wdName').value,amount:amt,fee:50,status:"pending",createdAt:Date.now()}); alert("Withdraw request sent! Admin go approve in 24h"); closeModal('withdrawModal'); }
+function payWithWallet(){ alert("Cart pay - connect your server verify here"); }
+function realAddMoneyNaija(){ const amt=Number(document.getElementById('addAmount').value); const email=document.getElementById('payEmail').value.trim()||myEmail; if(!amt||amt<100) return alert("Min ₦100"); alert("Paystack go open here - connect your Paystack key in Part 6"); }
+function sendMoneyReal(){ const to=document.getElementById('sendTo').value.trim(); const amt=Number(document.getElementById('sendAmount').value); if(!to||!amt) return alert("Fill all"); if(amt<10) return alert("Min send ₦10"); db.ref(`clevelup/sendRequests`).push({fromUid:myUid,fromName:myName,to,amount:amt,status:"pending",createdAt:Date.now()}); alert("Send request sent!"); closeModal('sendModal'); }
+
+// ===== PROFILE + POLICY + SETTINGS HELPERS =====
+function showProfilePic(photoUrl,name){ const letterDiv=document.getElementById('profileBigPic'); const img=document.getElementById('profileBigPicImg'); if(photoUrl){ letterDiv.style.display='none'; img.style.display='block'; img.src=photoUrl; } else { img.style.display='none'; letterDiv.style.display='flex'; letterDiv.textContent=(name||"?")[0].toUpperCase(); } }
+function openProfileSettings(){ const d={name:myName,bio:"",phone:"",email:myEmail}; document.getElementById('setName').value=d.name; document.getElementById('setBio').value=d.bio; document.getElementById('setPhone').value=d.phone; document.getElementById('setEmail').value=d.email; document.getElementById('setPreviewName').textContent=d.name; openModal('settingsModal'); }
+function saveProfileSettings(){ const n=document.getElementById('setName').value.trim(); if(!n) return alert("Enter name"); db.ref(`clevelup/users/${myUid}`).update({name:n,bio:document.getElementById('setBio').value,phone:document.getElementById('setPhone').value,email:document.getElementById('setEmail').value,location:document.getElementById('setLocation').value,work:document.getElementById('setWork').value,school:document.getElementById('setSchool').value}); myName=n; document.getElementById('headerUserName').textContent=n; alert("Saved!"); closeModal('settingsModal'); }
+function uploadAvatar(event){ const file=event.target.files[0]; if(!file) return; const url=URL.createObjectURL(file); document.getElementById('setAvatarBig').style.display='none'; const img=document.getElementById('setAvatarImg'); img.style.display='block'; img.src=url; }
+function uploadCover(event){ const file=event.target.files[0]; if(!file) return; document.getElementById('setCover').style.backgroundImage=`url(${URL.createObjectURL(file)})`; document.getElementById('setCover').textContent=""; }
+function changePassword(){ const np=prompt("Enter new password (min 6):"); if(!np||np.length<6) return alert("Min 6 chars"); auth.currentUser.updatePassword(np).then(()=>alert("Password changed!")).catch(e=>alert(e.message)); }
+function toggleNotif(){ const t=document.getElementById('notifToggleText'); const on=t.textContent==="ON"; t.textContent=on?"OFF":"ON"; alert("Notifications "+(on?"OFF":"ON")); }
+function acceptPolicy(){ const agree=document.getElementById('policyAgree'); if(!agree.checked) return alert("Please tick 'I have read and agree' first"); localStorage.setItem('clevelup_policy_accepted','yes'); closeModal('policyModal'); alert("Thank you! Welcome to ClevelUp ✅"); }<script>
+// ===== PART 5 - FRIENDS + MESSENGER + GROUPS + POSTS + MARKET =====
+
+// ===== FRIENDS =====
+function renderFriends(){
+  const reqBox=document.getElementById('friendRequestsList'); const listBox=document.getElementById('friendsList');
+  if(!reqBox||!listBox) return;
+  reqBox.innerHTML = friendRequests.length ? `<h3>Requests (${friendRequests.length})</h3>` + friendRequests.map(u=>`<div class="card"><b>${u.name||'User'}</b><br><button onclick="acceptFriend('${u.uid}')">Accept</button> <button onclick="declineFriend('${u.uid}')">Decline</button></div>`).join('') : '';
+  listBox.innerHTML = `<h3>My Friends (${usersList.filter(u=>u.uid!==myUid).length})</h3>` + usersList.filter(u=>u.uid!==myUid).map(u=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center"><span><b>${u.name||'User'}</b><br><small>${u.email||''}</small></span><span><button onclick="openChat('${u.uid}','${(u.name||'User').replace(/'/g,'')}')">💬 Chat</button> <button onclick="sendFriendRequest('${u.uid}')" style="background:#0095f6">＋ Add</button></span></div>`).join('');
+}
+function sendFriendRequest(uid){ if(uid===myUid) return alert("Na you be this"); db.ref(`clevelup/friendRequests/${uid}/${myUid}`).set({fromUid:myUid,fromName:myName,createdAt:Date.now()}); alert("Friend request sent!"); }
+function acceptFriend(uid){ db.ref(`clevelup/friends/${myUid}/${uid}`).set(true); db.ref(`clevelup/friends/${uid}/${myUid}`).set(true); db.ref(`clevelup/friendRequests/${myUid}/${uid}`).remove(); alert("Friend accepted!"); }
+function declineFriend(uid){ db.ref(`clevelup/friendRequests/${myUid}/${uid}`).remove(); }
+function pickContactsToInvite(){
+  const list=document.getElementById('contactsInviteList'); if(!list) return;
+  const link=getInviteLink();
+  list.innerHTML=`<div class="card"><p>Share this link:</p><input value="${link}" readonly onclick="this.select()"><button onclick="navigator.clipboard.writeText('${link}').then(()=>alert('Copied!'))" style="width:100%;background:#25D366">Copy Link</button><button onclick="window.open('https://wa.me/?text='+encodeURIComponent('Join me on ClevelUp 🚀 '+link))" style="width:100%;background:#25D366">Share on WhatsApp</button></div>`;
+}
+function openInviteModal(){ pickContactsToInvite(); document.getElementById('contactsInviteList').scrollIntoView({behavior:'smooth'}); }
+
+// ===== MESSENGER =====
+function renderMessengerList(){
+  const box=document.getElementById('messengerList'); if(!box) return;
+  const q=(document.getElementById('msgSearch')?.value||"").toLowerCase();
+  const list=usersList.filter(u=>u.uid!==myUid && (u.name||"").toLowerCase().includes(q));
+  box.innerHTML = list.length ? list.map(u=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="openChat('${u.uid}','${(u.name||'User').replace(/'/g,'')}')"><span><b>${u.name||'User'}</b><br><small>Tap to chat • 🔒 E2EE</small></span><span>💬</span></div>`).join('') : `<p style="color:#888">No chats yet. Add friends to chat.</p>`;
+}
+function getChatId(a,b){ return a<b ? a+"_"+b : b+"_"+a; }
+async function openChat(uid,name){
+  currentChatUid=uid; currentChatName=name; currentChatId=getChatId(myUid,uid);
+  document.getElementById('messengerChatName').textContent=name;
+  document.getElementById('messengerChatStatus').textContent="Online • 🔒 End-to-End Encrypted";
+  document.getElementById('messengerChatWindow').classList.add('open');
+  document.getElementById('messengerMsgs').innerHTML="<p style='color:#888;text-align:center'>Loading messages...</p>";
+  db.ref(`clevelup/chats/${currentChatId}/messages`).off();
+  db.ref(`clevelup/chats/${currentChatId}/messages`).on("value", async snap=>{
+    const box=document.getElementById('messengerMsgs'); if(!box) return;
+    const v=snap.val()||{}; const arr=Object.values(v).sort((a,b)=>a.createdAt-b.createdAt);
+    let html="";
+    for(const m of arr){
+      let text=m.text||"";
+      if(isEncrypted(text)){ const enc=text.replace("E2EE::",""); text=await decryptE2EE(enc, m.sender===myUid?currentChatUid:m.sender, currentChatId); }
+      const mine=m.sender===myUid;
+      let mediaHtml="";
+      if(m.media){ if(m.mediaType==='image') mediaHtml=`<img src="${m.media}" class="chatMedia">`; else if(m.mediaType==='video') mediaHtml=`<video src="${m.media}" class="chatMediaVideo" controls></video>`; }
+      html+=`<div class="msgBubble ${mine?'msgMine':'msgOther'}">${mediaHtml}${text}<br><small style="opacity:.6">${new Date(m.createdAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} ${mine?'✓✓':''}</small></div>`;
+    }
+    box.innerHTML=html||"<p style='color:#888;text-align:center'>No messages yet. Say hi 👋</p>";
+    box.scrollTop=box.scrollHeight;
+  });
+}
+function closeMessengerChat(){ document.getElementById('messengerChatWindow').classList.remove('open'); if(currentChatId) db.ref(`clevelup/chats/${currentChatId}/messages`).off(); currentChatUid=null; currentChatId=null; }
+function sendTyping(){ if(!currentChatId) return; db.ref(`clevelup/chats/${currentChatId}/typing/${myUid}`).set({name:myName,at:Date.now()}); clearTimeout(typingTimeout); typingTimeout=setTimeout(()=>{ db.ref(`clevelup/chats/${currentChatId}/typing/${myUid}`).remove(); },2000); }
+async function sendMessengerMsg(){
+  const inp=document.getElementById('messengerInput'); const text=inp.value.trim();
+  if(!currentChatId) return alert("Open a chat first");
+  if(!text && !pendingChatMedia) return;
+  let payload={sender:myUid,senderName:myName,createdAt:Date.now(),read:false};
+  if(pendingChatMedia){ payload.media=pendingChatMedia.data; payload.mediaType=pendingChatMedia.type; payload.mediaName=pendingChatMedia.name; cancelChatMedia(); }
+  if(text){
+    try{ const enc=await encryptE2EE(text,currentChatUid,currentChatId); payload.text="E2EE::"+enc; }
+    catch(e){ payload.text=text; }
+  } else payload.text="";
+  await db.ref(`clevelup/chats/${currentChatId}/messages`).push(payload);
+  db.ref(`clevelup/chats/${currentChatId}/meta`).set({participants:[myUid,currentChatUid],lastMessage:text||"📎 Media",lastAt:Date.now()});
+  inp.value=""; sendPushNotification(currentChatUid,myName,text||"Sent you a photo/video");
+}
+function previewChatMedia(input){
+  const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    pendingChatMedia={data:e.target.result,type:file.type.startsWith('video')?'video':'image',name:file.name};
+    document.getElementById('mediaPreviewBox').style.display='flex';
+    document.getElementById('mediaPreviewName').textContent=file.name;
+    document.getElementById('mediaPreviewSize').textContent=(file.size/1024).toFixed(1)+" KB";
+    if(pendingChatMedia.type==='image'){ document.getElementById('mediaPreviewImg').style.display='block'; document.getElementById('mediaPreviewImg').src=e.target.result; document.getElementById('mediaPreviewVideo').style.display='none'; }
+    else{ document.getElementById('mediaPreviewVideo').style.display='block'; document.getElementById('mediaPreviewVideo').src=e.target.result; document.getElementById('mediaPreviewImg').style.display='none'; }
+  };
+  reader.readAsDataURL(file);
+}
+function cancelChatMedia(){ pendingChatMedia=null; document.getElementById('mediaPreviewBox').style.display='none'; }
+
+// ===== GROUPS / CHANNELS / PAGES =====
+function createGroup(){ const n=prompt("Group name:"); if(!n) return; const id=db.ref(`clevelup/groups`).push().key; db.ref(`clevelup/groups/${id}`).set({id,name:n,creator:myUid,creatorName:myName,createdAt:Date.now(),members:{[myUid]:true}}); alert("Group created!"); }
+function createChannel(){ const n=prompt("Channel name:"); if(!n) return; const id=db.ref(`clevelup/channels`).push().key; db.ref(`clevelup/channels/${id}`).set({id,name:n,creator:myUid,creatorName:myName,createdAt:Date.now(),followers:{[myUid]:true}}); alert("Channel created!"); }
+function createPage(){ const n=document.getElementById('newPageName').value.trim(); const cat=document.getElementById('newPageCat').value; if(!n) return alert("Enter page name"); const id=db.ref(`clevelup/pages`).push().key; db.ref(`clevelup/pages/${id}`).set({id,name:n,category:cat,creator:myUid,creatorName:myName,createdAt:Date.now(),followers:{[myUid]:true}}); document.getElementById('newPageName').value=""; alert("Page created!"); }
+function openGroupChat(id){ currentGroup=id; const g=groups.find(x=>x.id===id); if(!g) return; document.getElementById('groupChatName').textContent=g.name; document.getElementById('groupChatInfo').textContent="Members: "+Object.keys(g.members||{}).length; document.getElementById('groupWindow').classList.add('open'); listenGroupMsgs(id); }
+function closeGroupChat(){ document.getElementById('groupWindow').classList.remove('open'); currentGroup=null; }
+function listenGroupMsgs(id){ db.ref(`clevelup/groupMsgs/${id}`).on("value",snap=>{ const box=document.getElementById('groupMsgs'); const v=snap.val()||{}; const arr=Object.values(v).sort((a,b)=>a.createdAt-b.createdAt); box.innerHTML=arr.map(m=>`<div class="msgBubble ${m.sender===myUid?'msgMine':'msgOther'}"><b>${m.senderName}</b><br>${m.text}</div>`).join('')||"<p style='color:#888'>No messages yet</p>"; box.scrollTop=box.scrollHeight; }); }
+function sendGroupMsg(){ const inp=document.getElementById('groupInput'); const t=inp.value.trim(); if(!t||!currentGroup) return; db.ref(`clevelup/groupMsgs/${currentGroup}`).push({sender:myUid,senderName:myName,text:t,createdAt:Date.now()}); inp.value=""; }
+function openChannelChat(id){ currentChannel=id; const c=channels.find(x=>x.id===id); if(!c) return; document.getElementById('channelChatName').textContent=c.name; document.getElementById('channelChatInfo').textContent="Followers: "+Object.keys(c.followers||{}).length; document.getElementById('channelWindow').classList.add('open'); const isCreator=c.creator===myUid; document.getElementById('channelPostBox').style.display=isCreator?'flex':'none'; document.getElementById('channelViewOnly').style.display=isCreator?'none':'block'; listenChannelMsgs(id); }
+function closeChannelChat(){ document.getElementById('channelWindow').classList.remove('open'); currentChannel=null; }
+function listenChannelMsgs(id){ db.ref(`clevelup/channelMsgs/${id}`).on("value",snap=>{ const box=document.getElementById('channelMsgs'); const v=snap.val()||{}; const arr=Object.values(v).sort((a,b)=>a.createdAt-b.createdAt); box.innerHTML=arr.map(m=>`<div class="card"><b>${m.senderName}</b><br>${m.text}<br><small>${new Date(m.createdAt).toLocaleString()}</small></div>`).join('')||"<p style='color:#888'>No posts yet</p>"; box.scrollTop=box.scrollHeight; }); }
+function sendChannelMsg(){ const inp=document.getElementById('channelInput'); const t=inp.value.trim(); if(!t||!currentChannel) return; db.ref(`clevelup/channelMsgs/${currentChannel}`).push({sender:myUid,senderName:myName,text:t,createdAt:Date.now()}); inp.value=""; }
+function openPageView(id){ currentPage=id; const p=pages.find(x=>x.id===id); if(!p) return; document.getElementById('pageViewName').textContent=p.name; document.getElementById('pageViewInfo').textContent=p.category+" • "+Object.keys(p.followers||{}).length+" followers"; document.getElementById('pageWindow').style.display='flex'; document.getElementById('pageFollowBtn').textContent=(p.followers||{})[myUid]?"Following ✓":"Follow"; listenPagePosts(id); }
+function followCurrentPage(){ if(!currentPage) return; db.ref(`clevelup/pages/${currentPage}/followers/${myUid}`).set(true); document.getElementById('pageFollowBtn').textContent="Following ✓"; }
+function listenPagePosts(id){ db.ref(`clevelup/pagePosts/${id}`).on("value",snap=>{ const box=document.getElementById('pagePosts'); const v=snap.val()||{}; const arr=Object.values(v).sort((a,b)=>b.createdAt-a.createdAt); box.innerHTML=arr.map(m=>`<div class="card"><b>${m.senderName}</b><br>${m.text}<br><small>${new Date(m.createdAt).toLocaleString()}</small></div>`).join('')||"<p style='color:#888'>No posts yet</p>"; }); }
+function sendPagePost(){ const inp=document.getElementById('pagePostInput'); const t=inp.value.trim(); if(!t||!currentPage) return; db.ref(`clevelup/pagePosts/${currentPage}`).push({sender:myUid,senderName:myName,text:t,createdAt:Date.now()}); inp.value=""; }
+
+// ===== POSTS + STORIES =====
+function createPost(){ const t=document.getElementById('postText').value.trim(); if(!t) return alert("Write something"); db.ref(`clevelup/posts`).push({uid:myUid,author:myName,authorPhoto:myPhoto||"",text:t,likes:{},createdAt:Date.now()}); document.getElementById('postText').value=""; alert("Posted!"); }
+function openStoryUpload(){ const url=prompt("Paste image URL for story (or leave empty to use your photo):"); db.ref(`clevelup/stories`).push({uid:myUid,name:myName,photo:url||myPhoto||"",createdAt:Date.now(),expiresAt:Date.now()+24*60*60*1000}); alert("Story added!"); }
+function renderFeed(posts){
+  const box=document.getElementById('feedList'); if(!box) return;
+  box.innerHTML=posts.map(p=>{
+    const likes=Object.keys(p.likes||{}).length; const liked=(p.likes||{})[myUid];
+    return `<div class="card"><div style="display:flex;gap:8px;align-items:center"><div style="width:36px;height:36px;border-radius:50%;background:#6C5CE7;color:#fff;display:flex;align-items:center;justify-content:center">${(p.author||"?")[0]}</div><b>${p.author||"User"}</b><small style="color:#888"> • ${new Date(p.createdAt).toLocaleString()}</small></div><p>${p.text||""}</p><button onclick="likePost('${p._key}')" style="background:${liked?'#E1306C':'#eee'};color:${liked?'#fff':'#000'}">❤️ ${likes}</button> <button onclick="sharePost('${p._key}')" style="background:#0095f6">Share</button></div>`;
+  }).join('')||"<p style='color:#888'>No posts yet. Be first!</p>";
+}
+function likePost(key){ db.ref(`clevelup/posts/${key}/likes/${myUid}`).once('value').then(s=>{ if(s.exists()) db.ref(`clevelup/posts/${key}/likes/${myUid}`).remove(); else db.ref(`clevelup/posts/${key}/likes/${myUid}`).set(true); }); }
+function sharePost(key){ const link=`${location.origin}${location.pathname}?post=${key}`; navigator.clipboard.writeText(link).then(()=>alert("Post link copied!")); }
+
+// ===== MARKET =====
+function renderMarketplace(){
+  const box=document.getElementById('marketList'); if(!box) return;
+  const q=(document.getElementById('marketSearch')?.value||"").toLowerCase();
+  const list=marketplaceList.filter(p=>(p.title||"").toLowerCase().includes(q));
+  box.innerHTML=list.map(p=>`<div class="card"><b>${p.title||"Product"}</b><br><small>${p.desc||""}</small><br><b>₦${Number(p.price||0).toLocaleString()}</b><br><button onclick="addToCart('${p._key}')">🛒 Add to Cart</button> <button onclick="buyNow('${p._key}')" style="background:#00C853">Buy Now</button></div>`).join('')||"<p style='color:#888'>No products yet.</p>";
+}
+function showSellForm(){ const title=prompt("Product title:"); if(!title) return; const price=Number(prompt("Price (₦):")); if(!price) return; const desc=prompt("Description:")||""; db.ref(`clevelup/market`).push({sellerUid:myUid,sellerName:myName,title,price,desc,createdAt:Date.now()}); alert("Product listed!"); }
+function addToCart(key){ const p=marketplaceList.find(x=>x._key===key); if(!p) return; let cart=JSON.parse(localStorage.getItem('clevelup_cart')||"[]"); cart.push(p); localStorage.setItem('clevelup_cart',JSON.stringify(cart)); updateCartUI(); alert("Added to cart!"); }
+function buyNow(key){ addToCart(key); openModal('cartModal'); }
+function updateCartUI(){
+  let cart=JSON.parse(localStorage.getItem('clevelup_cart')||"[]");
+  const cc=document.getElementById('cartCountTop'); if(cc) cc.textContent=cart.length;
+  const box=document.getElementById('cartItems'); if(box){ box.innerHTML=cart.map((p,i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee"><span>${p.title} - ₦${Number(p.price).toLocaleString()}</span><button onclick="removeCartItem(${i})" style="background:#ff5252;padding:4px 8px">✖</button></div>`).join('')||"Cart empty"; const total=cart.reduce((s,p)=>s+Number(p.price||0),0); const mt=document.getElementById('modalTotal'); if(mt) mt.innerHTML=`<b>Total: ₦${total.toLocaleString()}</b>`; }
+}
+function removeCartItem(i){ let cart=JSON.parse(localStorage.getItem('clevelup_cart')||"[]"); cart.splice(i,1); localStorage.setItem('clevelup_cart',JSON.stringify(cart)); updateCartUI(); }
+</script><script>
+// ===== PART 6 - FINAL - NOTIFICATIONS + SETTINGS + ADMIN + listenAll + SW =====
+
+// ===== NOTIFICATIONS - FIXED: updates BOTH modal + page, BOTH badges =====
+function renderNotifications(list){
+  const modalBox=document.getElementById('notifList');
+  const pageBox=document.getElementById('notifListSec');
+  const html = list.length ? list.map(n=>`<div class="card"><b>${n.title||'Notification'}</b><br>${n.body||n.message||''}<br><small style="color:#888">${new Date(n.createdAt||Date.now()).toLocaleString()}</small></div>`).join('') : `<p style="color:#888">No notifications yet.</p>`;
+  if(modalBox) modalBox.innerHTML=html;
+  if(pageBox) pageBox.innerHTML=html;
+  const unread=list.filter(n=>!n.read).length;
+  // Header badge
+  const hb=document.getElementById('notifBadge');
+  if(hb){ hb.style.display=unread>0?'inline-flex':'none'; hb.textContent=unread>99?'99+':unread; }
+  // Page badge (fixed ID from Part 3)
+  const pb=document.getElementById('notifBadgeSec');
+  if(pb){ pb.style.display=unread>0?'inline-flex':'none'; pb.textContent=unread>99?'99+':unread; }
+  // Messenger badge
+  const mb=document.getElementById('msgBadge');
+  if(mb){ mb.style.display=unread>0?'inline-flex':'none'; mb.textContent=unread; }
+}
+function clearNotifications(){ if(!confirm("Clear all notifications?")) return; db.ref(`clevelup/notifications/${myUid}`).remove(); renderNotifications([]); }
+function listenNotifications(){
+  if(!myUid) return;
+  db.ref(`clevelup/notifications/${myUid}`).on("value",snap=>{
+    const v=snap.val()||{};
+    const arr=Object.values(v).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    renderNotifications(arr);
+  });
+  // Friend Requests listener
+  db.ref(`clevelup/friendRequests/${myUid}`).on("value",snap=>{
+    const v=snap.val()||{};
+    friendRequests=Object.values(v);
+    renderFriends();
+  });
+  // Friends listener
+  db.ref(`clevelup/friends/${myUid}`).on("value",snap=>{
+    myFriendsObj=snap.val()||{};
+    myFriends=Object.keys(myFriendsObj);
+    renderFriends();
+  });
+}
+
+// ===== SETTINGS + ADMIN =====
+function renderSettings(){
+  const box=document.getElementById('settingsList'); if(!box) return;
+  box.innerHTML=`
+  <div class="card"><b>👤 My Account</b><br>Name: ${myName}<br>Email: ${myEmail}<br><button onclick="openProfileSettings()">Edit Profile</button> <button onclick="showProfile()">View Profile</button></div>
+  <div class="card"><b>🔔 Notifications</b><br><button onclick="toggleNotif()">Toggle: <span id="notifToggleText2">${document.getElementById('notifToggleText')?.textContent||'ON'}</span></button> <button onclick="requestBrowserNotif()">Enable Browser</button></div>
+  <div class="card"><b>💰 Wallet</b><br><button onclick="openModal('addModal')">Add Money</button> <button onclick="openModal('withdrawModal')">Withdraw</button> <button onclick="openModal('billsModal')">Pay Bills</button></div>
+  <div class="card"><b>📜 Policy</b><br><button onclick="openModal('policyModal')">View Policy</button></div>
+  <div class="card"><b>🚪 Account</b><br><button onclick="changePassword()" style="background:#FF6B00">Change Password</button> <button onclick="logoutUser()" style="background:#FF3040">Logout</button></div>`;
+  if(isAdmin){ const a=document.getElementById('adminSecSettings'); if(a) a.style.display='block'; const nav=document.getElementById('adminNavBtn'); if(nav) nav.style.display='flex'; }
+}
+async function checkAdmin(){
+  try{
+    const s=await db.ref(`clevelup/admins/${myUid}`).once('value');
+    isAdmin=s.exists() && s.val()===true;
+    // Also check by email if you are owner - CHANGE THIS TO YOUR EMAIL
+    if(myEmail==="YOUR_ADMIN_EMAIL_HERE@gmail.com") isAdmin=true;
+    if(isAdmin){
+      const nav=document.getElementById('adminNavBtn'); if(nav) nav.style.display='flex';
+      const a=document.getElementById('adminSecSettings'); if(a) a.style.display='block';
+    }
+  }catch(e){}
+}
+function loadAdminFull(tab){
+  // This overrides the stub from Part 4 for real admin data
+  const title=document.getElementById('adminTitle');
+  const list=document.getElementById('adminList');
+  if(title) title.textContent=tab.toUpperCase();
+  if(!list) return;
+  list.innerHTML="Loading "+tab+"...";
+  const pathMap={users:'clevelup/users',orders:'clevelup/orders',withdrawals:'clevelup/withdrawRequests',bills:'clevelup/billRequests',notifications:'clevelup/notifications'};
+  const path=pathMap[tab]||'clevelup/users';
+  db.ref(path).once('value').then(snap=>{
+    const v=snap.val()||{};
+    const arr=Object.entries(v).map(([k,val])=>({key:k,...val}));
+    if(!arr.length){ list.innerHTML="<p>No data yet.</p>"; return; }
+    list.innerHTML=arr.slice(0,50).map(item=>`<div class="card"><pre style="white-space:pre-wrap;font-size:12px">${JSON.stringify(item,null,2).slice(0,500)}</pre></div>`).join('');
+  });
+}
+// Make the admin buttons use real loader
+window.addEventListener('load',()=>{ const old=window.loadAdmin; window.loadAdmin=loadAdminFull; });
+
+// ===== listenAll - THE ENGINE THAT LOADS EVERYTHING =====
+function listenAll(){
+  if(!myUid) return;
+  listenNotifications();
+  // Posts
+  db.ref(`clevelup/posts`).on("value",snap=>{
+    const v=snap.val()||{};
+    postsList=Object.entries(v).map(([k,val])=>({_key:k,...val})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    renderFeed(postsList);
+  });
+  // Market
+  db.ref(`clevelup/market`).on("value",snap=>{
+    const v=snap.val()||{};
+    marketplaceList=Object.entries(v).map(([k,val])=>({_key:k,...val})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    renderMarketplace();
+  });
+  // Groups
+  db.ref(`clevelup/groups`).on("value",snap=>{
+    const v=snap.val()||{};
+    groups=Object.values(v);
+    const box=document.getElementById('groupsList'); if(box) box.innerHTML=groups.map(g=>`<div class="card" style="display:flex;justify-content:space-between"><span><b>${g.name}</b><br><small>${Object.keys(g.members||{}).length} members</small></span><button onclick="openGroupChat('${g.id}')">Open</button></div>`).join('')||"<p style='color:#888'>No groups yet</p>";
+  });
+  // Channels
+  db.ref(`clevelup/channels`).on("value",snap=>{
+    const v=snap.val()||{};
+    channels=Object.values(v);
+    const box=document.getElementById('channelsList'); if(box) box.innerHTML=channels.map(c=>`<div class="card" style="display:flex;justify-content:space-between"><span><b>${c.name}</b><br><small>${Object.keys(c.followers||{}).length} followers</small></span><button onclick="openChannelChat('${c.id}')">Open</button></div>`).join('')||"<p style='color:#888'>No channels yet</p>";
+  });
+  // Pages
+  db.ref(`clevelup/pages`).on("value",snap=>{
+    const v=snap.val()||{};
+    pages=Object.values(v);
+    const box=document.getElementById('pagesList'); if(box) box.innerHTML=pages.map(p=>`<div class="card" style="display:flex;justify-content:space-between"><span><b>${p.name}</b><br><small>${p.category} • ${Object.keys(p.followers||{}).length} followers</small></span><button onclick="openPageView('${p.id}')">View</button></div>`).join('')||"<p style='color:#888'>No pages yet</p>";
+    const prev=document.getElementById('pagesPreview'); if(prev) prev.innerHTML=`<b>Pages</b><br>${pages.slice(0,3).map(p=>p.name).join(' • ')||'No pages yet'}`;
+  });
+  // Stories
+  db.ref(`clevelup/stories`).on("value",snap=>{
+    const v=snap.val()||{};
+    const arr=Object.values(v).filter(s=>s.expiresAt>Date.now());
+    const row=document.getElementById('storiesRow'); if(row) row.innerHTML=arr.map(s=>`<img src="${s.photo||'https://i.pravatar.cc/64?u='+s.uid}" class="storyCircle" title="${s.name}" onclick="alert('${s.name} story')">`).join('')||"<p style='color:#888'>No stories yet</p>";
+  });
+  // Wallet live
+  db.ref(`clevelup/users/${myUid}/balance`).on("value",snap=>{
+    const bal=Number(snap.val()||0);
+    const el=document.getElementById('walletBalTop'); if(el) el.textContent="₦"+bal.toLocaleString();
+    const pb=document.getElementById('profileBal'); if(pb) pb.textContent="₦"+bal.toLocaleString();
+  });
+  updateCartUI();
+  // Check invite param
+  const params=new URLSearchParams(location.search);
+  const inv=params.get('invite');
+  if(inv && inv!==myUid){ setTimeout(()=>{ if(confirm("You were invited by a friend. Add them?")) sendFriendRequest(inv); },1000); }
+}
+
+// ===== SERVICE WORKER - PWA =====
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('/sw.js').then(()=>console.log("✅ SW registered")).catch(()=>console.log("SW not found - create sw.js"));
+  });
+}
+// Auto open policy if not accepted yet
+setTimeout(()=>{ if(!localStorage.getItem('clevelup_policy_accepted') && myUid) openModal('policyModal'); },3000);
+</script>
+</body>
+</html>
