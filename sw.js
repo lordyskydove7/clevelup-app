@@ -1,4 +1,3 @@
-// ClevelUp Service Worker - FULL
 const CACHE_NAME = 'clevelup-v1';
 const urlsToCache = [
   '/',
