@@ -1,1 +1,17 @@
-{"name":"CLevelUp","short_name":"CLevelUp","start_url":"./index.html","display":"standalone","background_color":"#0B141A","theme_color":"#0B141A","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "ClevelUp",
+  "short_name": "ClevelUp",
+  "description": "Chat, Shop, Pay Bills, Send Money - All inside 1 App. E2EE Chat, Escrow Market, Paystack + Opay.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF8E7",
+  "theme_color": "#A78BFA",
+  "categories": ["social", "finance", "shopping"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
