@@ -2227,76 +2227,7 @@ window.closePrivacyPage = function(){
 };
 console.log('ClevelUp Script 19 - Terms + Privacy Fixed ✅');
 </script>
-<script>
-// ===== SCRIPT 20 - ABOUT PAGE =====
-window.openAboutPage = function(){
-  var p = document.getElementById('aboutPage');
-  if(p){ p.style.display = 'block'; p.classList.add('open'); window.scrollTo(0,0); }
-  // Update Online status
-  var s = document.getElementById('aboutAppStatus');
-  if(s){ s.textContent = navigator.onLine ? '● Online' : '○ Offline'; s.style.color = navigator.onLine ? '#25D366' : '#FF5252'; }
-};
-window.closeAboutPage = function(){
-  var p = document.getElementById('aboutPage');
-  if(p){ p.style.display = 'none'; p.classList.remove('open'); }
-};
-console.log('ClevelUp Script 20 - About Fixed ✅');
-<script>
-// ===== ADD MONEY - FIXED TO USE BACKEND =====
-const API = "https://clevelup-backend.onrender.com"; // <-- change to YOUR Render URL
 
-async function apiCall(path, body){
-  const user = firebase.auth().currentUser;
-  if(!user) return alert('Login first');
-  const token = await user.getIdToken();
-  const r = await fetch(API + path, {
-    method: "POST",
-    headers: { "Content-Type":"application/json", "Authorization":"Bearer " + token },
-    body: JSON.stringify(body || {})
-  });
-  return r.json();
-}
-
-// ===== 1. PAYSTACK ADD MONEY =====
-window.addMoney = function(){
-  const amtInput = document.getElementById('addAmount');
-  const amount = parseInt(amtInput ? amtInput.value : 0);
-  if(!amount || amount < 100) return alert('Min Add Money is ₦100');
-  const user = firebase.auth().currentUser;
-  if(!user) return alert('Login first');
-
-  const handler = PaystackPop.setup({
-    key: 'pk_live_YOUR_PAYSTACK_PUBLIC_KEY', // <-- put your Paystack PUBLIC key here
-    email: user.email,
-    amount: amount * 100, // kobo
-    currency: 'NGN',
-    ref: 'CL' + Date.now(),
-    callback: async function(response){
-      // Verify with backend - backend go credit wallet
-      const res = await apiCall('/api/paystack/verify', { reference: response.reference });
-      alert(res.message || res.error);
-      if(res.success) location.reload();
-    },
-    onClose: function(){ alert('Payment cancelled'); }
-  });
-  handler.openIframe();
-};
-
-// ===== 2. OPAY ADD MONEY =====
-window.addMoneyOPay = async function(){
-  const amount = parseInt(document.getElementById('addAmount').value);
-  if(!amount || amount < 100) return alert('Min ₦100');
-  // Show OPay details
-  const user = firebase.auth().currentUser;
-  const token = await user.getIdToken();
-  const r = await fetch(API + '/api/opay/info', { headers: { "Authorization":"Bearer " + token } });
-  const info = await r.json();
-  const ref = prompt(`Send ₦${amount} to:\n\nOPay Name: ${info.accountName}\nOPay Number: ${info.accountNumber}\n\nAfter you send, enter your OPay reference / transaction ID here:`);
-  if(!ref) return;
-  const res = await apiCall('/api/opay/submit', { amount, ref });
-  alert(res.message);
-};
-</script>
 <script>
 // ===== SHOW PROFILE BUTTON - FIXED =====
 window.showProfile = async function(){
@@ -2394,6 +2325,108 @@ window.addMoneyOPay = async function(){
 };
 
 console.log('✅ Add Money Loaded with pk_test_...');
+function openAddMoneyModal(){
+  const m = document.getElementById('addMoneyModal');
+  if(!m){ alert('Add Money modal not found'); return; }
+  const fromWallet = document.getElementById('addAmount')?.value;
+  const modalInput = document.getElementById('addAmountModal');
+  if(fromWallet && modalInput) modalInput.value = fromWallet;
+  m.classList.add('open');
+  m.style.display = 'flex';
+}
+
+function closeAddMoneyModal(){
+  const m = document.getElementById('addMoneyModal');
+  if(m){ m.classList.remove('open'); m.style.display = 'none'; }
+}// ===== CLEVELUP FIX - ADMIN LIST + USERS / FRIENDS + EMAIL + UID =====
+const ADMIN_UIDS = [
+  "PASTE-YOUR-UID-HERE",
+  // "SECOND-ADMIN-UID-HERE",
+];
+
+function isAdmin(uid){
+  return ADMIN_UIDS.includes(uid);
+}
+
+// Fix Admin UID undefined - Show UID + Email
+function showAdminUID(){
+  const user = firebase.auth().currentUser;
+  const el1 = document.getElementById('adminUIDShow');
+  const el2 = document.getElementById('adminUIDShow2');
+  if(!user){
+    if(el1) el1.textContent = "Not logged in";
+    if(el2) el2.textContent = "Not logged in";
+    return;
+  }
+  const text = "UID: " + user.uid + " | Email: " + user.email + (isAdmin(user.uid) ? " ✅ Admin" : " ❌ Not Admin");
+  if(el1) el1.textContent = text;
+  if(el2) el2.textContent = text;
+  const adminSec = document.getElementById('adminSec');
+  const adminNav = document.getElementById('adminNavBtn');
+  if(isAdmin(user.uid)){
+    if(adminSec) adminSec.style.display = "block";
+    if(adminNav) adminNav.style.display = "flex";
+  } else {
+    if(adminSec) adminSec.style.display = "none";
+    if(adminNav) adminNav.style.display = "none";
+  }
+}
+
+// OPTION A - People You May Know
+// All Users MINUS me, MINUS friends, MINUS requests
+function getSuggestedFriends(allUsers, myUid, myFriends, myRequests){
+  return allUsers.filter(u => {
+    const id = u.uid || u.id;
+    return id !== myUid &&
+      !myFriends.includes(id) &&
+      !myRequests.includes(id);
+  });
+}
+
+// My Friends - Only accepted
+function getMyFriends(allUsers, myFriends){
+  return allUsers.filter(u => myFriends.includes(u.uid || u.id));
+}
+
+// ADMIN - Show Users: Name + Email + UID
+function showAdminUser(user){
+  const uid = user.uid || user.id || "";
+  const name = user.name || user.displayName || "No Name";
+  const email = user.email || "No Email";
+  return `<div class="card" style="text-align:left">
+    <b>${name}</b><br>
+    <small>${email}</small><br>
+    <small style="color:#888">UID: ${uid}</small><br>
+    <small style="color:${isAdmin(uid) ? '#25D366' : '#888'}">${isAdmin(uid) ? '✅ Admin' : 'User'}</small>
+  </div>`;
+}
+
+// FRIENDS - Show: Name + Email, Hide UID
+function showFriend(user){
+  const name = user.name || user.displayName || "No Name";
+  const email = user.email || "No Email";
+  const uid = user.uid || user.id || "";
+  return `<div class="card" style="text-align:left">
+    <b>${name}</b><br>
+    <small>${email}</small><br>
+    <button onclick="addFriend('${uid}')" class="grad" style="margin-top:8px">➕ Add Friend</button>
+  </div>`;
+}
+
+// FRIENDS - My Friends Card: Name + Email
+function showMyFriendCard(user){
+  const name = user.name || user.displayName || "No Name";
+  const email = user.email || "No Email";
+  const uid = user.uid || user.id || "";
+  return `<div class="card" style="text-align:left">
+    <b>${name}</b><br>
+    <small>${email}</small><br>
+    <button onclick="openFriendProfile('${uid}')" style="margin-top:8px">View Profile</button>
+  </div>`;
+}
+
+// Call this after login
+// showAdminUID();
 </script>
 </body>
 </html>
