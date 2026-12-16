@@ -154,9 +154,17 @@ body.show-nav .nav{display:flex}
 <!-- ===== VIEW PROFILE PIC - FIXED ADDED ===== -->
 <div id="viewPicModal" style="display:none;position:fixed;inset:0;background:#000;z-index:20000;flex-direction:column"><div style="display:flex;align-items:center;gap:12px;padding:14px;background:rgba(0,0,0,0.7)"><span onclick="closeViewPic()" style="font-size:22px;color:#fff;cursor:pointer">←</span><div style="flex:1"><b id="viewPicName" style="color:#fff">Profile Picture</b></div><span onclick="shareViewedPic()" style="font-size:20px;cursor:pointer">🔗</span><span onclick="downloadViewedPic()" style="font-size:20px;cursor:pointer">⬇️</span></div><div onclick="closeViewPic()" style="flex:1;display:flex;align-items:center;justify-content:center"><img id="viewPicImg" src="" style="max-width:100%;max-height:100%;object-fit:contain"></div><div style="display:flex;gap:8px;padding:14px;background:rgba(0,0,0,0.7)"><button onclick="shareViewedPic()" class="grad2" style="flex:1">🔗 Share</button><button onclick="downloadViewedPic()" style="flex:1">⬇️ Save</button><button onclick="closeViewPic()" style="flex:1;background:#333">Close</button></div></div>
 
-<!-- ===== BOTTOM NAV ===== -->
-<nav id="bottomNav" class="nav"><button data-sec="homeSec" onclick="showSection('homeSec')">🏠<span>Home</span></button><button data-sec="friendsSec" onclick="showSection('friendsSec')">👥<span>Friends</span></button><button data-sec="marketSec" onclick="showSection('marketSec')">🛒<span>Market</span></button><button data-sec="messengerSec" onclick="showSection('messengerSec')">💬<span>Chat</span></button><button data-sec="groupsSec" onclick="showSection('groupsSec')">👥<span>Groups</span></button><button data-sec="settingsSec" onclick="showSection('settingsSec')">⚙️<span>Settings</span></button><button id="adminNavBtn" data-sec="adminDashboard" onclick="showAdminPanel()" style="display:none">🛡️<span>Admin</span></button></nav>
-
+<!-- ===== BOTTOM NAV - FIXED WITH PROFILE BUTTON (D) ===== -->
+<nav id="bottomNav" class="nav">
+  <button data-sec="homeSec" onclick="showSection('homeSec')">🏠<span>Home</span></button>
+  <button data-sec="friendsSec" onclick="showSection('friendsSec')">👥<span>Friends</span></button>
+  <button data-sec="marketSec" onclick="showSection('marketSec')">🛒<span>Market</span></button>
+  <button data-sec="messengerSec" onclick="showSection('messengerSec')">💬<span>Chat</span></button>
+  <button data-sec="groupsSec" onclick="showSection('groupsSec')">👥<span>Groups</span></button>
+  <button onclick="showProfile()">👤<span>Profile</span></button>
+  <button data-sec="settingsSec" onclick="showSection('settingsSec')">⚙️<span>Settings</span></button>
+  <button id="adminNavBtn" data-sec="adminDashboard" onclick="showAdminPanel()" style="display:none">🛡️<span>Admin</span></button>
+                                                  </nav>
 <!-- ===== MODALS ===== -->
 <div id="settingsModal" class="modal"><div><h3>Edit Profile</h3><input id="editName2" placeholder="Your Name"><textarea id="editBio2" placeholder="Your Bio"></textarea><button onclick="saveProfile()" class="grad" style="width:100%">Save</button><button onclick="closeModal('settingsModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
 <div id="sendModal" class="modal"><div><h3>💸 Send Money</h3><input id="sendTo" placeholder="Receiver email"><input id="sendAmount" type="number" placeholder="Amount"><button onclick="sendMoney()" class="grad" style="width:100%">Send</button><button onclick="closeModal('sendModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
@@ -2186,7 +2194,102 @@ window.closeAboutPage = function(){
   if(p){ p.style.display = 'none'; p.classList.remove('open'); }
 };
 console.log('ClevelUp Script 20 - About Fixed ✅');
+<script>
+// ===== ADD MONEY - FIXED TO USE BACKEND =====
+const API = "https://clevelup-backend.onrender.com"; // <-- change to YOUR Render URL
+
+async function apiCall(path, body){
+  const user = firebase.auth().currentUser;
+  if(!user) return alert('Login first');
+  const token = await user.getIdToken();
+  const r = await fetch(API + path, {
+    method: "POST",
+    headers: { "Content-Type":"application/json", "Authorization":"Bearer " + token },
+    body: JSON.stringify(body || {})
+  });
+  return r.json();
+}
+
+// ===== 1. PAYSTACK ADD MONEY =====
+window.addMoney = function(){
+  const amtInput = document.getElementById('addAmount');
+  const amount = parseInt(amtInput ? amtInput.value : 0);
+  if(!amount || amount < 100) return alert('Min Add Money is ₦100');
+  const user = firebase.auth().currentUser;
+  if(!user) return alert('Login first');
+
+  const handler = PaystackPop.setup({
+    key: 'pk_live_YOUR_PAYSTACK_PUBLIC_KEY', // <-- put your Paystack PUBLIC key here
+    email: user.email,
+    amount: amount * 100, // kobo
+    currency: 'NGN',
+    ref: 'CL' + Date.now(),
+    callback: async function(response){
+      // Verify with backend - backend go credit wallet
+      const res = await apiCall('/api/paystack/verify', { reference: response.reference });
+      alert(res.message || res.error);
+      if(res.success) location.reload();
+    },
+    onClose: function(){ alert('Payment cancelled'); }
+  });
+  handler.openIframe();
+};
+
+// ===== 2. OPAY ADD MONEY =====
+window.addMoneyOPay = async function(){
+  const amount = parseInt(document.getElementById('addAmount').value);
+  if(!amount || amount < 100) return alert('Min ₦100');
+  // Show OPay details
+  const user = firebase.auth().currentUser;
+  const token = await user.getIdToken();
+  const r = await fetch(API + '/api/opay/info', { headers: { "Authorization":"Bearer " + token } });
+  const info = await r.json();
+  const ref = prompt(`Send ₦${amount} to:\n\nOPay Name: ${info.accountName}\nOPay Number: ${info.accountNumber}\n\nAfter you send, enter your OPay reference / transaction ID here:`);
+  if(!ref) return;
+  const res = await apiCall('/api/opay/submit', { amount, ref });
+  alert(res.message);
+};
 </script>
+<script>
+// ===== SHOW PROFILE BUTTON - FIXED =====
+window.showProfile = async function(){
+  var p = document.getElementById('profilePage');
+  if(!p) return alert('profilePage not found');
+  p.style.display = 'block';
+  p.classList.add('open');
+  window.scrollTo(0,0);
+  try{
+    var u = firebase.auth().currentUser;
+    if(!u) return;
+    // Name / Email
+    var nm = document.getElementById('profileName'); if(nm) nm.textContent = u.displayName || u.email.split('@')[0];
+    var em = document.getElementById('profileEmail'); if(em) em.textContent = u.email || '';
+    // Load from DB
+    var snap = await firebase.database().ref('users/' + u.uid).once('value');
+    var data = snap.val() || {};
+    var bio = document.getElementById('profileBio'); if(bio) bio.textContent = data.bio || 'No bio yet';
+    // Pic
+    var box = document.getElementById('profilePicBox');
+    if(box){
+      box.innerHTML = `<img src="${data.profilePic || 'icon-192.png'}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #25D366">`;
+    }
+    // Cover
+    var cov = document.getElementById('profileCover'); if(cov && data.coverPic) cov.src = data.coverPic;
+    // Wallet
+    var wsnap = await firebase.database().ref('wallets/' + u.uid).once('value');
+    var w = wsnap.val() || {balance:0};
+    var wal = document.getElementById('profileWallet'); if(wal) wal.textContent = '₦' + (w.balance||0).toLocaleString();
+    // Header + Settings avatar sync
+    var ha = document.getElementById('headerAvatar'); if(ha && data.profilePic) ha.src = data.profilePic;
+    var sa = document.getElementById('settingsAvatar'); if(sa && data.profilePic) sa.src = data.profilePic;
+  }catch(e){ console.log(e.message); }
+};
+window.closeProfile = function(){
+  var p = document.getElementById('profilePage');
+  if(p){ p.style.display='none'; p.classList.remove('open'); }
+};
+console.log('Show Profile Fixed ✅');
+</script>    
 </body>
 </html>
   
