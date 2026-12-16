@@ -5,8 +5,8 @@
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0B0B1A",
-  "theme_color": "#7C3AED",
+  "background_color": "#0B0F1A",
+  "theme_color": "#3B82F6",
   "lang": "en",
   "dir": "ltr",
   "categories": ["social", "shopping", "finance", "entertainment"],
@@ -53,4 +53,4 @@
       "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
     }
   ]
-}
+    }
