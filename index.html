@@ -2290,6 +2290,64 @@ window.closeProfile = function(){
 };
 console.log('Show Profile Fixed ✅');
 </script>    
+<script>
+// ===== CLEVELUP - ADD MONEY - WITH YOUR KEY =====
+const API = "https://clevelup-backend.onrender.com"; // <-- change to YOUR Render URL
+const PAYSTACK_PUBLIC_KEY = "pk_test_d70e535a4fa385e8763c548672336c73b7bd4709";
+
+async function apiCall(path, body){
+  const user = firebase.auth().currentUser;
+  if(!user) return alert('Login first');
+  const token = await user.getIdToken();
+  const r = await fetch(API + path, {
+    method: "POST",
+    headers: { "Content-Type":"application/json", "Authorization":"Bearer " + token },
+    body: JSON.stringify(body || {})
+  });
+  return r.json();
+}
+
+window.addMoney = function(){
+  const amount = parseInt(document.getElementById('addAmount')?.value);
+  if(!amount || amount < 100) return alert('Min Add Money is ₦100');
+  const user = firebase.auth().currentUser;
+  if(!user) return alert('Login first');
+  if(typeof PaystackPop === 'undefined') return alert('Paystack no load, check internet');
+
+  const handler = PaystackPop.setup({
+    key: PAYSTACK_PUBLIC_KEY,
+    email: user.email,
+    amount: amount * 100,
+    currency: 'NGN',
+    ref: 'CL' + Date.now(),
+    callback: async function(response){
+      alert('Verifying payment...');
+      const res = await apiCall('/api/paystack/verify', { reference: response.reference });
+      alert(res.message || res.error || 'Done');
+      if(res.success) location.reload();
+    },
+    onClose: function(){ alert('Payment cancelled'); }
+  });
+  handler.openIframe();
+};
+
+window.addMoneyOPay = async function(){
+  const amount = parseInt(document.getElementById('addAmount')?.value);
+  if(!amount || amount < 100) return alert('Min ₦100');
+  const user = firebase.auth().currentUser;
+  if(!user) return alert('Login first');
+  const token = await user.getIdToken();
+  const r = await fetch(API + '/api/opay/info', { headers: { "Authorization":"Bearer " + token } });
+  const info = await r.json();
+  const ref = prompt(`Send ₦${amount.toLocaleString()} to:\n\nOPay Name: ${info.accountName}\nOPay Number: ${info.accountNumber}\n\nAfter you send, enter OPay reference here:`);
+  if(!ref) return;
+  const res = await apiCall('/api/opay/submit', { amount, ref });
+  alert(res.message);
+  if(res.success) location.reload();
+};
+
+console.log('✅ Add Money Loaded with pk_test_...');
+</script>
 </body>
 </html>
   
