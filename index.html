@@ -64,11 +64,35 @@ body.show-nav .nav{display:flex}
     <button onclick="openSettingsPage()">⋮</button>
   </div>
 </header>
+<!-- ===== WALLET CARD - FIXED WITH PAYSTACK + OPAY OPTIONS ===== -->
+<div class="card" id="walletCard" style="background:linear-gradient(135deg,#25D366,#128C7E);color:#fff">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div style="font-size:13px;opacity:.9">Wallet Balance</div>
+      <div id="walletBalance" style="font-size:28px;font-weight:900">₦0</div>
+    </div>
+    <button onclick="refreshWallet()" style="background:#fff;color:#128C7E;border:none;padding:8px 12px;border-radius:20px;font-weight:700">↻ Refresh</button>
+  </div>
 
-<div id="walletCard" class="card" style="display:none;margin:12px">
-  <div style="display:flex;justify-content:space-between;align-items:center"><div><small>Wallet Balance</small><h2 id="walletBalTop">₦0</h2></div><button onclick="toggleBalance()">👁️</button></div>
-  <div style="display:flex;gap:6px;margin-top:10px"><button onclick="openModal('sendModal')" style="flex:1">💸 Send</button><button onclick="openModal('withdrawModal')" style="flex:1">🏧 Withdraw</button><button onclick="openModal('billsModal')" style="flex:1">🧾 Bills</button><button onclick="openModal('sellModal')" class="grad2" style="flex:1">+ Sell</button></div>
-  <div style="display:flex;gap:6px;margin-top:8px"><button onclick="addMoney()" class="grad" style="flex:1">💰 Add Money</button><input id="addAmount" type="number" placeholder="Amount e.g 1000" style="flex:1;margin:0"></div>
+  <!-- Amount Input - MUST BE HERE -->
+  <input id="addAmount" type="number" placeholder="Enter amount e.g 1000" style="width:100%;margin:12px 0 8px;padding:12px;border-radius:10px;border:none;color:#000;font-size:16px">
+
+  <!-- PAYSTACK + OPAY BUTTONS - MUST SHOW -->
+  <div style="display:flex;gap:8px">
+    <button onclick="addMoney()" style="flex:1;background:#fff;color:#128C7E;border:none;padding:13px;border-radius:10px;font-weight:800">💳 Paystack</button>
+    <button onclick="addMoneyOPay()" style="flex:1;background:#000;color:#fff;border:none;padding:13px;border-radius:10px;font-weight:800">OPay</button>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-top:8px">
+    <button onclick="showSection('sendMoneySec')" style="flex:1;background:rgba(255,255,255,.2);color:#fff;border:1px solid #fff;padding:11px;border-radius:10px">📤 Send</button>
+    <button onclick="showSection('withdrawSec')" style="flex:1;background:rgba(255,255,255,.2);color:#fff;border:1px solid #fff;padding:11px;border-radius:10px">🏧 Withdraw</button>
+  </div>
+
+  <!-- Referral -->
+  <div style="display:flex;gap:6px;margin-top:10px">
+    <input id="referralCodeInput" placeholder="Referral code" style="flex:1;padding:10px;border-radius:10px;border:none;color:#000">
+    <button onclick="claimReferral()" style="background:#FFD700;color:#000;border:none;padding:10px 14px;border-radius:10px;font-weight:800">🎁 Claim ₦100</button>
+  </div>
 </div>
 
 <div id="authSec" class="section active" style="display:block">
