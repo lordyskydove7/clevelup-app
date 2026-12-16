@@ -63,7 +63,6 @@ body.show-nav .nav{display:flex}
     <button onclick="showSection('notifSec')">🔔 <span id="notifBadge" style="display:none;background:#FF5252;padding:1px 6px;border-radius:99px;font-size:11px">0</span></button>
     <button onclick="openSettingsPage()">⋮</button>
   </div>
-</header>
 <!-- ===== WALLET CARD - FIXED WITH PAYSTACK + OPAY OPTIONS ===== -->
 <div class="card" id="walletCard" style="background:linear-gradient(135deg,#25D366,#128C7E);color:#fff">
   <div style="display:flex;justify-content:space-between;align-items:center">
@@ -76,24 +75,12 @@ body.show-nav .nav{display:flex}
 
   <!-- Amount Input - MUST BE HERE -->
   <input id="addAmount" type="number" placeholder="Enter amount e.g 1000" style="width:100%;margin:12px 0 8px;padding:12px;border-radius:10px;border:none;color:#000;font-size:16px">
-<!-- ===== ADD MONEY MODAL - ALWAYS SHOWS PAYSTACK + OPAY ===== -->
-<div id="addMoneyModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:99999;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#fff;width:100%;max-width:400px;border-radius:16px;padding:20px;color:#000">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h3 style="margin:0">💰 Add Money</h3>
-      <button onclick="closeAddMoneyModal()" style="border:none;background:#eee;width:32px;height:32px;border-radius:50%;font-size:18px">✕</button>
-    </div>
-    <p style="color:#666;font-size:13px">Choose how you want to add money</p>
 
-    <label style="font-weight:700;font-size:13px">Amount (₦)</label>
-    <input id="addAmount" type="number" value="1000" placeholder="1000" style="width:100%;padding:14px;border:2px solid #25D366;border-radius:12px;font-size:18px;font-weight:800;margin:8px 0 16px;box-sizing:border-box">
-
-    <!-- THE 2 OPTIONS - MUST SHOW -->
-    <button onclick="addMoney()" style="width:100%;background:#25D366;color:#fff;border:none;padding:16px;border-radius:12px;font-size:16px;font-weight:800;margin-bottom:10px">💳 Paystack - Card / Transfer</button>
-    <button onclick="addMoneyOPay()" style="width:100%;background:#000;color:#fff;border:none;padding:16px;border-radius:12px;font-size:16px;font-weight:800;margin-bottom:10px">OPay - Manual Transfer</button>
-    <button onclick="closeAddMoneyModal()" style="width:100%;background:#eee;color:#000;border:none;padding:12px;border-radius:12px">Cancel</button>
+  <!-- PAYSTACK + OPAY BUTTONS - MUST SHOW -->
+  <div style="display:flex;gap:8px">
+    <button onclick="addMoney()" style="flex:1;background:#fff;color:#128C7E;border:none;padding:13px;border-radius:10px;font-weight:800">💳 Paystack</button>
+    <button onclick="addMoneyOPay()" style="flex:1;background:#000;color:#fff;border:none;padding:13px;border-radius:10px;font-weight:800">OPay</button>
   </div>
-</div>
 
   <div style="display:flex;gap:8px;margin-top:8px">
     <button onclick="showSection('sendMoneySec')" style="flex:1;background:rgba(255,255,255,.2);color:#fff;border:1px solid #fff;padding:11px;border-radius:10px">📤 Send</button>
@@ -105,8 +92,8 @@ body.show-nav .nav{display:flex}
     <input id="referralCodeInput" placeholder="Referral code" style="flex:1;padding:10px;border-radius:10px;border:none;color:#000">
     <button onclick="claimReferral()" style="background:#FFD700;color:#000;border:none;padding:10px 14px;border-radius:10px;font-weight:800">🎁 Claim ₦100</button>
   </div>
-</div>
-
+  </div>
+  
 <div id="authSec" class="section active" style="display:block">
   <h1 style="text-align:center;margin:20px 0">Welcome 👋</h1><p style="text-align:center;color:#888;margin-bottom:16px">Chat, Shop, Earn — All in one app</p>
   <input id="authName" placeholder="Full Name e.g Tobi Ade"><input id="authEmail" type="email" placeholder="Email e.g tobi@gmail.com"><input id="authPass" type="password" placeholder="Password (6+ chars)"><input id="referralCodeInput" placeholder="Referral Code (Optional)">
