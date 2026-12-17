@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ClevelUp - Chat, Shop, Earn</title>
+<title>ClevelUp</title>
 <meta name="theme-color" content="#0F0F1A">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -109,7 +109,7 @@ header{width:100%;max-width:800px;margin:0 auto}
   </div>
   <div style="display:flex;gap:8px;align-items:center">
     <button onclick="showSection('notifSec')">🔔 <span id="notifBadge" style="display:none;background:#FF5252;padding:1px 6px;border-radius:99px;font-size:11px">0</span></button>
-    <button onclick="openSettingsPage()">⋮</button>
+  <button id="installBtnWallet" onclick="installApp()" class="grad2" style="width:100%;margin-top:8px">📲 Install ClevelUp App</button>
   </div>
 </header>
 
@@ -117,18 +117,15 @@ header{width:100%;max-width:800px;margin:0 auto}
   <div style="display:flex;justify-content:space-between;align-items:center"><div><small>Wallet Balance</small><h2 id="walletBalTop">₦0</h2></div><button onclick="toggleBalance()">👁️</button></div>
   <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button onclick="openModal('sendModal')" style="flex:1">💸 Send</button><button onclick="openModal('withdrawModal')" style="flex:1">🏧 Withdraw</button><button onclick="openModal('billsModal')" style="flex:1">🧾 Bills</button><button onclick="openModal('sellModal')" class="grad2" style="flex:1">+ Sell</button></div>
   <div style="display:flex;gap:6px;margin-top:8px"><input id="addAmount" type="number" placeholder="Amount e.g 1000" style="flex:1;margin:0;min-width:0"><button onclick="openAddMoneyModal()" class="grad" style="flex:1">💰 Add Money</button></div>
-  <button id="installBtnWallet" onclick="installApp()" class="grad2" style="width:100%;margin-top:8px">📲 Install ClevelUp App</button>
 </div>
-
+  
 <div id="authSec" class="section active" style="display:block">
   <h1 style="text-align:center;margin:20px 0">Welcome 👋</h1><p style="text-align:center;color:#888;margin-bottom:16px">Chat, Shop, Earn — All in one app</p>
   <input id="authName" placeholder="Full Name e.g Tobi Ade"><input id="authEmail" type="email" placeholder="Email e.g tobi@gmail.com"><input id="authPass" type="password" placeholder="Password (6+ chars)"><input id="referralCodeInput" placeholder="Referral Code (Optional)">
   <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0"><input id="agreePolicy" type="checkbox" checked style="width:auto"> I agree to Terms & Policy</label>
   <button class="grad" onclick="doSignup()" style="width:100%;padding:14px">Create Account</button><button onclick="doLogin()" style="width:100%;padding:14px;margin-top:8px;background:#2A2340">Login</button><button onclick="doGoogle()" style="width:100%;padding:14px;margin-top:8px;background:#fff;color:#000">G - Continue with Google</button>
-  <hr style="border-color:#333;margin:16px 0"><h3>📱 Phone Login (OTP)</h3><input id="authPhone" placeholder="Phone e.g +2348031234567"><div id="recaptcha-container" style="margin:8px 0"></div><button onclick="sendOTP()" style="width:100%">Send OTP</button><input id="authOTP" placeholder="Enter 6-digit OTP" maxlength="6"><button onclick="verifyOTP()" class="grad2" style="width:100%">Verify OTP</button>
-  <hr style="border-color:#333;margin:16px 0"><h3>👆 Fingerprint</h3><p id="fingerprintStatus" style="font-size:13px;color:#888;margin:6px 0">No fingerprint yet</p><button onclick="registerFingerprint()" style="width:100%">Register Fingerprint</button><button onclick="loginWithFingerprint()" style="width:100%;margin-top:8px;background:#2A2340">Login with Fingerprint</button>
-  <div id="installBanner" style="display:none;gap:8px;align-items:center;margin-top:16px;background:#1E1E2E;padding:10px;border-radius:10px"><span style="flex:1">📲 Install ClevelUp App</span><button onclick="installApp()" class="grad2">Install</button><button onclick="dismissInstall()">✕</button></div>
-  <button id="installBtn" onclick="installApp()" style="width:100%;margin-top:10px">📲 Install App</button>
+<div id="installBanner" style="display:none;gap:8px;align-items:center;margin-top:16px;background:#1E1E2E;padding:10px;border-radius:10px"><span style="flex:1">📲 Install ClevelUp App</span><button onclick="installApp()" class="grad2">Install</button><button onclick="dismissInstall()">✕</button></div>
+<button id="installBtn" onclick="installApp()" style="width:100%;margin-top:10px">📲 Install App</button>
 </div>
 
 <div id="homeSec" class="section"><h2 id="homeWelcomeName">Welcome back 👋</h2><div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap"><button onclick="showSection('friendsSec')">👥 Friends</button><button onclick="showSection('marketSec')">🛒 Market</button><button onclick="showSection('messengerSec')">💬 Chat</button><button onclick="showSection('groupsSec')">👥 Groups</button><button onclick="showProfile()">👤 Profile</button></div>
