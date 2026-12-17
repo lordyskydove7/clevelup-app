@@ -1,93 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ClevelUp</title>
-<meta name="theme-color" content="#0F0F1A">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ClevelUp">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="manifest" href="manifest.json">
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ClevelUp</title><meta name="theme-color" content="#0F0F1A">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ClevelUp">
+<link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;overflow-x:hidden}
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;overflow-x:hidden}
 body{background:#0F0F1A;color:#fff;font-family:Arial,sans-serif;font-size:16px;padding-bottom:80px}
-body.light{background:#f5f5f5;color:#111}
-img,video{max-width:100%;height:auto}
+body.light{background:#f5f5f5;color:#111}img,video{max-width:100%;height:auto}
 input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#1E1E2E;color:#fff;margin:6px 0;font-size:15px}
 body.light input,body.light select,body.light textarea{background:#fff;color:#111;border-color:#ddd}
 button{padding:10px 14px;border:none;border-radius:10px;background:#3B82F6;color:#fff;font-weight:bold;cursor:pointer;font-size:14px;white-space:nowrap}
-button.grad{background:linear-gradient(135deg,#3B82F6,#7C3AED)}
-button.grad2{background:linear-gradient(135deg,#25D366,#128C7E)}
+button.grad{background:linear-gradient(135deg,#3B82F6,#7C3AED)}button.grad2{background:linear-gradient(135deg,#25D366,#128C7E)}
 .card{background:#1E1E2E;border-radius:14px;padding:12px;margin:10px 0;width:100%}
 body.light .card{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.section{display:none;padding:12px;padding-bottom:90px;width:100%}
-.section.active{display:block}
+.section{display:none;padding:12px;padding-bottom:90px;width:100%}.section.active{display:block}
 .page{display:none;position:fixed;inset:0;background:#0F0F1A;z-index:9999;overflow-y:auto;padding:12px;padding-bottom:90px;width:100%}
-.page.open{display:block}
+.page.open{display:block!important}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10000;align-items:flex-end;justify-content:center}
-.modal.open{display:flex}
-.modal>div{background:#1E1E2E;width:100%;max-width:500px;max-height:85vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px}
-body.light .modal>div{background:#fff}
+.modal.open{display:flex!important}.modal>div{background:#1E1E2E;width:100%;max-width:500px;max-height:85vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px}
+body.light .modal>div,body.light .page{background:#fff;color:#111}
 .avatar{width:48px;height:48px;border-radius:50%;background:#7C3AED;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#1A1A2E;display:none;justify-content:space-around;padding:8px 4px;z-index:9000;border-top:1px solid #333;overflow-x:auto}
-body.show-nav .nav{display:flex}
-.nav button{background:none;font-size:11px;padding:6px 4px;color:#888;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
-.nav button.active{color:#25D366}
-.msg{max-width:75%;padding:8px 12px;border-radius:14px;margin:6px 0}
-.msg.mine{background:#25D366;color:#fff;margin-left:auto}
-.msg.other{background:#2A2340;color:#fff}
+body.show-nav .nav{display:flex}.nav button{background:none;font-size:11px;padding:6px 4px;color:#888;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button.active{color:#25D366}.msg{max-width:75%;padding:8px 12px;border-radius:14px;margin:6px 0}
+.msg.mine{background:#25D366;color:#fff;margin-left:auto}.msg.other{background:#2A2340;color:#fff}
 .market-cat-btn{background:#2A2340}
 #splash{position:fixed;inset:0;background:#0F0F1A;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#splash img{width:min(110px,30vw);height:auto}
 #welcomeOverlay{display:none;position:fixed;inset:0;background:#0F0F1A;z-index:8000;align-items:center;justify-content:center;text-align:center;padding:20px}
 #welcomeOverlay.show{display:flex}
 #callScreen{display:none;position:fixed;inset:0;background:#000;z-index:11000;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
-#callScreen video{width:90%;max-width:400px;border-radius:14px;background:#222}
+#callScreen.open{display:flex!important}#callScreen video{width:90%;max-width:400px;border-radius:14px;background:#222}
 #toastBox{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:20000;display:none;background:#333;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;max-width:90%;text-align:center}
-.search-row{display:flex;gap:6px;align-items:center;width:100%}
-.search-row input{flex:1;margin:0;min-width:0}
-.search-row button{white-space:nowrap;flex-shrink:0}
+.search-row{display:flex;gap:6px;align-items:center;width:100%}.search-row input{flex:1;margin:0;min-width:0}
 header{width:100%;max-width:800px;margin:0 auto}
-
-/* ===== ALL SCREEN RESOLUTION ===== */
-@media (max-width: 380px){
-  body{font-size:14px}
-  button{font-size:13px;padding:9px 10px}
-  input,select,textarea{font-size:14px;padding:10px}
-  .nav button{font-size:10px;padding:4px 2px}
-  #walletCard{margin:8px}
-  .modal>div{padding:12px}
-  .section{padding:8px;padding-bottom:90px}
-}
-@media (min-width: 381px) and (max-width: 480px){
-  body{font-size:15px}
-  .nav{padding:8px 2px}
-}
-@media (min-width: 481px) and (max-width: 768px){
-  body{font-size:16px}
-  .section{max-width:600px;margin:0 auto}
-  #walletCard{max-width:600px;margin:12px auto}
-  .modal>div{max-width:600px}
-}
-@media (min-width: 769px) and (max-width: 1024px){
-  body{font-size:17px}
-  .section{max-width:750px;margin:0 auto}
-  #walletCard{max-width:750px;margin:12px auto}
-  .modal>div{max-width:600px;margin:0 auto}
-  #callScreen video{max-width:600px}
-}
-@media (min-width: 1025px){
-  body{font-size:17px}
-  .section{max-width:800px;margin:0 auto}
-  #walletCard{max-width:800px;margin:12px auto}
-  header{max-width:800px;margin:0 auto}
-  .nav{max-width:800px;margin:0 auto;left:0;right:0}
-  .modal>div{max-width:600px;margin:0 auto;border-radius:18px}
-}
+#appWrap{width:100%;max-width:800px;margin:0 auto;min-height:100vh;position:relative}
+#messengerChatWindow.open{display:flex!important}#viewPicModal.open{display:flex!important}
+body.light .nav{background:#fff;border-color:#ddd}body.light header{background:#f5f5f5!important}
+.wallet-card{display:block}
+@media(max-width:380px){body{font-size:14px}button{font-size:13px;padding:9px 10px}.nav button{font-size:10px}.section{padding:8px;padding-bottom:90px}}
+@media(min-width:769px){.section{max-width:800px;margin:0 auto}.nav{max-width:800px;margin:0 auto}.modal>div{max-width:600px;border-radius:18px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -95,135 +48,339 @@ header{width:100%;max-width:800px;margin:0 auto}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://js.paystack.co/v1/inline.js"></script>
-</head>
-<body>
-
+</head><body>
 <div id="toastBox"></div>
 <div id="splash"><img src="icon-512.png" style="width:110px;height:110px;border-radius:26px"><p style="color:#888;margin-top:12px">Chat, Shop, Earn</p><p style="color:#555;margin-top:20px;font-size:13px">Loading...</p></div>
-<div id="welcomeOverlay"><div><h1 style="font-size:36px">👋</h1><h2 id="welcomeUserName">Hi, User 👋</h2><p style="color:#888;margin:10px 0">Welcome to ClevelUp</p><button class="grad" onclick="closeWelcome()" style="width:100%;padding:14px">Continue →</button></div></div>
+<div id="welcomeOverlay"><div><h1>👋</h1><h2 id="welcomeUserName">Hi, User 👋</h2><p style="color:#888;margin:10px 0">Welcome to ClevelUp</p><button class="grad" onclick="closeWelcome()" style="width:100%;padding:14px">Continue →</button></div></div>
+<div id="appWrap"><header style="display:flex;align-items:center;justify-content:space-between;padding:12px;position:sticky;top:0;background:#0F0F1A;z-index:800">
+<div style="display:flex;align-items:center;gap:10px"><img id="headerAvatar" src="icon-192.png" onclick="viewProfilePic(this.src,document.getElementById('headerUserName')?.innerText)" style="width:36px;height:36px;border-radius:50%;object-fit:cover;cursor:pointer"><span id="headerUserName" style="font-size:14px;color:#aaa">Guest</span></div>
+<div style="display:flex;gap:8px"><button onclick="showSection('notifSec')">🔔 <span id="notifBadge" style="display:none;background:#FF5252;padding:1px 6px;border-radius:99px;font-size:11px">0</span></button><button onclick="openSettingsPage()">⋮</button></div></header>
 
-<header style="display:flex;align-items:center;justify-content:space-between;padding:12px;position:sticky;top:0;background:#0F0F1A;z-index:800">
-  <div style="display:flex;align-items:center;gap:10px">
-    <img id="headerAvatar" src="icon-192.png" onclick="viewProfilePic(this.src, document.getElementById('headerUserName')?.innerText)" style="width:36px;height:36px;border-radius:50%;object-fit:cover;cursor:pointer">
-    <span id="headerUserName" style="font-size:14px;color:#aaa">Guest</span>
-  </div>
-  <div style="display:flex;gap:8px;align-items:center">
-    <button onclick="showSection('notifSec')">🔔 <span id="notifBadge" style="display:none;background:#FF5252;padding:1px 6px;border-radius:99px;font-size:11px">0</span></button>
-  <button id="installBtnWallet" onclick="installApp()" class="grad2" style="width:100%;margin-top:8px">📲 Install ClevelUp App</button>
-  </div>
-</header>
-
-<div id="walletCard" class="card" style="display:none;margin:12px">
-  <div style="display:flex;justify-content:space-between;align-items:center"><div><small>Wallet Balance</small><h2 id="walletBalTop">₦0</h2></div><button onclick="toggleBalance()">👁️</button></div>
-  <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button onclick="openModal('sendModal')" style="flex:1">💸 Send</button><button onclick="openModal('withdrawModal')" style="flex:1">🏧 Withdraw</button><button onclick="openModal('billsModal')" style="flex:1">🧾 Bills</button><button onclick="openModal('sellModal')" class="grad2" style="flex:1">+ Sell</button></div>
-  <div style="display:flex;gap:6px;margin-top:8px"><input id="addAmount" type="number" placeholder="Amount e.g 1000" style="flex:1;margin:0;min-width:0"><button onclick="openAddMoneyModal()" class="grad" style="flex:1">💰 Add Money</button></div>
-</div>
-  
+<!-- AUTH: NO WALLET, NO FINGERPRINT -->
 <div id="authSec" class="section active" style="display:block">
-  <h1 style="text-align:center;margin:20px 0">Welcome 👋</h1><p style="text-align:center;color:#888;margin-bottom:16px">Chat, Shop, Earn — All in one app</p>
-  <input id="authName" placeholder="Full Name e.g Tobi Ade"><input id="authEmail" type="email" placeholder="Email e.g tobi@gmail.com"><input id="authPass" type="password" placeholder="Password (6+ chars)"><input id="referralCodeInput" placeholder="Referral Code (Optional)">
-  <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0"><input id="agreePolicy" type="checkbox" checked style="width:auto"> I agree to Terms & Policy</label>
-  <button class="grad" onclick="doSignup()" style="width:100%;padding:14px">Create Account</button><button onclick="doLogin()" style="width:100%;padding:14px;margin-top:8px;background:#2A2340">Login</button><button onclick="doGoogle()" style="width:100%;padding:14px;margin-top:8px;background:#fff;color:#000">G - Continue with Google</button>
+<h1 style="text-align:center;margin:20px 0">Welcome 👋</h1><p style="text-align:center;color:#888;margin-bottom:16px">Chat, Shop, Earn — All in one app</p>
+<input id="authName" placeholder="Full Name e.g Tobi Ade"><input id="authEmail" type="email" placeholder="Email e.g tobi@gmail.com"><input id="authPass" type="password" placeholder="Password (6+ chars)"><input id="referralCodeInput" placeholder="Referral Code (Optional)">
+<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0"><input id="agreePolicy" type="checkbox" checked style="width:auto"> I agree to Terms & Policy</label>
+<button class="grad" onclick="doSignup()" style="width:100%;padding:14px">Create Account</button>
+<button onclick="doLogin()" style="width:100%;padding:14px;margin-top:8px;background:#2A2340">Login</button>
+<button onclick="doGoogle()" style="width:100%;padding:14px;margin-top:8px;background:#fff;color:#000">G - Continue with Google</button>
+<hr style="border-color:#333;margin:16px 0"><h3>📱 Phone Login (OTP)</h3>
+<input id="authPhone" placeholder="Phone e.g +2348031234567"><div id="recaptcha-container" style="margin:8px 0"></div>
+<button onclick="sendOTP()" style="width:100%">Send OTP</button><input id="authOTP" placeholder="Enter 6-digit OTP" maxlength="6">
+<button onclick="verifyOTP()" class="grad2" style="width:100%">Verify OTP</button>
 <div id="installBanner" style="display:none;gap:8px;align-items:center;margin-top:16px;background:#1E1E2E;padding:10px;border-radius:10px"><span style="flex:1">📲 Install ClevelUp App</span><button onclick="installApp()" class="grad2">Install</button><button onclick="dismissInstall()">✕</button></div>
-<button id="installBtn" onclick="installApp()" style="width:100%;margin-top:10px">📲 Install App</button>
-</div>
+<button id="installBtn" onclick="installApp()" style="width:100%;margin-top:10px">📲 Install App</button></div>
 
-<div id="homeSec" class="section"><h2 id="homeWelcomeName">Welcome back 👋</h2><div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap"><button onclick="showSection('friendsSec')">👥 Friends</button><button onclick="showSection('marketSec')">🛒 Market</button><button onclick="showSection('messengerSec')">💬 Chat</button><button onclick="showSection('groupsSec')">👥 Groups</button><button onclick="showProfile()">👤 Profile</button></div>
-<div class="card"><input id="postText" placeholder="What's on your mind?"><div id="postImagePreview"></div><div style="display:flex;gap:6px;margin-top:8px"><label style="background:#2A2340;padding:10px 14px;border-radius:10px;cursor:pointer">📷 Photo<input type="file" accept="image/*" onchange="previewPostImage(event)" style="display:none"></label><button onclick="createPost()" class="grad" style="flex:1">Post</button></div><input id="postTextFull" placeholder="Write full post..." style="display:none"></div>
-<h3>📖 Stories</h3><div id="storiesList" style="display:flex;gap:10px;overflow-x:auto;padding:6px 0"></div><p id="storiesEmpty" style="color:#888;font-size:13px">No stories yet</p><button onclick="openModal('storyModal')">+ Add Story</button><h3 style="margin-top:16px">🛒 Market Preview</h3><div id="marketPreview"></div><h3 style="margin-top:16px">📢 Feed</h3><div id="feedList"></div></div>
+<!-- HOME: WALLET SHOW -->
+<div id="homeSec" class="section"><h2 id="homeWelcomeName">Welcome back 👋</h2>
+<div class="card wallet-card"><div style="display:flex;justify-content:space-between"><div><small>Wallet Balance</small><h2 class="walletBalShow" id="walletBalTop">₦0</h2></div><button onclick="toggleBalance()">👁️</button></div>
+<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button onclick="openModal('sendModal')" style="flex:1">💸 Send</button><button onclick="openModal('withdrawModal')" style="flex:1">🏧 Withdraw</button><button onclick="openModal('billsModal')" style="flex:1">🧾 Bills</button><button onclick="openModal('sellModal')" class="grad2" style="flex:1">+ Sell</button></div>
+<div style="display:flex;gap:6px;margin-top:8px"><input id="addAmount" type="number" placeholder="Amount e.g 1000" style="flex:1;margin:0;min-width:0"><button onclick="openAddMoneyModal()" class="grad" style="flex:1">💰 Add Money</button></div>
+<button onclick="installApp()" class="grad2" style="width:100%;margin-top:8px">📲 Install ClevelUp App</button></div>
+<div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap"><button onclick="showSection('friendsSec')">👥 Friends</button><button onclick="showSection('marketSec')">🛒 Market</button><button onclick="showSection('messengerSec')">💬 Chat</button><button onclick="showSection('groupsSec')">👥 Groups</button><button onclick="showProfile()">👤 Profile</button></div>
+<div class="card"><input id="postText" placeholder="What's on your mind?"><div id="postImagePreview"></div><div style="display:flex;gap:6px;margin-top:8px"><label style="background:#2A2340;padding:10px 14px;border-radius:10px;cursor:pointer">📷 Photo<input type="file" accept="image/*" onchange="previewPostImage(event)" style="display:none"></label><button onclick="createPost()" class="grad" style="flex:1">Post</button></div></div>
+<h3>📖 Stories</h3><div id="storiesList" style="display:flex;gap:10px;overflow-x:auto;padding:6px 0"></div><p id="storiesEmpty" style="color:#888;font-size:13px">No stories yet</p><button onclick="openModal('storyModal')">+ Add Story</button>
+<h3 style="margin-top:16px">🛒 Market Preview</h3><div id="marketPreview"></div><h3 style="margin-top:16px">📢 Feed</h3><div id="feedList"></div></div>
 
-<div id="friendsSec" class="section"><h2>👥 Friends</h2><div class="search-row"><input id="friendSearch" placeholder="Search friends..."><button onclick="manualSearchFriends()" class="grad">🔍 Search</button></div><div id="friendRequestsList"></div><h3 style="margin-top:12px">My Friends</h3><div id="friendsList"></div><h3 style="margin-top:12px">People You May Know</h3><div id="suggestedFriends"></div></div>
+<!-- FRIENDS: WALLET SHOW -->
+<div id="friendsSec" class="section">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>👥 Friends</h2><button onclick="showSection('messengerSec')">💬</button></div>
+<div class="card wallet-card"><small>Wallet Balance</small><h2 class="walletBalShow">₦0</h2><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="openAddMoneyModal()" class="grad" style="flex:1">💰 Add Money</button><button onclick="openModal('sendModal')" style="flex:1">💸 Send</button><button onclick="openModal('withdrawModal')" style="flex:1">🏧 Withdraw</button><button onclick="openModal('billsModal')" style="flex:1">🧾 Bills</button></div></div>
+<div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap">
+<button id="friendTabRequestsBtn" class="grad2" onclick="showFriendSecTab('requests')" style="flex:1">Requests <span id="friendReqCount" style="background:#FF5252;padding:1px 6px;border-radius:99px;font-size:11px">0</span></button>
+<button id="friendTabFriendsBtn" onclick="showFriendSecTab('friends')" style="flex:1">Your Friends</button>
+<button id="friendTabSuggestBtn" onclick="showFriendSecTab('suggest')" style="flex:1">Suggestions</button>
+<button id="friendTabSentBtn" onclick="showFriendSecTab('sent')" style="flex:1">Sent</button></div>
+<div class="search-row"><input id="friendSearch" placeholder="🔍 Search by email or username..."><button onclick="manualSearchFriends()" class="grad">Search</button></div>
+<p style="font-size:12px;color:#888;margin:6px 0">Example: tobi@gmail.com or Tobi Ade • Tap pic/name to view friend profile</p><div id="friendSearchResult"></div>
+<div id="friendSecTabRequests"><h3 style="margin-top:14px">Friend Requests</h3><div id="friendRequestsList"></div></div>
+<div id="friendSecTabFriends" style="display:none"><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><h3>Your Friends (<span id="myFriendsCount">0</span>)</h3><select onchange="sortFriends(this.value)" style="width:auto"><option value="name">A-Z</option><option value="recent">Recently Added</option><option value="online">Online First</option></select></div><div id="friendsList"></div></div>
+<div id="friendSecTabSuggest" style="display:none"><h3 style="margin-top:14px">People You May Know</h3><div id="suggestedFriends"></div></div>
+<div id="friendSecTabSent" style="display:none"><h3 style="margin-top:14px">Sent Requests</h3><div id="sentRequestsList"></div></div></div>
 
-<div id="messengerSec" class="section"><h2>💬 Messenger</h2><div class="search-row"><input id="msgSearch" placeholder="Search chats..."><button onclick="manualSearchChats()" class="grad">🔍 Search</button></div><div id="messengerList"></div></div>
+<!-- MESSENGER: NO WALLET -->
+<div id="messengerSec" class="section">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>💬 Chats</h2><div style="display:flex;gap:6px"><button onclick="showSection('friendsSec')">👥</button><button onclick="openNewChat()">✏️</button></div></div>
+<div class="search-row" style="margin:10px 0"><input id="msgSearch" placeholder="🔍 Search chats by email or username..."><button onclick="manualSearchChats()" class="grad">Search</button></div>
+<div id="chatSearchResult"></div>
+<h3>🟢 Active Now</h3><div id="activeNowList" style="display:flex;gap:12px;overflow-x:auto;padding:8px 0"></div>
+<div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap">
+<button id="chatTabAllBtn" class="grad2" onclick="showChatTab('all')" style="flex:1">All Chats</button>
+<button id="chatTabUnreadBtn" onclick="showChatTab('unread')" style="flex:1">Unread <span id="unreadChatCount" style="background:#FF5252;padding:1px 6px;border-radius:99px;font-size:11px">0</span></button>
+<button id="chatTabGroupsBtn" onclick="showChatTab('groups')" style="flex:1">Groups</button>
+<button id="chatTabArchivedBtn" onclick="showChatTab('archived')" style="flex:1">Archived</button></div>
+<div id="chatTabAll"><div id="messengerList"></div></div>
+<div id="chatTabUnread" style="display:none"><div id="unreadChatsList"></div></div>
+<div id="chatTabGroups" style="display:none"><div id="groupChatsList"></div></div>
+<div id="chatTabArchived" style="display:none"><div id="archivedChatsList"></div></div>
+<div class="card"><h3>📩 Message Requests</h3><div id="messageRequestsList"><p style="color:#888;font-size:13px">No message requests</p></div></div>
+<button onclick="openNewChat()" class="grad" style="width:100%">✏️ New Message - Search Email / Username</button></div>
 
-<div id="marketSec" class="section"><h2>🛒 Marketplace</h2><div class="search-row"><input id="marketSearch" placeholder="Search items..."><button onclick="manualSearchMarket()" class="grad">🔍 Search</button></div><div class="search-row" style="margin-top:6px"><input id="marketLocationFilter" placeholder="Location e.g Lagos"><button onclick="manualSearchMarket()" style="background:#2A2340">📍 Filter</button></div><div style="display:flex;gap:6px;margin-top:8px"><input id="marketMinPrice" type="number" placeholder="Min ₦" style="min-width:0"><input id="marketMaxPrice" type="number" placeholder="Max ₦" style="min-width:0"></div><div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap"><button onclick="manualSearchMarket()" class="grad" style="flex:1">🔍 Apply Price Filter</button><button onclick="clearMarketFilters()" style="flex:1;background:#2A2340">Clear</button></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="marketSort" onchange="renderMarketplace()" style="flex:1;min-width:120px"><option value="new">Newest</option><option value="low">Low Price</option><option value="high">High Price</option><option value="rating">Top Rated</option></select><label style="font-size:13px"><input id="marketVerifiedOnly" type="checkbox" onchange="renderMarketplace()" style="width:auto"> ✅ Verified</label></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="market-cat-btn grad2" onclick="setMarketCat('All')">All</button><button class="market-cat-btn" onclick="setMarketCat('Phones')">Phones</button><button class="market-cat-btn" onclick="setMarketCat('Fashion')">Fashion</button><button class="market-cat-btn" onclick="setMarketCat('Electronics')">Electronics</button><button class="market-cat-btn" onclick="setMarketCat('Cars')">Cars</button><button class="market-cat-btn" onclick="setMarketCat('Home')">Home</button></div><p id="marketCount" style="color:#888;font-size:13px;margin:8px 0">0 items</p><div id="marketList"></div><h3>🏆 Top Sellers</h3><div id="topSellers"></div><h3>❤️ Wishlist</h3><div id="wishlistList"></div></div>
+<!-- MARKET: WALLET SHOW -->
+<div id="marketSec" class="section"><h2>🛒 Marketplace</h2>
+<div class="card wallet-card"><small>Wallet Balance</small><h2 class="walletBalShow">₦0</h2><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="openAddMoneyModal()" class="grad" style="flex:1">💰 Add Money</button><button onclick="openModal('sendModal')" style="flex:1">💸 Send</button><button onclick="openModal('cartModal')" style="flex:1">🛒 Cart (<span id="cartCountMarket">0</span>)</button><button onclick="openModal('sellModal')" class="grad2" style="flex:1">+ Sell</button></div></div>
+<div class="search-row"><input id="marketSearch" placeholder="Search items..."><button onclick="manualSearchMarket()" class="grad">🔍 Search</button></div>
+<div class="search-row" style="margin-top:6px"><input id="marketLocationFilter" placeholder="Location e.g Lagos"><button onclick="manualSearchMarket()" style="background:#2A2340">📍 Filter</button></div>
+<div style="display:flex;gap:6px;margin-top:8px"><input id="marketMinPrice" type="number" placeholder="Min ₦" style="min-width:0"><input id="marketMaxPrice" type="number" placeholder="Max ₦" style="min-width:0"></div>
+<div style="display:flex;gap:6px;margin:8px 0"><button onclick="manualSearchMarket()" class="grad" style="flex:1">🔍 Apply Price Filter</button><button onclick="clearMarketFilters()" style="flex:1;background:#2A2340">Clear</button></div>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="marketSort" onchange="renderMarketplace()" style="flex:1;min-width:120px"><option value="new">Newest</option><option value="low">Low Price</option><option value="high">High Price</option><option value="rating">Top Rated</option></select><label style="font-size:13px"><input id="marketVerifiedOnly" type="checkbox" onchange="renderMarketplace()" style="width:auto"> ✅ Verified</label></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="market-cat-btn grad2" onclick="setMarketCat('All')">All</button><button class="market-cat-btn" onclick="setMarketCat('Phones')">Phones</button><button class="market-cat-btn" onclick="setMarketCat('Fashion')">Fashion</button><button class="market-cat-btn" onclick="setMarketCat('Electronics')">Electronics</button><button class="market-cat-btn" onclick="setMarketCat('Cars')">Cars</button><button class="market-cat-btn" onclick="setMarketCat('Home')">Home</button></div>
+<p id="marketCount" style="color:#888;font-size:13px;margin:8px 0">0 items</p><div id="marketList"></div><h3>🏆 Top Sellers</h3><div id="topSellers"></div><h3>❤️ Wishlist</h3><div id="wishlistList"></div></div>
 
-<div id="groupsSec" class="section"><h2>👥 Groups, Channels & Pages</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="createGroup()">+ Group</button><button onclick="createChannel()">+ Channel</button><button onclick="openModal('pageModal')">+ Page</button></div><div class="card"><h3>📱 WhatsApp Channel</h3><p style="font-size:13px;color:#888">Follow ClevelUp for updates</p><div id="waChannelPosts"></div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="followWhatsAppChannel()" class="grad2" style="flex:1">Follow Channel</button><button onclick="shareWhatsAppChannel()" style="flex:1">Share</button><button onclick="addWhatsAppPost()" style="flex:1">+ Post</button></div><button onclick="chatOnWhatsApp()" style="width:100%;margin-top:8px;background:#25D366">💬 Chat on WhatsApp</button></div><h3>Groups</h3><div id="groupsList"></div><h3>Channels</h3><div id="channelsList"></div><h3>Pages</h3><div id="pagesList"></div></div>
+<!-- GROUPS + NOTIF: NO WALLET -->
+<div id="groupsSec" class="section"><h2>👥 Groups, Channels & Pages</h2>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="createGroup()">+ Group</button><button onclick="createChannel()">+ Channel</button><button onclick="openModal('pageModal')">+ Page</button></div>
+<div class="card"><h3>📱 WhatsApp Channel</h3><p style="font-size:13px;color:#888">Follow ClevelUp for updates</p><div id="waChannelPosts"></div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="followWhatsAppChannel()" class="grad2" style="flex:1">Follow Channel</button><button onclick="shareWhatsAppChannel()" style="flex:1">Share</button><button onclick="addWhatsAppPost()" style="flex:1">+ Post</button></div><button onclick="chatOnWhatsApp()" style="width:100%;margin-top:8px;background:#25D366">💬 Chat on WhatsApp</button></div>
+<h3>Groups</h3><div id="groupsList"></div><h3>Channels</h3><div id="channelsList"></div><h3>Pages</h3><div id="pagesList"></div></div>
 
-<div id="notifSec" class="section"><h2>🔔 Notifications</h2><button onclick="clearNotifications()">Clear All</button><div id="notifList"></div></div>
-
-<div id="settingsSec" class="section"><h2>⚙️ Settings</h2>
+<div id="notifSec" class="section"><h2>🔔 Notifications</h2><button onclick="clearNotifications()">Clear All</button><div id="notifList"></div></div><div id="settingsSec" class="section"><h2>⚙️ Settings</h2>
 <div class="card"><h3>Profile</h3><input id="editName" placeholder="Your Name"><textarea id="editBio" placeholder="Your Bio"></textarea><button onclick="saveProfile()" class="grad" style="width:100%">Save Profile</button><button onclick="openSettingsModal()" style="width:100%;margin-top:8px">Edit Profile (Modal)</button><button onclick="showProfile()" class="grad2" style="width:100%;margin-top:8px">👤 View My Profile</button></div>
-<div class="card"><h3>Preferences</h3><label><input id="settingPublicProfile" type="checkbox" checked style="width:auto"> Public Profile</label><br><label><input id="settingOnline" type="checkbox" checked style="width:auto"> Show Online</label><br><label><input id="settingAllowRequests" type="checkbox" checked style="width:auto"> Allow Friend Requests</label><br><label><input id="setting2FA" type="checkbox" style="width:auto"> 2FA</label><br><label><input id="settingPush" type="checkbox" checked style="width:auto"> Push Notifications</label><br><label><input id="settingChatNotif" type="checkbox" checked style="width:auto"> Chat Notifications</label><br><label><input id="settingMarketNotif" type="checkbox" checked style="width:auto"> Market Notifications</label><br><label><input id="settingSound" type="checkbox" checked style="width:auto"> Sound</label><br><label><input id="settingVibrate" type="checkbox" style="width:auto"> Vibrate</label><br><label><input id="settingReadReceipt" type="checkbox" checked style="width:auto"> Read Receipt</label><br><label><input id="settingAutoDownload" type="checkbox" style="width:auto"> Auto Download Media</label><br><label><input id="settingEnterSend" type="checkbox" checked style="width:auto"> Enter to Send</label><br><label>Language <select id="settingLang"><option value="en">English</option><option value="pidgin">Pidgin</option></select></label><label>Font Size <select id="settingFontSize"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label><br><label>Theme <select onchange="setAppTheme(this.value)"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Auto</option></select></label><button onclick="saveSettings()" class="grad" style="width:100%;margin-top:10px">Save Settings</button></div>
-<div class="card"><h3>Account</h3><p>Blocked: <span id="blockedCount">0</span></p><div id="blockedUsersList"></div><button onclick="showBlockedUsers()">Show Blocked</button><button onclick="clearAllChats()">Clear Chats</button><button onclick="exportMyData()">Export My Data</button><button onclick="clearAppCache()">Clear Cache</button><button onclick="checkAppUpdate()">Check Update</button><button onclick="shareReferral()" class="grad2">Share Referral</button><button onclick="initFCM()">Enable Push</button><p id="fcmStatus" style="font-size:13px;color:#888"></p><button onclick="contactSupport()">Contact Support</button><button onclick="logoutAllDevices()" style="background:#FF5252">Logout All Devices</button><button onclick="logoutUser()" style="background:#FF5252;width:100%;margin-top:8px">Logout</button><button onclick="openAboutPage()" style="width:100%;margin-top:8px">ℹ️ About ClevelUp</button><button onclick="openHelpPage()" style="width:100%;margin-top:8px">🆘 Help & Support</button></div>
+<div class="card"><h3>Preferences</h3>
+<label><input id="settingPublicProfile" type="checkbox" checked style="width:auto"> Public Profile</label><br>
+<label><input id="settingOnline" type="checkbox" checked style="width:auto"> Show Online</label><br>
+<label><input id="settingAllowRequests" type="checkbox" checked style="width:auto"> Allow Friend Requests</label><br>
+<label><input id="setting2FA" type="checkbox" style="width:auto"> 2FA</label><br>
+<label><input id="settingPush" type="checkbox" checked style="width:auto"> Push Notifications</label><br>
+<label><input id="settingChatNotif" type="checkbox" checked style="width:auto"> Chat Notifications</label><br>
+<label><input id="settingMarketNotif" type="checkbox" checked style="width:auto"> Market Notifications</label><br>
+<label><input id="settingSound" type="checkbox" checked style="width:auto"> Sound</label><br>
+<label><input id="settingVibrate" type="checkbox" style="width:auto"> Vibrate</label><br>
+<label><input id="settingReadReceipt" type="checkbox" checked style="width:auto"> Read Receipt</label><br>
+<label><input id="settingAutoDownload" type="checkbox" style="width:auto"> Auto Download Media</label><br>
+<label><input id="settingEnterSend" type="checkbox" checked style="width:auto"> Enter to Send</label><br>
+<label>Language <select id="settingLang"><option value="en">English</option><option value="pidgin">Pidgin</option></select></label>
+<label>Font Size <select id="settingFontSize"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
+<label>Theme <select onchange="setAppTheme(this.value)"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Auto</option></select></label>
+<button onclick="saveSettings()" class="grad" style="width:100%;margin-top:10px">Save Settings</button></div>
+<div class="card"><h3>Account</h3><p>Blocked: <span id="blockedCount">0</span></p><div id="blockedUsersList"></div>
+<button onclick="showBlockedUsers()">Show Blocked</button><button onclick="clearAllChats()">Clear Chats</button><button onclick="exportMyData()">Export My Data</button><button onclick="clearAppCache()">Clear Cache</button><button onclick="checkAppUpdate()">Check Update</button><button onclick="shareReferral()" class="grad2">Share Referral</button><button onclick="initFCM()">Enable Push (FCM)</button><p id="fcmStatus" style="font-size:13px;color:#888"></p><button onclick="contactSupport()">Contact Support</button>
+<button onclick="logoutAllDevices()" style="background:#FF5252">Logout All Devices</button><button onclick="logoutUser()" style="background:#FF5252;width:100%;margin-top:8px">Logout</button>
+<button onclick="openAboutPage()" style="width:100%;margin-top:8px">ℹ️ About ClevelUp</button><button onclick="openHelpPage()" style="width:100%;margin-top:8px">🆘 Help & Support</button></div>
 <div class="card"><h3>📞 Call History</h3><div id="callHistoryList"><p style="color:#888;font-size:13px">No calls yet</p></div></div>
 <div id="adminSec" class="card" style="display:none"><h3>🛡️ Admin</h3><p id="adminUIDShow" style="font-size:12px;color:#888"></p><button onclick="showAdminPanel()" class="grad2" style="width:100%">Open Admin Dashboard</button></div></div>
 
+<!-- PROFILE: WALLET SHOW -->
 <div id="profilePage" class="page">
-  <button onclick="closeProfile()" style="background:#eee;color:#000">← Back</button>
-  <img id="profileCover" onclick="viewCoverPic(this.src,'My Cover')" style="width:100%;height:140px;object-fit:cover;border-radius:12px;background:#222;cursor:pointer">
-  <div style="text-align:center;margin-top:-40px">
-    <div id="profilePicBox" onclick="viewProfilePic(document.querySelector('#profilePicBox img')?.src, document.getElementById('profileName')?.innerText)" style="display:inline-block;cursor:pointer"></div>
-    <h2 id="profileName">User</h2><p id="profileBio" style="color:#888">No bio yet</p><p id="profileEmail" style="color:#888;font-size:13px"></p><p>Wallet: <b id="profileWallet">₦0</b></p>
-    <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap"><button onclick="openAddMoneyModal()" class="grad" style="flex:1">💰 Add Money</button><button onclick="installApp()" class="grad2" style="flex:1">📲 Install App</button></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px"><label style="background:#2A2340;padding:10px 14px;border-radius:10px;cursor:pointer;display:inline-block">📷 Change Pic<input type="file" accept="image/*" onchange="uploadProfileFromGallery(event)" style="display:none"></label><label style="background:#2A2340;padding:10px 14px;border-radius:10px;cursor:pointer;display:inline-block">🖼️ Change Cover<input type="file" accept="image/*" onchange="uploadCoverFromGallery(event)" style="display:none"></label></div>
-    <button onclick="shareLiveLocation()" style="width:100%;margin-top:8px">📍 Share Live Location</button>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px"><button id="shareMyProfileBtn" onclick="shareMyProfile()" class="grad2">🔗 Share My Profile</button><button onclick="copyMyProfileLink()">📋 Copy Link</button><button onclick="showMyViewers()">👀 Viewers</button><button onclick="deleteMyAccount()" style="background:#FF5252">🗑️ Delete Account</button></div>
-    <div class="card" style="text-align:left"><h3>👀 Who Viewed You</h3><div id="profileViewersList"><p style="color:#888;font-size:13px">No viewers yet</p></div></div>
-  </div>
-</div>
+<div style="display:flex;justify-content:space-between;align-items:center"><button onclick="closeProfile()" style="background:#eee;color:#000">← Back</button><button onclick="openModal('profileMenuModal')">⋮</button></div>
+<div style="position:relative;margin-top:8px"><img id="profileCover" onclick="viewCoverPic(this.src,'My Cover')" style="width:100%;height:180px;object-fit:cover;border-radius:12px;background:#222;cursor:pointer"><button onclick="openModal('coverPicModal')" style="position:absolute;right:10px;bottom:10px;background:#fff;color:#000">📷 Edit Cover</button></div>
+<div style="text-align:center;margin-top:-50px;position:relative">
+<div style="position:relative;display:inline-block"><div id="profilePicBox" onclick="viewProfilePic(document.querySelector('#profilePicBox img')?.src,document.getElementById('profileName')?.innerText)" style="display:inline-block;cursor:pointer"></div><button onclick="openModal('profilePicModal')" style="position:absolute;right:0;bottom:0;width:36px;height:36px;border-radius:50%;background:#2A2340;padding:0">📷</button></div>
+<h2 id="profileName">User</h2><p id="profileBio" style="color:#888">No bio yet</p><p id="profileEmail" style="color:#888;font-size:13px"></p><p id="profilePhone" style="color:#888;font-size:13px"></p>
+<p><b id="profileFriendsCount">0</b> Friends • <b id="profileFollowersCount">0</b> Followers • <b id="profilePostCount">0</b> Posts</p><div id="profileFriendsPreview" style="display:flex;gap:6px;justify-content:center;margin:8px 0"></div>
+<div class="card wallet-card" style="text-align:left"><small>Wallet Balance</small><h2 class="walletBalShow" id="profileWallet">₦0</h2><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="openAddMoneyModal()" class="grad" style="flex:1">💰 Add Money</button><button onclick="openModal('sendModal')" style="flex:1">💸 Send</button><button onclick="openModal('withdrawModal')" style="flex:1">🏧 Withdraw</button><button onclick="openModal('billsModal')" style="flex:1">🧾 Bills</button></div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="openModal('storyModal')" class="grad" style="flex:1">➕ Add to Story</button><button onclick="openSettingsModal()" style="flex:1;background:#2A2340">✏️ Edit Profile</button><button onclick="openModal('profileMenuModal')" style="background:#2A2340">•••</button></div>
+<button onclick="installApp()" class="grad2" style="width:100%;margin-top:8px">📲 Install App</button></div>
+<div class="card"><h3>Intro</h3><p id="profileIntroBio" style="color:#aaa;font-size:14px;margin:6px 0"></p><p>💼 <span id="profileWork">Add work</span></p><p>🎓 <span id="profileSchool">Add school</span></p><p>📍 Lives in <span id="profileLocation">Add location</span></p><p>❤️ <span id="profileRelationship">Add relationship</span></p><p>🕐 Joined <span id="profileJoined">-</span></p><button onclick="openSettingsModal()" style="width:100%;margin-top:8px;background:#2A2340">Edit Details</button><button onclick="shareLiveLocation()" style="width:100%;margin-top:8px">📍 Share Live Location</button></div>
+<div class="card"><div style="display:flex;justify-content:space-between"><h3>Photos</h3><button onclick="showProfilePhotos()">See All</button></div><div id="profilePhotosGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px"></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between"><h3>Friends</h3><button onclick="showSection('friendsSec');closeProfile()">See All</button></div><div id="profileFriendsGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px"></div></div>
+<div class="card"><input id="profilePostText" placeholder="What's on your mind?"><div style="display:flex;gap:6px;margin-top:8px"><label style="background:#2A2340;padding:10px 14px;border-radius:10px;cursor:pointer;flex:1;text-align:center">📷 Photo<input type="file" accept="image/*" onchange="previewPostImage(event)" style="display:none"></label><button onclick="createPost()" class="grad" style="flex:1">Post</button></div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button id="profileTabPostsBtn" class="grad2" onclick="showProfileTab('posts')" style="flex:1">Posts</button><button id="profileTabAboutBtn" onclick="showProfileTab('about')" style="flex:1">About</button><button id="profileTabPhotosBtn" onclick="showProfileTab('photos')" style="flex:1">Photos</button><button id="profileTabMarketBtn" onclick="showProfileTab('market')" style="flex:1">Market</button></div>
+<div id="profileTabPosts" style="margin-top:10px"></div><div id="profileTabAbout" class="card" style="display:none"></div><div id="profileTabPhotos" style="display:none;margin-top:10px"></div><div id="profileTabMarket" style="display:none;margin-top:10px"></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button onclick="shareMyProfile()" class="grad2" style="flex:1">🔗 Share My Profile</button><button onclick="copyMyProfileLink()" style="flex:1">📋 Copy Link</button><button onclick="showMyViewers()" style="flex:1">👀 Viewers</button><button onclick="deleteMyAccount()" style="background:#FF5252;flex:1">🗑️ Delete Account</button></div>
+<div class="card"><h3>👀 Who Viewed You</h3><div id="profileViewersList"><p style="color:#888;font-size:13px">No viewers yet</p></div></div></div>
 
+<!-- FRIEND PROFILE: NO WALLET, VIEW FROM FRIENDS/MESSENGER -->
 <div id="friendProfilePage" class="page">
-  <button onclick="closeFriendProfile()" style="background:#eee;color:#000">← Back</button>
-  <img id="friendProfileCover" onclick="viewCoverPic(this.src,'Friend Cover')" style="width:100%;height:140px;object-fit:cover;border-radius:12px;background:#222;cursor:pointer">
-  <div style="text-align:center;margin-top:-40px">
-    <div id="friendProfilePicBox" onclick="viewProfilePic(document.querySelector('#friendProfilePicBox img')?.src, document.getElementById('friendProfileName')?.innerText)" style="display:inline-block;cursor:pointer"></div>
-    <h2 id="friendProfileName">Friend</h2><p id="friendProfileBio" style="color:#888">No bio yet</p><p id="friendProfileEmail" style="color:#888;font-size:13px"></p><p id="friendProfilePhone" style="color:#888;font-size:13px"></p>
-    <p><span id="friendPostCount">0</span> Posts • <span id="friendFriendsCount">0</span> Friends • <span id="friendItemsCount">0</span> Items</p>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><button id="friendFollowBtn" onclick="followUser()" class="grad">➕ Add Friend</button><button onclick="startVoiceCallFromProfile()">📞 Call</button><button onclick="startVideoCallFromProfile()">📹 Video</button><button onclick="shareFriendProfile()">🔗 Share</button><button onclick="blockUser()" style="background:#FF5252">🚫 Block</button><button onclick="reportUser()" style="background:#FF9800">🚩 Report</button></div>
-    <div style="display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap"><button id="friendTabPostsBtn" class="grad2" onclick="showFriendTab('posts')">Posts</button><button id="friendTabMarketBtn" onclick="showFriendTab('market')">Market</button><button id="friendTabAboutBtn" onclick="showFriendTab('about')">About</button></div>
-    <div id="friendTabPosts" style="text-align:left"></div><div id="friendTabMarket" style="display:none;text-align:left"></div><div id="friendTabAbout" class="card" style="display:none;text-align:left"></div>
-    <div class="card" style="text-align:left"><h3>👀 Viewers</h3><div id="friendViewersList"><p style="color:#888;font-size:13px">No viewers yet</p></div></div>
-  </div>
-</div>
+<div style="display:flex;justify-content:space-between;align-items:center"><button onclick="closeFriendProfile()" style="background:#eee;color:#000">← Back</button><button onclick="openModal('friendProfileMenuModal')">⋮</button></div>
+<img id="friendProfileCover" onclick="viewCoverPic(this.src,'Friend Cover')" style="width:100%;height:180px;object-fit:cover;border-radius:12px;background:#222;cursor:pointer;margin-top:8px">
+<div style="text-align:center;margin-top:-50px;position:relative">
+<div id="friendProfilePicBox" onclick="viewProfilePic(document.querySelector('#friendProfilePicBox img')?.src,document.getElementById('friendProfileName')?.innerText)" style="display:inline-block;cursor:pointer"></div>
+<h2 id="friendProfileName">Friend</h2><p id="friendProfileBio" style="color:#888">No bio yet</p><p id="friendProfileEmail" style="color:#888;font-size:13px"></p><p id="friendProfilePhone" style="color:#888;font-size:13px"></p><p id="friendProfileStatus" style="color:#25D366;font-size:13px">● Online</p>
+<p><b id="friendFriendsCount">0</b> Friends • <b id="friendFollowersCount">0</b> Followers • <b id="friendPostCount">0</b> Posts • <b id="friendItemsCount">0</b> Items</p>
+<p id="friendMutualCount" style="color:#888;font-size:13px"></p><div id="friendMutualPreview" style="display:flex;gap:6px;justify-content:center;margin:8px 0"></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button id="friendFollowBtn" onclick="followUser()" class="grad" style="flex:1">➕ Add Friend</button><button onclick="messageFriendFromProfile()" class="grad2" style="flex:1">💬 Message</button><button onclick="openModal('friendProfileMenuModal')" style="background:#2A2340">•••</button></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button onclick="startVoiceCallFromProfile()" style="flex:1">📞 Call</button><button onclick="startVideoCallFromProfile()" style="flex:1">📹 Video</button><button onclick="shareFriendProfile()" style="flex:1">🔗 Share</button></div></div>
+<div class="card"><h3>Intro</h3><p id="friendIntroBio" style="color:#aaa;font-size:14px;margin:6px 0"></p><p>💼 <span id="friendWork">-</span></p><p>🎓 <span id="friendSchool">-</span></p><p>📍 Lives in <span id="friendLocation">-</span></p><p>❤️ <span id="friendRelationship">-</span></p><p>🕐 Joined <span id="friendJoined">-</span></p></div>
+<div class="card"><div style="display:flex;justify-content:space-between"><h3>Photos</h3><button onclick="showFriendTab('photos')">See All</button></div><div id="friendPhotosGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px"></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between"><h3>Friends</h3><button onclick="showFriendTab('friends')">See All</button></div><div id="friendFriendsGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px"></div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button id="friendTabPostsBtn" class="grad2" onclick="showFriendTab('posts')" style="flex:1">Posts</button><button id="friendTabAboutBtn" onclick="showFriendTab('about')" style="flex:1">About</button><button id="friendTabPhotosBtn" onclick="showFriendTab('photos')" style="flex:1">Photos</button><button id="friendTabFriendsBtn" onclick="showFriendTab('friends')" style="flex:1">Friends</button><button id="friendTabMarketBtn" onclick="showFriendTab('market')" style="flex:1">Market</button></div>
+<div id="friendTabPosts" style="margin-top:10px"></div><div id="friendTabAbout" class="card" style="display:none"></div><div id="friendTabPhotos" style="display:none;margin-top:10px"></div><div id="friendTabFriends" style="display:none;margin-top:10px"></div><div id="friendTabMarket" style="display:none;margin-top:10px"></div>
+<div class="card"><h3>👀 Viewers</h3><div id="friendViewersLis<!-- MESSENGER CHAT: REACTIONS, ENCRYPTION, WEBRTC, FCM, VIEW PROFILE -->
+<div id="messengerChatWindow" class="page" style="display:none;flex-direction:column">
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<button onclick="closeMessengerChat()" style="background:#eee;color:#000">←</button>
+<div id="messengerChatPic" onclick="viewCurrentChatProfile()" style="cursor:pointer"></div>
+<div style="flex:1;min-width:100px;cursor:pointer" onclick="viewCurrentChatProfile()"><b id="messengerChatName">Chat</b><br><small id="messengerChatStatus">Online</small></div>
+<button onclick="startVoiceCall()" title="WebRTC Voice">📞</button><button onclick="startVideoCall()" title="WebRTC Video">📹</button>
+<button onclick="shareLiveLocation()">📍</button><button onclick="openModal('chatSettingsBox')">⚙️</button></div>
+<div style="text-align:center;background:#1E1E2E;color:#FFD54F;font-size:12px;padding:8px;border-radius:10px;margin:8px 0">🔒 Messages are end-to-end encrypted</div>
+<p id="fcmChatStatus" style="text-align:center;color:#888;font-size:12px"></p>
+<div id="messengerMsgs" style="flex:1;overflow-y:auto;padding:8px 0"></div>
+<div id="typingIndicator" style="display:none;color:#888;font-size:13px">Typing...</div>
+<div id="replyPreviewBox" style="display:none;gap:8px;align-items:center;background:#1E1E2E;padding:8px;border-radius:10px"><div style="flex:1"><small style="color:#25D366">Replying to</small><br><span id="replyPreviewText"></span></div><button onclick="cancelReply()">✕</button></div>
+<div id="mediaPreviewBox" style="display:none;gap:8px;align-items:center;background:#1E1E2E;padding:8px;border-radius:10px"><img id="mediaPreviewImg" style="width:50px;height:50px;object-fit:cover;border-radius:8px"><div style="flex:1"><b id="mediaPreviewName"></b><br><small id="mediaPreviewSize"></small></div><button onclick="cancelChatMedia()">✕</button></div>
+<div style="display:flex;gap:6px;margin-top:8px"><label style="background:#2A2340;padding:10px 14px;border-radius:10px;cursor:pointer">📎<input type="file" accept="image/*" onchange="previewChatMedia(this)" style="display:none"></label><input id="messengerInput" placeholder="Type message..." style="flex:1;margin:0;min-width:0" onkeydown="if(event.key==='Enter')sendMessengerMsg()"><button onclick="sendMessengerMsg()" class="grad">Send</button></div></div>
 
-<div id="sellerProfilePage" class="page"><button onclick="closeSellerProfile()" style="background:#eee;color:#000">← Back</button><img id="sellerProfileCover" onclick="viewCoverPic(this.src,'Seller Cover')" style="width:100%;height:140px;object-fit:cover;border-radius:12px;background:#222;cursor:pointer"><div style="text-align:center;margin-top:-40px"><div id="sellerProfilePicBox" onclick="viewProfilePic(document.querySelector('#sellerProfilePicBox img')?.src, document.getElementById('sellerProfileName')?.innerText)" style="display:inline-block;cursor:pointer"></div><h2 id="sellerProfileName">Seller</h2><p id="sellerProfileBio" style="color:#888"></p><p id="sellerProfileEmail" style="color:#888;font-size:13px"></p></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px"><button id="followSellerBtn" onclick="followSeller()" class="grad">➕ Follow Seller</button><button onclick="shareSellerProfile()">🔗 Share</button><button onclick="copySellerProfileLink()">📋 Copy Link</button><button onclick="blockSeller()" style="background:#FF5252">🚫 Block</button><button onclick="reportSeller()" style="background:#FF9800">🚩 Report</button></div><div id="sellerItemsList"></div></div>
-
-<div id="adminDashboard" class="page"><button onclick="closeAdmin()" style="background:#eee;color:#000">← Back</button><h2>🛡️ Admin Dashboard</h2><p id="adminUIDShow2" style="font-size:12px;color:#888"></p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0"><div class="card" style="margin:0">Users<br><b id="statUsers">0</b></div><div class="card" style="margin:0">Total Wallet<br><b id="statWallet">₦0</b></div><div class="card" style="margin:0">Orders<br><b id="statOrders">0</b></div><div class="card" style="margin:0">Posts<br><b id="statPosts">0</b></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="adminTabUsersBtn" class="grad2" onclick="showAdminTab('users')">Users</button><button id="adminTabWithdrawsBtn" onclick="showAdminTab('withdraws')">Withdraws</button><button id="adminTabOrdersBtn" onclick="showAdminTab('orders')">Orders</button><button id="adminTabPostsBtn" onclick="showAdminTab('posts')">Posts</button><button id="adminTabMarketBtn" onclick="showAdminTab('market')">Market</button><button id="adminTabReportsBtn" onclick="showAdminTab('reports')">Reports</button><button id="adminTabBroadcastBtn" onclick="showAdminTab('broadcast')">Broadcast</button></div><div id="adminTabUsers" style="margin-top:10px"><div class="search-row"><input id="adminUserSearch" placeholder="Search users..."><button onclick="manualSearchAdmin()" class="grad">🔍 Search</button></div><div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap"><input id="adminGiveEmail" placeholder="User email" style="min-width:0"><input id="adminGiveAmount" type="number" placeholder="Amount" style="min-width:0"><button onclick="adminGiveMoney()">Give</button></div><div id="adminUsersList"></div></div><div id="adminTabWithdraws" style="display:none"><div id="adminWithdrawList"></div></div><div id="adminTabOrders" style="display:none"><div id="adminOrdersList"></div></div><div id="adminTabPosts" style="display:none"><div id="adminPostsList"></div></div><div id="adminTabMarket" style="display:none"><div id="adminMarketList"></div></div><div id="adminTabReports" style="display:none"><div id="adminReportsList"></div></div><div id="adminTabBroadcast" style="display:none"><textarea id="adminBroadcastText" placeholder="Broadcast message to all users..."></textarea><button onclick="adminBroadcast()" class="grad2" style="width:100%">Send Broadcast</button></div></div>
-
-<div id="messengerChatWindow" class="page" style="display:none;flex-direction:column"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button onclick="closeMessengerChat()" style="background:#eee;color:#000">←</button><div style="flex:1;min-width:120px"><b id="messengerChatName">Chat</b><br><small id="messengerChatStatus">Online</small></div><button onclick="startVoiceCall()">📞</button><button onclick="startVideoCall()">📹</button><button onclick="shareLiveLocation()">📍</button><button onclick="openModal('chatSettingsBox')">⚙️</button></div><div id="messengerMsgs" style="flex:1;overflow-y:auto;padding:8px 0"></div><div id="typingIndicator" style="display:none;color:#888;font-size:13px;padding:4px 0">Typing...</div><div id="mediaPreviewBox" style="display:none;gap:8px;align-items:center;background:#1E1E2E;padding:8px;border-radius:10px"><img id="mediaPreviewImg" style="width:50px;height:50px;object-fit:cover;border-radius:8px"><div style="flex:1"><b id="mediaPreviewName"></b><br><small id="mediaPreviewSize"></small></div><button onclick="cancelChatMedia()">✕</button></div><div style="display:flex;gap:6px;margin-top:8px"><label style="background:#2A2340;padding:10px 14px;border-radius:10px;cursor:pointer">📎<input type="file" accept="image/*" onchange="previewChatMedia(this)" style="display:none"></label><input id="messengerInput" placeholder="Type message..." style="flex:1;margin:0;min-width:0" onkeydown="if(event.key==='Enter') sendMessengerMsg()"><button onclick="sendMessengerMsg()" class="grad">Send</button></div></div>
+<div id="reactionPicker" style="display:none;position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#2A2340;padding:10px 14px;border-radius:99px;z-index:12000;gap:10px;font-size:24px;box-shadow:0 4px 20px rgba(0,0,0,.5)">
+<span onclick="sendReaction('❤️')" style="cursor:pointer">❤️</span><span onclick="sendReaction('😂')" style="cursor:pointer">😂</span><span onclick="sendReaction('😮')" style="cursor:pointer">😮</span><span onclick="sendReaction('😢')" style="cursor:pointer">😢</span><span onclick="sendReaction('😡')" style="cursor:pointer">😡</span><span onclick="sendReaction('👍')" style="cursor:pointer">👍</span><span onclick="closeReactionPicker()" style="cursor:pointer;font-size:18px">✕</span></div>
 
 <div id="groupWindow" class="page"><button onclick="closeGroup()" style="background:#eee;color:#000">← Back</button><h2 id="groupWindowName">Group</h2><div id="groupWindowBody"></div></div>
 <div id="channelWindow" class="page"><button onclick="closeChannel()" style="background:#eee;color:#000">← Back</button><h2 id="channelWindowName">Channel</h2><div id="channelWindowBody"></div></div>
 <div id="pageWindow" class="page"><button onclick="closePage()" style="background:#eee;color:#000">← Back</button><h2 id="pageWindowName">Page</h2><div id="pageWindowBody"></div></div>
 <div id="callScreen"><h2 id="callScreenName">Calling...</h2><p id="callTimer">Calling...</p><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay playsinline muted></video><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button id="muteCallBtn" onclick="toggleMuteCall()">🔇 Mute</button><button id="videoToggleBtn" onclick="toggleVideoCall()">📹 On</button><button onclick="endCall()" style="background:#FF5252">📞 End</button></div></div>
 
-<div id="aboutPage" class="page"><button onclick="closeAboutPage()" style="background:#eee;color:#000">← Back</button><div style="text-align:center;padding:20px 0"><img src="icon-512.png" style="width:100px;height:100px;border-radius:24px"><h2 style="margin-top:10px">ClevelUp</h2><p style="color:#888">Chat • Shop • Earn</p><p style="color:#3B82F6;font-size:13px">Version 1.0.0</p><p id="aboutAppStatus" style="font-size:13px;color:#25D366">● Online</p></div><div class="card"><b>What is ClevelUp?</b><p style="color:#aaa;font-size:14px;margin-top:8px">Chat friends, buy & sell for Market, send money, pay bills, and earn referral bonus. All in one app.</p></div><div class="card"><b>Features</b><p style="color:#aaa;font-size:14px;margin-top:8px">💬 Chats & Groups<br>🛒 Market & Escrow<br>💰 Wallet & Send Money<br>🧾 Bills - Airtime, Data, TV<br>🎁 Referral Bonus ₦100</p></div><button onclick="closeAboutPage()" class="grad" style="width:100%">Back to App</button></div>
+<div id="aboutPage" class="page"><button onclick="closeAboutPage()" style="background:#eee;color:#000">← Back</button><div style="text-align:center;padding:20px 0"><img src="icon-512.png" style="width:100px;height:100px;border-radius:24px"><h2>ClevelUp</h2><p style="color:#888">Chat • Shop • Earn</p><p style="color:#3B82F6;font-size:13px">Version 1.0.0</p><p id="aboutAppStatus" style="color:#25D366;font-size:13px">● Online</p></div><div class="card"><b>What is ClevelUp?</b><p style="color:#aaa;font-size:14px;margin-top:8px">Chat friends, buy & sell, send money, pay bills, earn referral.</p></div><button onclick="closeAboutPage()" class="grad" style="width:100%">Back to App</button></div>
 
-<div id="settingsPage" class="page"><button onclick="closeSettingsPage()" style="background:#eee;color:#000">← Back</button><h2>⚙️ Settings</h2><div class="card" onclick="showProfile()" style="cursor:pointer;display:flex;gap:12px;align-items:center"><img id="settingsAvatar" src="icon-192.png" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><div><b id="settingsName">My Profile</b><br><small id="settingsEmail" style="color:#888">Tap to view profile</small></div></div><div class="card" style="display:flex;flex-direction:column;gap:8px"><button onclick="showProfile()">👤 Profile & Cover</button><button onclick="showSection('settingsSec');closeSettingsPage()">⚙️ Full Settings</button><button onclick="openAboutPage()">ℹ️ About ClevelUp</button><button onclick="openHelpPage()">🆘 Help & Support</button><button onclick="shareApp()">📤 Share App</button><button onclick="logoutUser()" style="background:#FF5252">🚪 Log Out</button></div></div>
+<div id="settingsPage" class="page"><button onclick="closeSettingsPage()" style="background:#eee;color:#000">← Back</button><h2>⚙️ Settings & Privacy</h2>
+<div class="search-row" style="margin:10px 0"><input id="settingsSearch" placeholder="🔍 Search settings..."><button class="grad">Search</button></div>
+<div class="card" onclick="showProfile()" style="cursor:pointer;display:flex;gap:12px;align-items:center"><img id="settingsAvatar" src="icon-192.png" style="width:56px;height:56px;border-radius:50%;object-fit:cover"><div style="flex:1"><b id="settingsName">My Profile</b><br><small id="settingsEmail" style="color:#888">Tap to view profile</small><br><small id="settingsPhone" style="color:#888"></small></div><span>›</span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="showProfile()" style="flex:1">👤 Profile</button><button onclick="openModal('profilePicModal')" style="flex:1">📷 Profile Pic</button><button onclick="openModal('coverPicModal')" style="flex:1">🖼️ Cover</button></div>
+<div class="card"><h3>👤 Account</h3><button onclick="openSettingsModal()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">✏️ Edit Name & Bio ›</button><button onclick="showSection('settingsSec');closeSettingsPage()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">⚙️ Full Settings ›</button><button onclick="changePassword()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">🔑 Change Password ›</button><button onclick="exportMyData()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">⬇️ Download My Data ›</button><button onclick="deleteMyAccount()" style="width:100%;margin-top:8px;background:#FF5252;text-align:left">🗑️ Delete Account ›</button></div>
+<div class="card"><h3>🔒 Privacy & Safety</h3>
+<label style="display:flex;justify-content:space-between;margin:10px 0">Public Profile <input id="settingPublicProfile2" type="checkbox" checked style="width:auto"></label>
+<label style="display:flex;justify-content:space-between;margin:10px 0">Show Online <input id="settingOnline2" type="checkbox" checked style="width:auto"></label>
+<label style="display:flex;justify-content:space-between;margin:10px 0">Allow Friend Requests <input id="settingAllowRequests2" type="checkbox" checked style="width:auto"></label>
+<label style="display:flex;justify-content:space-between;margin:10px 0">Read Receipts <input id="settingReadReceipt2" type="checkbox" checked style="width:auto"></label>
+<label style="display:flex;justify-content:space-between;margin:10px 0">2FA <input id="setting2FA2" type="checkbox" style="width:auto"></label>
+<button onclick="showBlockedUsers()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">🚫 Blocked Users (<span id="blockedCount2">0</span>) ›</button><div id="blockedUsersList2"></div>
+<button onclick="showMyViewers()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">👀 Who Viewed You ›</button>
+<button onclick="saveSettings()" class="grad" style="width:100%;margin-top:10px">Save Privacy</button></div>
+<div class="card"><h3>🔔 Notifications</h3>
+<label style="display:flex;justify-content:space-between;margin:10px 0">Push (FCM) <input id="settingPush2" type="checkbox" checked style="width:auto"></label>
+<label style="display:flex;justify-content:space-between;margin:10px 0">Chat <input id="settingChatNotif2" type="checkbox" checked style="width:auto"></label>
+<label style="display:flex;justify-content:space-between;margin:10px 0">Market <input id="settingMarketNotif2" type="checkbox" checked style="width:auto"></label>
+<label style="display:flex;justify-content:space-between;margin:10px 0">Sound <input id="settingSound2" type="checkbox" checked style="width:auto"></label>
+<label style="display:flex;justify-content:space-between;margin:10px 0">Vibrate <input id="settingVibrate2" type="checkbox" style="width:auto"></label>
+<button onclick="initFCM()" style="width:100%;background:#2A2340;text-align:left">📲 Enable Push (FCM) ›</button><p id="fcmStatus2" style="font-size:13px;color:#888"></p>
+<button onclick="saveSettings()" class="grad" style="width:100%;margin-top:10px">Save Notifications</button></div>
+<div class="card"><h3>🎨 Appearance & Chat</h3><label>Theme <select onchange="setAppTheme(this.value)"><option value="dark">🌙 Dark</option><option value="light">☀️ Light</option><option value="auto">📱 Auto</option></select></label>
+<label>Language <select id="settingLang2"><option value="en">English</option><option value="pidgin">Pidgin</option></select></label>
+<label>Font Size <select id="settingFontSize2"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
+<label style="display:flex;justify-content:space-between;margin:10px 0">Enter to Send <input id="settingEnterSend2" type="checkbox" checked style="width:auto"></label>
+<label style="display:flex;justify-content:space-between;margin:10px 0">Auto Download <input id="settingAutoDownload2" type="checkbox" style="width:auto"></label>
+<button onclick="clearAllChats()" style="width:100%;background:#2A2340;text-align:left">🗑️ Clear All Chats ›</button>
+<div style="margin-top:8px"><b>📞 Call History</b><div id="callHistoryList2"><p style="color:#888;font-size:13px">No calls yet</p></div></div>
+<button onclick="saveSettings()" class="grad" style="width:100%;margin-top:10px">Save Appearance</button></div>
+<div class="card"><h3>📱 App</h3><button onclick="installApp()" class="grad2" style="width:100%;text-align:left">📲 Install App ›</button><button onclick="shareApp()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">📤 Share App ›</button><button onclick="checkAppUpdate()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">🔄 Check Update ›</button><button onclick="clearAppCache()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">🧹 Clear Cache ›</button><p style="font-size:13px;color:#888;margin-top:8px">Version 1.0.0 • <span id="settingsAppStatus" style="color:#25D366">● Online</span></p></div>
+<div class="card"><h3>🆘 Help & About</h3><button onclick="openHelpPage()" style="width:100%;background:#2A2340;text-align:left">🆘 Help ›</button><button onclick="contactSupport()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">💬 Contact Support ›</button><button onclick="openAboutPage()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">ℹ️ About ›</button><button onclick="openTermsPage()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">📜 Terms ›</button><button onclick="chatOnWhatsApp()" style="width:100%;margin-top:8px;background:#25D366;text-align:left">💬 WhatsApp ›</button></div>
+<div id="settingsAdminBox" class="card" style="display:none"><h3>🛡️ Admin</h3><p id="settingsAdminUID" style="font-size:12px;color:#888"></p><button onclick="showAdminPanel()" class="grad2" style="width:100%">Admin Dashboard</button></div>
+<div class="card"><button onclick="logoutAllDevices()" style="width:100%;background:#FF9800">🚪 Logout All Devices</button><button onclick="logoutUser()" style="width:100%;margin-top:8px;background:#FF5252;padding:14px">🚪 Log Out</button></div></div>
 
-<div id="helpPage" class="page"><button onclick="closeHelpPage()" style="background:#eee;color:#000">← Back</button><h2>🆘 Help & Support</h2><div class="card"><b>Contact Support</b><p style="color:#aaa;font-size:14px;margin:8px 0">Chat with us for any issue - wallet, market, account.</p><button onclick="contactSupport()" class="grad2" style="width:100%">💬 Contact Support</button><button onclick="openTermsPage()" style="width:100%;margin-top:8px">📜 Terms & Privacy</button></div><div class="card"><b>FAQs</b><p style="color:#aaa;font-size:14px;margin-top:8px"><b style="color:#fff">Why "User not found"?</b><br>Make sure the other person don signup and you type correct email.<br><br><b style="color:#fff">How to add money?</b><br>Wallet → Add Money → Paystack / OPay.<br><br><b style="color:#fff">How escrow work?</b><br>Buyer pay → Money hold → Seller ship → Buyer confirm → Money release.</p></div><div class="card"><b>Report a Problem</b><textarea id="helpReportText" placeholder="Describe your problem..."></textarea><button onclick="sendHelpReport()" class="grad" style="width:100%">Send Report</button></div></div>
-<div id="termsPage" class="page"><button onclick="closeTermsPage()" style="background:#eee;color:#000">← Back</button><h2>📜 Terms & Privacy</h2><div class="card"><p style="color:#aaa;font-size:14px;line-height:1.7"><b style="color:#fff">1. ClevelUp</b><br>Chat, Shop, Earn. You must be 13+ to use app.<br><br><b style="color:#fff">2. Wallet</b><br>Money for wallet na for app use. Withdraw go through admin approval.<br><br><b style="color:#fff">3. Market / Escrow</b><br>Do not pay outside escrow. Scam outside escrow no go refund.<br><br><b style="color:#fff">4. Privacy</b><br>We no sell your data.<br><br><b style="color:#fff">5. Ban</b><br>Scam, fraud, harassment go lead to ban.</p></div><button onclick="closeTermsPage()" class="grad" style="width:100%">I Understand</button></div>
+<div id="helpPage" class="page"><button onclick="closeHelpPage()" style="background:#eee;color:#000">← Back</button><h2>🆘 Help & Support</h2><div class="card"><button onclick="contactSupport()" class="grad2" style="width:100%">💬 Contact Support</button><button onclick="openTermsPage()" style="width:100%;margin-top:8px">📜 Terms & Privacy</button></div><div class="card"><b>FAQs</b><p style="color:#aaa;font-size:14px;margin-top:8px">User not found? Check email.<br><br>Add money? Home/Friends/Market/Profile wallet.<br><br>Escrow: pay → hold → confirm → release.</p></div><div class="card"><b>Report Problem</b><textarea id="helpReportText" placeholder="Describe problem..."></textarea><button onclick="sendHelpReport()" class="grad" style="width:100%">Send Report</button></div></div>
+<div id="termsPage" class="page"><button onclick="closeTermsPage()" style="background:#eee;color:#000">← Back</button><h2>📜 Terms & Privacy</h2><div class="card"><p style="color:#aaa;font-size:14px;line-height:1.7">13+ only. Withdraw need admin approval. No pay outside escrow. We no sell data. Scam = ban.</p></div><button onclick="closeTermsPage()" class="grad" style="width:100%">I Understand</button></div>
+<div id="viewPicModal" style="display:none;position:fixed;inset:0;background:#000;z-index:20000;flex-direction:column"><div style="display:flex;align-items:center;gap:12px;padding:14px"><span onclick="closeViewPic()" style="font-size:22px;color:#fff;cursor:pointer">←</span><b id="viewPicName" style="color:#fff;flex:1">Profile Picture</b><span onclick="shareViewedPic()" style="cursor:pointer">🔗</span><span onclick="downloadViewedPic()" style="cursor:pointer">⬇️</span></div><div onclick="closeViewPic()" style="flex:1;display:flex;align-items:center;justify-content:center"><img id="viewPicImg" style="max-width:100%;max-height:100%;object-fit:contain"></div><div style="display:flex;gap:8px;padding:14px"><button onclick="shareViewedPic()" class="grad2" style="flex:1">🔗 Share</button><button onclick="downloadViewedPic()" style="flex:1">⬇️ Save</button><button onclick="closeViewPic()" style="flex:1;background:#333">Close</button></div></div></div><!-- /appWrap -->
+<nav id="bottomNav" class="nav">
+<button data-sec="homeSec" onclick="showSection('homeSec')">🏠<span>Home</span></button>
+<button data-sec="friendsSec" onclick="showSection('friendsSec')">👥<span>Friends</span></button>
+<button data-sec="marketSec" onclick="showSection('marketSec')">🛒<span>Market</span></button>
+<button data-sec="messengerSec" onclick="showSection('messengerSec')">💬<span>Chat</span></button>
+<button data-sec="profilePage" onclick="showProfile()"><img id="navAvatar" src="icon-192.png" style="width:22px;height:22px;border-radius:50%;object-fit:cover"><span>Profile</span></button>
+<button data-sec="groupsSec" onclick="showSection('groupsSec')">👥<span>Groups</span></button>
+<button data-sec="settingsSec" onclick="showSection('settingsSec')">⚙️<span>Settings</span></button>
+<button id="adminNavBtn" onclick="showAdminPanel()" style="display:none">🛡️<span>Admin</span></button></nav>
 
-<div id="viewPicModal" style="display:none;position:fixed;inset:0;background:#000;z-index:20000;flex-direction:column"><div style="display:flex;align-items:center;gap:12px;padding:14px;background:rgba(0,0,0,0.7)"><span onclick="closeViewPic()" style="font-size:22px;color:#fff;cursor:pointer">←</span><div style="flex:1"><b id="viewPicName" style="color:#fff">Profile Picture</b></div><span onclick="shareViewedPic()" style="font-size:20px;cursor:pointer">🔗</span><span onclick="downloadViewedPic()" style="font-size:20px;cursor:pointer">⬇️</span></div><div onclick="closeViewPic()" style="flex:1;display:flex;align-items:center;justify-content:center"><img id="viewPicImg" src="" style="max-width:100%;max-height:100%;object-fit:contain"></div><div style="display:flex;gap:8px;padding:14px;background:rgba(0,0,0,0.7);flex-wrap:wrap"><button onclick="shareViewedPic()" class="grad2" style="flex:1">🔗 Share</button><button onclick="downloadViewedPic()" style="flex:1">⬇️ Save</button><button onclick="closeViewPic()" style="flex:1;background:#333">Close</button></div></div>
+<div id="profilePicModal" class="modal"><div><h3>📷 Profile Picture</h3>
+<label style="display:block;background:#3B82F6;padding:14px;border-radius:10px;text-align:center;cursor:pointer;font-weight:bold;margin:8px 0">🖼️ Gallery<input type="file" accept="image/*" onchange="uploadProfileFromGallery(event);closeModal('profilePicModal')" style="display:none"></label>
+<label style="display:block;background:#25D366;padding:14px;border-radius:10px;text-align:center;cursor:pointer;font-weight:bold;margin:8px 0">📸 Camera<input type="file" accept="image/*" capture="environment" onchange="uploadProfileFromGallery(event);closeModal('profilePicModal')" style="display:none"></label>
+<button onclick="viewProfilePic(document.querySelector('#profilePicBox img')?.src,document.getElementById('profileName')?.innerText);closeModal('profilePicModal')" style="width:100%;background:#2A2340">👁️ View Picture</button>
+<button onclick="removeProfilePic()" style="width:100%;margin-top:8px;background:#FF5252">🗑️ Remove</button>
+<button onclick="closeModal('profilePicModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button></div></div>
 
-<nav id="bottomNav" class="nav"><button data-sec="homeSec" onclick="showSection('homeSec')">🏠<span>Home</span></button><button data-sec="friendsSec" onclick="showSection('friendsSec')">👥<span>Friends</span></button><button data-sec="marketSec" onclick="showSection('marketSec')">🛒<span>Market</span></button><button data-sec="messengerSec" onclick="showSection('messengerSec')">💬<span>Chat</span></button><button onclick="showProfile()" style="color:#25D366">👤<span>Profile</span></button><button data-sec="groupsSec" onclick="showSection('groupsSec')">👥<span>Groups</span></button><button data-sec="settingsSec" onclick="showSection('settingsSec')">⚙️<span>Settings</span></button><button id="adminNavBtn" data-sec="adminDashboard" onclick="showAdminPanel()" style="display:none">🛡️<span>Admin</span></button></nav>
+<div id="coverPicModal" class="modal"><div><h3>🖼️ Cover Photo</h3>
+<label style="display:block;background:#3B82F6;padding:14px;border-radius:10px;text-align:center;cursor:pointer;font-weight:bold;margin:8px 0">🖼️ Gallery<input type="file" accept="image/*" onchange="uploadCoverFromGallery(event);closeModal('coverPicModal')" style="display:none"></label>
+<label style="display:block;background:#25D366;padding:14px;border-radius:10px;text-align:center;cursor:pointer;font-weight:bold;margin:8px 0">📸 Camera<input type="file" accept="image/*" capture="environment" onchange="uploadCoverFromGallery(event);closeModal('coverPicModal')" style="display:none"></label>
+<button onclick="viewCoverPic(document.getElementById('profileCover')?.src,'My Cover');closeModal('coverPicModal')" style="width:100%;background:#2A2340">👁️ View Cover</button>
+<button onclick="removeCoverPic()" style="width:100%;margin-top:8px;background:#FF5252">🗑️ Remove</button>
+<button onclick="closeModal('coverPicModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button></div></div>
 
-<div id="settingsModal" class="modal"><div><h3>Edit Profile</h3><input id="editName2" placeholder="Your Name"><textarea id="editBio2" placeholder="Your Bio"></textarea><button onclick="saveProfile()" class="grad" style="width:100%">Save</button><button onclick="closeModal('settingsModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
+<div id="profileMenuModal" class="modal"><div><h3>Profile Menu</h3><button onclick="openSettingsModal();closeModal('profileMenuModal')" style="width:100%">✏️ Edit Profile</button><button onclick="shareMyProfile()" style="width:100%;margin-top:8px">🔗 Share</button><button onclick="copyMyProfileLink()" style="width:100%;margin-top:8px">📋 Copy Link</button><button onclick="showMyViewers();closeModal('profileMenuModal')" style="width:100%;margin-top:8px">👀 Viewers</button><button onclick="closeModal('profileMenuModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button></div></div>
+
+<div id="friendProfileMenuModal" class="modal"><div><h3 id="friendMenuName">Friend</h3>
+<button onclick="viewProfilePic(document.querySelector('#friendProfilePicBox img')?.src,document.getElementById('friendProfileName')?.innerText);closeModal('friendProfileMenuModal')" style="width:100%">👁️ View Picture</button>
+<button onclick="viewCoverPic(document.getElementById('friendProfileCover')?.src,'Friend Cover');closeModal('friendProfileMenuModal')" style="width:100%;margin-top:8px">🖼️ View Cover</button>
+<button onclick="messageFriendFromProfile();closeModal('friendProfileMenuModal')" style="width:100%;margin-top:8px">💬 Message</button>
+<button onclick="shareFriendProfile()" style="width:100%;margin-top:8px">🔗 Share</button>
+<button onclick="copyFriendProfileLink()" style="width:100%;margin-top:8px">📋 Copy Link</button>
+<button onclick="blockUser()" style="width:100%;margin-top:8px;background:#FF5252">🚫 Block</button>
+<button onclick="reportUser()" style="width:100%;margin-top:8px;background:#FF9800">🚩 Report</button>
+<button onclick="closeModal('friendProfileMenuModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button></div></div>
+
+<div id="messageActionModal" class="modal"><div><h3>Message</h3>
+<div style="display:flex;justify-content:space-around;font-size:26px;margin:12px 0">
+<span onclick="sendReaction('❤️');closeModal('messageActionModal')" style="cursor:pointer">❤️</span>
+<span onclick="sendReaction('😂');closeModal('messageActionModal')" style="cursor:pointer">😂</span>
+<span onclick="sendReaction('😮');closeModal('messageActionModal')" style="cursor:pointer">😮</span>
+<span onclick="sendReaction('😢');closeModal('messageActionModal')" style="cursor:pointer">😢</span>
+<span onclick="sendReaction('😡');closeModal('messageActionModal')" style="cursor:pointer">😡</span>
+<span onclick="sendReaction('👍');closeModal('messageActionModal')" style="cursor:pointer">👍</span></div>
+<button onclick="replyToMessage()" style="width:100%">↩️ Reply</button>
+<button onclick="copyMessage()" style="width:100%;margin-top:8px">📋 Copy</button>
+<button onclick="forwardMessage()" style="width:100%;margin-top:8px">➡️ Forward</button>
+<button onclick="openModal('deleteConfirmModal');closeModal('messageActionModal')" style="width:100%;margin-top:8px;background:#FF5252">🗑️ Delete</button>
+<button onclick="closeModal('messageActionModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button></div></div>
+  t"><p style="color:#888;font-size:13px">No viewers yet</p></div></div></div>
+
+<div id="sellerProfilePage" class="page"><button onclick="closeSellerProfile()" style="background:#eee;color:#000">← Back</button><img id="sellerProfileCover" onclick="viewCoverPic(this.src,'Seller Cover')" style="width:100%;height:140px;object-fit:cover;border-radius:12px;background:#222;cursor:pointer"><div style="text-align:center;margin-top:-40px"><div id="sellerProfilePicBox" onclick="viewProfilePic(document.querySelector('#sellerProfilePicBox img')?.src,document.getElementById('sellerProfileName')?.innerText)" style="display:inline-block;cursor:pointer"></div><h2 id="sellerProfileName">Seller</h2><p id="sellerProfileBio" style="color:#888"></p><p id="sellerProfileEmail" style="color:#888;font-size:13px"></p></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px"><button id="followSellerBtn" onclick="followSeller()" class="grad">➕ Follow Seller</button><button onclick="shareSellerProfile()">🔗 Share</button><button onclick="copySellerProfileLink()">📋 Copy Link</button><button onclick="blockSeller()" style="background:#FF5252">🚫 Block</button><button onclick="reportSeller()" style="background:#FF9800">🚩 Report</button></div><div id="sellerItemsList"></div></div>
+
+<div id="adminDashboard" class="page"><button onclick="closeAdmin()" style="background:#eee;color:#000">← Back</button><h2>🛡️ Admin Dashboard</h2><p id="adminUIDShow2" style="font-size:12px;color:#888"></p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0"><div class="card" style="margin:0">Users<br><b id="statUsers">0</b></div><div class="card" style="margin:0">Total Wallet<br><b id="statWallet">₦0</b></div><div class="card" style="margin:0">Orders<br><b id="statOrders">0</b></div><div class="card" style="margin:0">Posts<br><b id="statPosts">0</b></div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button id="adminTabUsersBtn" class="grad2" onclick="showAdminTab('users')">Users</button><button id="adminTabWithdrawsBtn" onclick="showAdminTab('withdraws')">Withdraws</button><button id="adminTabOrdersBtn" onclick="showAdminTab('orders')">Orders</button><button id="adminTabPostsBtn" onclick="showAdminTab('posts')">Posts</button><button id="adminTabMarketBtn" onclick="showAdminTab('market')">Market</button><button id="adminTabReportsBtn" onclick="showAdminTab('reports')">Reports</button><button id="adminTabBroadcastBtn" onclick="showAdminTab('broadcast')">Broadcast</button></div>
+<div id="adminTabUsers" style="margin-top:10px"><div class="search-row"><input id="adminUserSearch" placeholder="Search users..."><button onclick="manualSearchAdmin()" class="grad">🔍 Search</button></div><div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap"><input id="adminGiveEmail" placeholder="User email" style="min-width:0"><input id="adminGiveAmount" type="number" placeholder="Amount" style="min-width:0"><button onclick="adminGiveMoney()">Give</button></div><div id="adminUsersList"></div></div>
+<div id="adminTabWithdraws" style="display:none"><div id="adminWithdrawList"></div></div><div id="adminTabOrders" style="display:none"><div id="adminOrdersList"></div></div><div id="adminTabPosts" style="display:none"><div id="adminPostsList"></div></div><div id="adminTabMarket" style="display:none"><div id="adminMarketList"></div></div><div id="adminTabReports" style="display:none"><div id="adminReportsList"></div></div>
+<div id="adminTabBroadcast" style="display:none"><textarea id="adminBroadcastText" placeholder="Broadcast message..."></textarea><button onclick="adminBroadcast()" class="grad2" style="width:100%">Send Broadcast</button></div></div>
+  
+<div id="newChatModal" class="modal"><div><h3>✏️ New Message</h3><div class="search-row"><input id="newChatSearch" placeholder="Search email or username..."><button onclick="searchNewChat()" class="grad">Search</button></div><div id="newChatResult"></div><h4 style="margin-top:10px">Your Friends</h4><div id="newChatFriends"></div><button onclick="closeModal('newChatModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
+
+<div id="friendActionModal" class="modal"><div><h3 id="friendActionName">Friend</h3><button onclick="viewFriendActionProfile()" style="width:100%">👤 View Profile</button><button onclick="messageFriendAction()" style="width:100%;margin-top:8px">💬 Message</button><button onclick="unfriendUser()" style="width:100%;margin-top:8px;background:#FF9800">❌ Unfriend</button><button onclick="blockUser()" style="width:100%;margin-top:8px;background:#FF5252">🚫 Block</button><button onclick="closeModal('friendActionModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button></div></div>
+
+<div id="chatActionModal" class="modal"><div><h3 id="chatActionName">Chat</h3><button onclick="viewChatActionProfile()" style="width:100%">👤 View Profile</button><button onclick="pinChat()" style="width:100%;margin-top:8px">📌 Pin Chat</button><button onclick="muteChat()" style="width:100%;margin-top:8px">🔇 Mute</button><button onclick="archiveChat()" style="width:100%;margin-top:8px">📦 Archive</button><button onclick="markChatUnread()" style="width:100%;margin-top:8px">🔵 Mark Unread</button><button onclick="deleteChat()" style="width:100%;margin-top:8px;background:#FF5252">🗑️ Delete Chat</button><button onclick="closeModal('chatActionModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button></div></div>
+
+<div id="settingsModal" class="modal"><div><h3>Edit Profile</h3><input id="editName2" placeholder="Your Name"><textarea id="editBio2" placeholder="Your Bio"></textarea><input id="editWork" placeholder="Work"><input id="editSchool" placeholder="School"><input id="editLocation" placeholder="Location"><input id="editRelationship" placeholder="Relationship"><button onclick="saveProfile()" class="grad" style="width:100%">Save</button><button onclick="closeModal('settingsModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
+
 <div id="sendModal" class="modal"><div><h3>💸 Send Money</h3><input id="sendTo" placeholder="Receiver email"><input id="sendAmount" type="number" placeholder="Amount"><button onclick="sendMoney()" class="grad" style="width:100%">Send</button><button onclick="closeModal('sendModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
-<div id="withdrawModal" class="modal"><div><h3>🏧 Withdraw</h3><input id="withdrawAmount" type="number" placeholder="Amount min ₦500"><input id="withdrawAcct" placeholder="Account Number"><input id="withdrawBank" placeholder="Bank Name"><button onclick="withdrawMoney()" class="grad" style="width:100%">Request Withdraw</button><button onclick="closeModal('withdrawModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
-<div id="billsModal" class="modal"><div><h3>🧾 Pay Bills (VTpass)</h3><label>Bill Type <select id="billType" onchange="onBillTypeChange()"><option value="airtime">Airtime</option><option value="data">Data</option><option value="electricity">Electricity</option><option value="tv">TV</option></select></label><label>Provider <select id="billProvider" onchange="onBillProviderChange()"></select></label><label id="billPlanLabel">Plan <select id="billPlan" onchange="onBillPlanChange()"></select></label><input id="billNumber" placeholder="Phone / Meter / Smartcard Number"><button onclick="verifyBillNumber()">Verify Number</button><p id="billVerifyResult" style="font-size:13px;color:#888"></p><input id="billAmount" type="number" placeholder="Amount"><button onclick="payBill()" class="grad" style="width:100%">Pay Bill</button><button onclick="closeModal('billsModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
-<div id="sellModal" class="modal"><div><h3>🛒 Sell Item</h3><input id="sellTitle" placeholder="Title e.g iPhone 13"><textarea id="sellDesc" placeholder="Description"></textarea><input id="sellPrice" type="number" placeholder="Price"><input id="sellOldPrice" type="number" placeholder="Old Price (Optional)"><label>Category <select id="sellCat"><option>Phones</option><option>Fashion</option><option>Electronics</option><option>Cars</option><option>Home</option></select></label><label>Condition <select id="sellCondition"><option>New</option><option>Used</option><option>Fairly Used</option></select></label><input id="sellLoc" placeholder="Location e.g Lagos"><input id="sellStock" type="number" placeholder="Stock e.g 1" value="1"><label>Photo <input type="file" accept="image/*" onchange="var r=new FileReader();r.onload=function(e){window._sellImg=e.target.result;};r.readAsDataURL(this.files[0])"></label><button onclick="createListing()" class="grad2" style="width:100%">List Item</button><button onclick="closeModal('sellModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
+
+<div id="withdrawModal" class="modal"><div><h3>🏧 Withdraw to Bank</h3>
+<input id="withdrawAmount" type="number" placeholder="Amount min ₦500">
+<label>Select Bank</label><select id="withdrawBank">
+<optgroup label="Popular Banks"><option>OPay</option><option>PalmPay</option><option>Moniepoint MFB</option><option>Kuda Bank</option><option>Access Bank</option><option>GTBank</option><option>First Bank</option><option>UBA</option><option>Zenith Bank</option></optgroup>
+<optgroup label="All Banks"><option>Fidelity Bank</option><option>FCMB</option><option>Stanbic IBTC</option><option>Sterling Bank</option><option>Union Bank</option><option>Wema Bank</option><option>Polaris Bank</option><option>Ecobank</option><option>Keystone Bank</option><option>Heritage Bank</option><option>Unity Bank</option><option>Providus Bank</option><option>Jaiz Bank</option><option>SunTrust Bank</option><option>Titan Trust Bank</option><option>Globus Bank</option><option>Parallex Bank</option><option>Premium Trust Bank</option><option>Signature Bank</option><option>Optimus Bank</option><option>Alternative Bank</option><option>Lotus Bank</option><option>Taj Bank</option><option>Coronation Merchant Bank</option><option>FBNQuest Merchant Bank</option><option>Rand Merchant Bank</option><option>Standard Chartered</option><option>Citibank Nigeria</option></optgroup>
+<optgroup label="Fintech / MFB"><option>FairMoney MFB</option><option>Carbon MFB</option><option>Renmoney MFB</option><option>VFD MFB</option><option>Rubies MFB</option><option>Sparkle MFB</option><option>ALAT by Wema</option><option>Chipper Cash</option><option>Grey</option><option>Geegpay</option><option>LemFi</option></optgroup>
+</select>
+<input id="withdrawAcct" placeholder="Account Number" maxlength="10">
+<button onclick="verifyBankAccount()" style="width:100%">Verify Account</button>
+<p id="withdrawVerifyResult" style="font-size:13px;color:#888"></p>
+<input id="withdrawAcctName" placeholder="Account Name">
+<button onclick="withdrawMoney()" class="grad" style="width:100%">Request Withdraw</button>
+<button onclick="closeModal('withdrawModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
+
+<div id="billsModal" class="modal"><div><h3>🧾 Pay Bills</h3>
+<label>Bill Type</label><select id="billType" onchange="onBillTypeChange()">
+<option value="airtime">📱 Airtime</option><option value="data">🌐 Data</option><option value="electricity">💡 Electricity</option><option value="tv">📺 TV</option><option value="internet">📶 Internet</option><option value="betting">🎲 Betting</option><option value="transport">🚗 Transport / Toll</option><option value="education">🎓 Education</option></select>
+<label>Provider</label><select id="billProvider" onchange="onBillProviderChange()">
+<optgroup label="Airtime / Data"><option value="mtn">MTN</option><option value="glo">Glo</option><option value="airtel">Airtel</option><option value="9mobile">9mobile</option><option value="smile">Smile</option><option value="spectranet">Spectranet</option></optgroup>
+<optgroup label="Electricity DisCos"><option value="ikeja-electric">Ikeja Electric</option><option value="eko-electric">Eko Electric</option><option value="abuja-electric">Abuja Electric (AEDC)</option><option value="ibadan-electric">Ibadan Electric (IBEDC)</option><option value="enugu-electric">Enugu Electric (EEDC)</option><option value="portharcourt-electric">Port Harcourt Electric (PHED)</option><option value="benin-electric">Benin Electric (BEDC)</option><option value="kano-electric">Kano Electric (KEDCO)</option><option value="kaduna-electric">Kaduna Electric</option><option value="jos-electric">Jos Electric (JED)</option><option value="yola-electric">Yola Electric</option><option value="aba-electric">Aba Electric (APLE)</option></optgroup>
+<optgroup label="TV"><option value="dstv">DStv</option><option value="gotv">GOtv</option><option value="startimes">StarTimes</option><option value="showmax">Showmax</option></optgroup>
+<optgroup label="Internet"><option value="swift">Swift Networks</option><option value="ipnx">ipNX</option><option value="tizeti">Tizeti / Wifi.com.ng</option><option value="starlink">Starlink</option></optgroup>
+<optgroup label="Betting"><option value="bet9ja">Bet9ja</option><option value="sportybet">SportyBet</option><option value="1xbet">1xBet</option><option value="betking">BetKing</option><option value="nairabet">NairaBet</option><option value="bangbet">BangBet</option><option value="msport">MSport</option><option value="betway">Betway</option></optgroup>
+<optgroup label="Others"><option value="waec">WAEC</option><option value="jamb">JAMB</option><option value="neco">NECO</option><option value="lekki-toll">Lekki Toll</option><option value="lagos-ride">Lagos Ride / Cowry</option></optgroup>
+</select>
+<label>Plan / Package</label><select id="billPlan" onchange="onBillPlanChange()"><option value="">Select plan after provider</option></select>
+<input id="billNumber" placeholder="Phone / Meter / Smartcard / User ID">
+<button onclick="verifyBillNumber()" style="width:100%">Verify Number</button>
+<p id="billVerifyResult" style="font-size:13px;color:#888"></p>
+<input id="billAmount" type="number" placeholder="Amount ₦">
+<button onclick="payBill()" class="grad" style="width:100%">Pay Bill</button>
+<button onclick="closeModal('billsModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
+
+<div id="sellModal" class="modal"><div><h3>🛒 Sell Item</h3><input id="sellTitle" placeholder="Title"><textarea id="sellDesc" placeholder="Description"></textarea><input id="sellPrice" type="number" placeholder="Price"><input id="sellOldPrice" type="number" placeholder="Old Price"><label>Category <select id="sellCat"><option>Phones</option><option>Fashion</option><option>Electronics</option><option>Cars</option><option>Home</option></select></label><label>Condition <select id="sellCondition"><option>New</option><option>Used</option><option>Fairly Used</option></select></label><input id="sellLoc" placeholder="Location"><input id="sellStock" type="number" value="1"><label>Photo <input type="file" accept="image/*" onchange="var r=new FileReader();r.onload=e=>window._sellImg=e.target.result;r.readAsDataURL(this.files[0])"></label><button onclick="createListing()" class="grad2" style="width:100%">List Item</button><button onclick="closeModal('sellModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
+
 <div id="cartModal" class="modal"><div><h3>🛒 Cart (<span id="cartCountTop">0</span>)</h3><div id="cartItems"></div><button onclick="closeModal('cartModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
-<div id="storyModal" class="modal"><div><h3>📖 Add Story</h3><input id="storyText" placeholder="Story text..."><label>Photo <input type="file" accept="image/*" onchange="var r=new FileReader();r.onload=function(e){window._storyImg=e.target.result;};r.readAsDataURL(this.files[0])"></label><button onclick="addStory()" class="grad" style="width:100%">Post Story</button><button onclick="closeModal('storyModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
-<div id="pageModal" class="modal"><div><h3>+ Create Page</h3><input id="newPageName" placeholder="Page Name"><label>Category <select id="newPageCat"><option>Business</option><option>Community</option><option>Entertainment</option><option>Shopping</option></select></label><button onclick="createPage()" class="grad" style="width:100%">Create Page</button><button onclick="closeModal('pageModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
-<div id="chatSettingsBox" class="modal"><div><h3>Chat Settings</h3><button onclick="clearChat()" style="width:100%">🗑️ Clear Chat</button><button onclick="blockUser()" style="width:100%;margin-top:8px;background:#FF5252">🚫 Block User</button><button onclick="reportUser()" style="width:100%;margin-top:8px;background:#FF9800">🚩 Report User</button><button onclick="closeModal('chatSettingsBox')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
-<div id="createGroupModal" class="modal"><div><h3>+ Create Group</h3><input id="newGroupName" placeholder="Group Name"><textarea id="newGroupDesc" placeholder="Group Description"></textarea><button onclick="createGroupFromModal()" class="grad" style="width:100%">Create Group</button><button onclick="closeModal('createGroupModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
-<div id="createChannelModal" class="modal"><div><h3>+ Create Channel</h3><input id="newChannelName" placeholder="Channel Name"><textarea id="newChannelDesc" placeholder="Channel Description"></textarea><button onclick="createChannelFromModal()" class="grad" style="width:100%">Create Channel</button><button onclick="closeModal('createChannelModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
-<div id="reportModal" class="modal"><div><h3>🚩 Report User</h3><p id="reportUserName" style="color:#888;font-size:13px"></p><label>Reason <select id="reportReason"><option>Spam</option><option>Harassment</option><option>Fake Account</option><option>Scam / Fraud</option><option>Other</option></select></label><textarea id="reportDetails" placeholder="More details"></textarea><button onclick="submitReportFromModal()" style="width:100%;background:#FF5252">Submit Report</button><button onclick="closeModal('reportModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button></div></div>
-<div id="incomingCallModal" class="modal"><div style="text-align:center"><div id="incomingCallPic" style="display:inline-block"></div><h2 id="incomingCallName">Someone is calling...</h2><p id="incomingCallType" style="color:#888">📞 Voice Call</p><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button onclick="declineIncomingCall()" style="flex:1;background:#FF5252;padding:14px">❌ Decline</button><button onclick="acceptIncomingCall()" class="grad2" style="flex:1;padding:14px">✅ Accept</button></div></div></div>
-<div id="deleteConfirmModal" class="modal"><div style="text-align:center"><h3>🗑️ Delete Message?</h3><button onclick="confirmDeleteForEveryone()" style="width:100%;background:#FF5252">Delete for Everyone</button><button onclick="confirmDeleteForMe()" style="width:100%;margin-top:8px;background:#FF9800">Delete for Me Only</button><button onclick="closeModal('deleteConfirmModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button></div></div>
+<div id="storyModal" class="modal"><div><h3>📖 Add Story</h3><input id="storyText" placeholder="Story text..."><label>🖼️ Gallery <input type="file" accept="image/*" onchange="var r=new FileReader();r.onload=e=>window._storyImg=e.target.result;r.readAsDataURL(this.files[0])"></label><label>📸 Camera <input type="file" accept="image/*" capture="environment" onchange="var r=new FileReader();r.onload=e=>window._storyImg=e.target.result;r.readAsDataURL(this.files[0])"></label><button onclick="addStory()" class="grad" style="width:100%">Post Story</button><button onclick="closeModal('storyModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
+<div id="pageModal" class="modal"><div><h3>+ Create Page</h3><input id="newPageName" placeholder="Page Name"><label>Category <select id="newPageCat"><option>Business</option><option>Community</option><option>Entertainment</option><option>Shopping</option></select></label><button onclick="createPage()" class="grad" style="width:100%">Create</button><button onclick="closeModal('pageModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
+<div id="chatSettingsBox" class="modal"><div><h3>Chat Settings</h3><button onclick="viewCurrentChatProfile()" style="width:100%">👤 View Profile</button><button onclick="clearChat()" style="width:100%;margin-top:8px">🗑️ Clear Chat</button><button onclick="blockUser()" style="width:100%;margin-top:8px;background:#FF5252">🚫 Block</button><button onclick="reportUser()" style="width:100%;margin-top:8px;background:#FF9800">🚩 Report</button><button onclick="closeModal('chatSettingsBox')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
+<div id="createGroupModal" class="modal"><div><h3>+ Create Group</h3><input id="newGroupName" placeholder="Group Name"><textarea id="newGroupDesc" placeholder="Description"></textarea><button onclick="createGroupFromModal()" class="grad" style="width:100%">Create</button><button onclick="closeModal('createGroupModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
+<div id="createChannelModal" class="modal"><div><h3>+ Create Channel</h3><input id="newChannelName" placeholder="Channel Name"><textarea id="newChannelDesc" placeholder="Description"></textarea><button onclick="createChannelFromModal()" class="grad" style="width:100%">Create</button><button onclick="closeModal('createChannelModal')" style="width:100%;margin-top:8px;background:#2A2340">Close</button></div></div>
+<div id="reportModal" class="modal"><div><h3>🚩 Report User</h3><p id="reportUserName" style="color:#888;font-size:13px"></p><label>Reason <select id="reportReason"><option>Spam</option><option>Harassment</option><option>Fake Account</option><option>Scam / Fraud</option><option>Other</option></select></label><textarea id="reportDetails" placeholder="Details"></textarea><button onclick="submitReportFromModal()" style="width:100%;background:#FF5252">Submit</button><button onclick="closeModal('reportModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button></div></div>
+<div id="incomingCallModal" class="modal"><div style="text-align:center"><div id="incomingCallPic"></div><h2 id="incomingCallName">Calling...</h2><p id="incomingCallType" style="color:#888">📞 Voice Call</p><div style="display:flex;gap:8px;margin-top:12px"><button onclick="declineIncomingCall()" style="flex:1;background:#FF5252;padding:14px">❌ Decline</button><button onclick="acceptIncomingCall()" class="grad2" style="flex:1;padding:14px">✅ Accept</button></div></div></div>
+<div id="deleteConfirmModal" class="modal"><div style="text-align:center"><h3>🗑️ Delete Message?</h3><button onclick="confirmDeleteForEveryone()" style="width:100%;background:#FF5252">Delete for Everyone</button><button onclick="confirmDeleteForMe()" style="width:100%;margin-top:8px;background:#FF9800">Delete for Me</button><button onclick="closeModal('deleteConfirmModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button></div></div>
 
 <div id="addMoneyModal" class="modal"><div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>💰 Add Money</h3><button onclick="closeModal('addMoneyModal')">✕</button></div>
-  <p style="color:#aaa;font-size:13px">Choose how you want to add money</p>
-  <label>Amount (₦)</label>
-  <input id="addAmountModal" type="number" value="1000">
-  <button onclick="addMoney()" style="width:100%;background:#25D366;padding:16px;margin:8px 0">💳 Paystack - Card / Transfer</button>
-  <button onclick="addMoneyOPay()" style="width:100%;background:#000;padding:16px">OPay - Manual Transfer</button>
-  <div style="background:#1E1E2E;padding:10px;border-radius:10px;margin-top:12px;text-align:center"><p style="font-size:13px;margin-bottom:8px">📲 Install ClevelUp for faster payment</p><button onclick="installApp()" class="grad2" style="width:100%">📲 Install App</button></div>
-  <button onclick="closeModal('addMoneyModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button>
-</div></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><h3>💰 Add Money</h3><button onclick="closeModal('addMoneyModal')">✕</button></div>
+<p style="color:#aaa;font-size:13px">Choose how to add money</p><label>Amount (₦)</label><input id="addAmountModal" type="number" value="1000">
+<button onclick="addMoney()" style="width:100%;background:#25D366;padding:16px;margin:8px 0">💳 Paystack - Card / Transfer</button>
+<button onclick="addMoneyOPay()" style="width:100%;background:#000;padding:16px">OPay - Manual Transfer</button>
+<button onclick="installApp()" class="grad2" style="width:100%;margin-top:12px">📲 Install App</button>
+<button onclick="closeModal('addMoneyModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button></div></div>
 <script>
 // ===== EMERGENCY SPLASH - PASTE 1 TIME ONLY, BEFORE SCRIPT 1 =====
 (function(){
