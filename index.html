@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ClevelUp - Chat, Shop, Earn</title><meta name="theme-color" content="#0F0F1A">
+<title>ClevelUp - Chat, Shop, Earn</title><meta name="theme-color" content="#7C3AED1">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ClevelUp">
 <link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json">
@@ -105,6 +105,8 @@ body.light .gcp-composer{background:#f5f5f5}
 @media(max-width:380px){body{font-size:14px}button{font-size:13px;padding:9px 10px}.nav button{font-size:10px}.section{padding:8px;padding-bottom:90px}.market-grid{gap:8px}.market-price{font-size:15px}}
 @media(min-width:700px){.market-grid{grid-template-columns:repeat(3,1fr)}.gcp-grid{grid-template-columns:1fr 1fr}}
 @media(min-width:769px){.section{max-width:800px;margin:0 auto}.nav{max-width:800px;margin:0 auto}.modal>div{max-width:600px;border-radius:18px}}
+body{-webkit-user-select:none;user-select:none;caret-color:transparent}
+input,textarea{-webkit-user-select:text;user-select:text;caret-color:#25D366}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -116,7 +118,8 @@ body.light .gcp-composer{background:#f5f5f5}
 <div id="toastBox"></div>
 <div id="splash"><img src="icon-512.png" style="width:110px;height:110px;border-radius:26px"><p style="color:#888;margin-top:12px">Chat, Shop, Earn</p><p style="color:#555;margin-top:20px;font-size:13px">Loading...</p></div>
 <div id="welcomeOverlay"><div><h1>👋</h1><h2 id="welcomeUserName">Hi, User 👋</h2><p style="color:#888;margin:10px 0">Welcome to ClevelUp</p><button class="grad" onclick="closeWelcome()" style="width:100%;padding:14px">Continue →</button></div></div>
-<div id="appWrap"><header style="display:flex;align-items:center;justify-content:space-between;padding:12px;position:sticky;top:0;background:#0F0F1A;z-index:800">
+<div id="appWrap">
+<header style="display:flex;align-items:center;justify-content:space-between;padding:12px;position:sticky;top:0;background:#0F0F1A;z-index:800">
 <div style="display:flex;align-items:center;gap:10px"><img id="headerAvatar" src="icon-192.png" onclick="viewProfilePic(this.src,document.getElementById('headerUserName')?.innerText)" style="width:36px;height:36px;border-radius:50%;object-fit:cover;cursor:pointer"><span id="headerUserName" style="font-size:14px;color:#aaa">Guest</span></div>
 <div style="display:flex;gap:8px"><button onclick="showSection('notifSec')">🔔 <span id="notifBadge" style="display:none;background:#FF5252;padding:1px 6px;border-radius:99px;font-size:11px">0</span></button><button onclick="openSettingsPage()">⋮</button></div></header>
 
@@ -137,7 +140,7 @@ body.light .gcp-composer{background:#f5f5f5}
 
 <!-- HOME: WALLET SHOW -->
 <div id="homeSec" class="section"><h2 id="homeWelcomeName">Welcome back 👋</h2>
-<div class="card wallet-card"><div style="display:flex;justify-content:space-between"><div><small>Wallet Balance</small><h2 class="walletBalShow" id="walletBalTop">₦0</h2></div><button onclick="toggleBalance()">👁️</button></div>
+<div class="card wallet-card"><div style="display:flex;justify-content:space-between"><div><small>Wallet Balance</small><h2 class="walletBalShow" id="walletBalTop">₦0</h2></div><button onclick="toggleBalance()" id="eyeBtn" style="background:#151528;border:1px solid #7C3AED;padding:4px 8px;font-size:14px">👁️</button></div>
 <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button onclick="openModal('sendModal')" style="flex:1">💸 Send</button><button onclick="openModal('withdrawModal')" style="flex:1">🏧 Withdraw</button><button onclick="openModal('billsModal')" style="flex:1">🧾 Bills</button><button onclick="openModal('sellModal')" class="grad2" style="flex:1">+ Sell</button></div>
 <div style="display:flex;gap:6px;margin-top:8px"><input id="addAmount" type="number" placeholder="Amount e.g 1000" style="flex:1;margin:0;min-width:0"><button onclick="openAddMoneyModal()" class="grad" style="flex:1">💰 Add Money</button></div>
 <div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap"><button onclick="showSection('friendsSec')">👥 Friends</button><button onclick="showSection('marketSec')">🛒 Market</button><button onclick="showSection('messengerSec')">💬 Chat</button><button onclick="showSection('groupsSec')">👥 Groups</button><button onclick="showProfile()">👤 Profile</button></div>
@@ -149,7 +152,7 @@ body.light .gcp-composer{background:#f5f5f5}
 <!-- FRIENDS: WALLET SHOW -->
 <div id="friendsSec" class="section">
 <div style="display:flex;justify-content:space-between;align-items:center"><h2>👥 Friends</h2><button onclick="showSection('messengerSec')">💬</button></div>
-<div class="card wallet-card"><small>Wallet Balance</small><h2 class="walletBalShow">₦0</h2><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="openAddMoneyModal()" class="grad" style="flex:1">💰 Add Money</button><button onclick="openModal('sendModal')" style="flex:1">💸 Send</button><button onclick="openModal('withdrawModal')" style="flex:1">🏧 Withdraw</button><button onclick="openModal('billsModal')" style="flex:1">🧾 Bills</button></div></div>
+<div class="card wallet-card"><small>Wallet Balance</small><h2 style="display:flex;align-items:center;gap:10px"><span class="walletBalShow">₦0</span><button onclick="toggleBalance()" id="friendEyeBtn" style="background:#151528;border:1px solid #7C3AED;padding:4px 8px;font-size:14px">👁️</button></h2><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="openAddMoneyModal()" class="grad" style="flex:1">💰 Add Money</button><button onclick="openModal('sendModal')" style="flex:1">💸 Send</button><button onclick="openModal('withdrawModal')" style="flex:1">🏧 Withdraw</button><button onclick="openModal('billsModal')" style="flex:1">🧾 Bills</button></div></div>
 <div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap">
 <button id="friendTabRequestsBtn" class="grad2" onclick="showFriendSecTab('requests')" style="flex:1">Requests <span id="friendReqCount" style="background:#FF5252;padding:1px 6px;border-radius:99px;font-size:11px">0</span></button>
 <button id="friendTabFriendsBtn" onclick="showFriendSecTab('friends')" style="flex:1">Your Friends</button>
@@ -161,7 +164,7 @@ body.light .gcp-composer{background:#f5f5f5}
 <div id="friendSecTabFriends" style="display:none"><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><h3>Your Friends (<span id="myFriendsCount">0</span>)</h3><select onchange="sortFriends(this.value)" style="width:auto"><option value="name">A-Z</option><option value="recent">Recently Added</option><option value="online">Online First</option></select></div><div id="friendsList"></div></div>
 <div id="friendSecTabSuggest" style="display:none"><h3 style="margin-top:14px">People You May Know</h3><div id="suggestedFriends"></div></div>
 <div id="friendSecTabSent" style="display:none"><h3 style="margin-top:14px">Sent Requests</h3><div id="sentRequestsList"></div></div></div>
-
+  
 <!-- MESSENGER: NO WALLET -->
 <div id="messengerSec" class="section">
 <div style="display:flex;justify-content:space-between;align-items:center"><h2>💬 Chats</h2><div style="display:flex;gap:6px"><button onclick="showSection('friendsSec')">👥</button><button onclick="openNewChat()">✏️</button></div></div>
@@ -191,7 +194,8 @@ body.light .gcp-composer{background:#f5f5f5}
 
   <div class="card wallet-card">
     <small>Wallet Balance</small>
-    <h2 class="walletBalShow">₦0</h2>
+    <div id="walletBalance" class="walletBalShow">₦0</div>
+    <button id="eyeBtn2" onclick="toggleBalance()">👁️</button>
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
       <button onclick="openAddMoneyModal()" class="grad" style="flex:1">💰 Add Money</button>
       <button onclick="openModal('sendModal')" style="flex:1">💸 Send</button>
@@ -253,31 +257,6 @@ body.light .gcp-composer{background:#f5f5f5}
 <h3>Groups</h3><div id="groupsList"></div><h3>Channels</h3><div id="channelsList"></div><h3>Pages</h3><div id="pagesList"></div></div>
 
 <div id="notifSec" class="section"><h2>🔔 Notifications</h2><button onclick="clearNotifications()">Clear All</button><div id="notifList"></div></div>
-<div id="settingsSec" class="section"><h2>⚙️ Settings</h2>
-<div class="card"><h3>Profile</h3><input id="editName" placeholder="Your Name"><textarea id="editBio" placeholder="Your Bio"></textarea><button onclick="saveProfile()" class="grad" style="width:100%">Save Profile</button><button onclick="openSettingsModal()" style="width:100%;margin-top:8px">Edit Profile (Modal)</button><button onclick="showProfile()" class="grad2" style="width:100%;margin-top:8px">👤 View My Profile</button></div>
-<div class="card"><h3>Preferences</h3>
-<label><input id="settingPublicProfile" type="checkbox" checked style="width:auto"> Public Profile</label><br>
-<label><input id="settingOnline" type="checkbox" checked style="width:auto"> Show Online</label><br>
-<label><input id="settingAllowRequests" type="checkbox" checked style="width:auto"> Allow Friend Requests</label><br>
-<label><input id="setting2FA" type="checkbox" style="width:auto"> 2FA</label><br>
-<label><input id="settingPush" type="checkbox" checked style="width:auto"> Push Notifications</label><br>
-<label><input id="settingChatNotif" type="checkbox" checked style="width:auto"> Chat Notifications</label><br>
-<label><input id="settingMarketNotif" type="checkbox" checked style="width:auto"> Market Notifications</label><br>
-<label><input id="settingSound" type="checkbox" checked style="width:auto"> Sound</label><br>
-<label><input id="settingVibrate" type="checkbox" style="width:auto"> Vibrate</label><br>
-<label><input id="settingReadReceipt" type="checkbox" checked style="width:auto"> Read Receipt</label><br>
-<label><input id="settingAutoDownload" type="checkbox" style="width:auto"> Auto Download Media</label><br>
-<label><input id="settingEnterSend" type="checkbox" checked style="width:auto"> Enter to Send</label><br>
-<label>Language <select id="settingLang"><option value="en">English</option><option value="pidgin">Pidgin</option></select></label>
-<label>Font Size <select id="settingFontSize"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
-<label>Theme <select onchange="setAppTheme(this.value)"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Auto</option></select></label>
-<button onclick="saveSettings()" class="grad" style="width:100%;margin-top:10px">Save Settings</button></div>
-<div class="card"><h3>Account</h3><p>Blocked: <span id="blockedCount">0</span></p><div id="blockedUsersList"></div>
-<button onclick="showBlockedUsers()">Show Blocked</button><button onclick="clearAllChats()">Clear Chats</button><button onclick="exportMyData()">Export My Data</button><button onclick="clearAppCache()">Clear Cache</button><button onclick="checkAppUpdate()">Check Update</button><button onclick="shareReferral()" class="grad2">Share Referral</button><button onclick="initFCM()">Enable Push (FCM)</button><p id="fcmStatus" style="font-size:13px;color:#888"></p><button onclick="contactSupport()">Contact Support</button>
-<button onclick="logoutAllDevices()" style="background:#FF5252">Logout All Devices</button><button onclick="logoutUser()" style="background:#FF5252;width:100%;margin-top:8px">Logout</button>
-<button onclick="openAboutPage()" style="width:100%;margin-top:8px">ℹ️ About ClevelUp</button><button onclick="openHelpPage()" style="width:100%;margin-top:8px">🆘 Help & Support</button></div>
-<div class="card"><h3>📞 Call History</h3><div id="callHistoryList"><p style="color:#888;font-size:13px">No calls yet</p></div></div>
-<div id="adminSec" class="card" style="display:none"><h3>🛡️ Admin</h3><p id="adminUIDShow" style="font-size:12px;color:#888"></p><button onclick="showAdminPanel()" class="grad2" style="width:100%">Open Admin Dashboard</button></div></div>
 
 <!-- PROFILE: WALLET SHOW -->
 <div id="profilePage" class="page">
@@ -287,7 +266,7 @@ body.light .gcp-composer{background:#f5f5f5}
 <div style="position:relative;display:inline-block"><div id="profilePicBox" onclick="viewProfilePic(document.querySelector('#profilePicBox img')?.src,document.getElementById('profileName')?.innerText)" style="display:inline-block;cursor:pointer"></div><button onclick="openModal('profilePicModal')" style="position:absolute;right:0;bottom:0;width:36px;height:36px;border-radius:50%;background:#2A2340;padding:0">📷</button></div>
 <h2 id="profileName">User</h2><p id="profileBio" style="color:#888">No bio yet</p><p id="profileEmail" style="color:#888;font-size:13px"></p><p id="profilePhone" style="color:#888;font-size:13px"></p>
 <p><b id="profileFriendsCount">0</b> Friends • <b id="profileFollowersCount">0</b> Followers • <b id="profilePostCount">0</b> Posts</p><div id="profileFriendsPreview" style="display:flex;gap:6px;justify-content:center;margin:8px 0"></div>
-<div class="card wallet-card" style="text-align:left"><small>Wallet Balance</small><h2 class="walletBalShow" id="profileWallet">₦0</h2><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="openAddMoneyModal()" class="grad" style="flex:1">💰 Add Money</button><button onclick="openModal('sendModal')" style="flex:1">💸 Send</button><button onclick="openModal('withdrawModal')" style="flex:1">🏧 Withdraw</button><button onclick="openModal('billsModal')" style="flex:1">🧾 Bills</button></div></div>
+<div class="card wallet-card" style="text-align:left"><small>Wallet Balance</small><h2 style="display:flex;align-items:center;gap:10px"><span class="walletBalShow" id="profileWallet">₦0</span><button onclick="toggleBalance()" id="profileEyeBtn" style="background:#151528;border:1px solid #7C3AED;padding:4px 8px;font-size:14px">👁️</button></h2><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="openAddMoneyModal()" class="grad" style="flex:1">💰 Add Money</button><button onclick="openModal('sendModal')" style="flex:1">💸 Send</button><button onclick="openModal('withdrawModal')" style="flex:1">🏧 Withdraw</button><button onclick="openModal('billsModal')" style="flex:1">🧾 Bills</button></div></div>
 <div style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="openModal('storyModal')" class="grad" style="flex:1">➕ Add to Story</button><button onclick="openSettingsModal()" style="flex:1;background:#2A2340">✏️ Edit Profile</button><button onclick="openModal('profileMenuModal')" style="background:#2A2340">•••</button></div>
 <button onclick="installApp()" class="grad2" style="width:100%;margin-top:8px">📲 Install App</button></div>
 <div class="card"><h3>Intro</h3><p id="profileIntroBio" style="color:#aaa;font-size:14px;margin:6px 0"></p><p>💼 <span id="profileWork">Add work</span></p><p>🎓 <span id="profileSchool">Add school</span></p><p>📍 Lives in <span id="profileLocation">Add location</span></p><p>❤️ <span id="profileRelationship">Add relationship</span></p><p>🕐 Joined <span id="profileJoined">-</span></p><button onclick="openSettingsModal()" style="width:100%;margin-top:8px;background:#2A2340">Edit Details</button><button onclick="shareLiveLocation()" style="width:100%;margin-top:8px">📍 Share Live Location</button></div>
@@ -325,6 +304,7 @@ body.light .gcp-composer{background:#f5f5f5}
 <div id="adminTabUsers" style="margin-top:10px"><div class="search-row"><input id="adminUserSearch" placeholder="Search users..."><button onclick="manualSearchAdmin()" class="grad">🔍 Search</button></div><div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap"><input id="adminGiveEmail" placeholder="User email" style="min-width:0"><input id="adminGiveAmount" type="number" placeholder="Amount" style="min-width:0"><button onclick="adminGiveMoney()">Give</button></div><div id="adminUsersList"></div></div>
 <div id="adminTabWithdraws" style="display:none"><div id="adminWithdrawList"></div></div><div id="adminTabOrders" style="display:none"><div id="adminOrdersList"></div></div><div id="adminTabPosts" style="display:none"><div id="adminPostsList"></div></div><div id="adminTabMarket" style="display:none"><div id="adminMarketList"></div></div><div id="adminTabReports" style="display:none"><div id="adminReportsList"></div></div>
 <div id="adminTabBroadcast" style="display:none"><textarea id="adminBroadcastText" placeholder="Broadcast message..."></textarea><button onclick="adminBroadcast()" class="grad2" style="width:100%">Send Broadcast</button></div></div>
+
 <!-- MESSENGER CHAT: REACTIONS, ENCRYPTION, WEBRTC, FCM, VIEW PROFILE -->
 <div id="messengerChatWindow" class="page" style="display:none;flex-direction:column">
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -394,41 +374,39 @@ body.light .gcp-composer{background:#f5f5f5}
 <div id="callScreen"><h2 id="callScreenName">Calling...</h2><p id="callTimer">Calling...</p><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay playsinline muted></video><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button id="muteCallBtn" onclick="toggleMuteCall()">🔇 Mute</button><button id="videoToggleBtn" onclick="toggleVideoCall()">📹 On</button><button onclick="endCall()" style="background:#FF5252">📞 End</button></div></div>
 <div id="aboutPage" class="page"><button onclick="closeAboutPage()" style="background:#eee;color:#000">← Back</button><div style="text-align:center;padding:20px 0"><img src="icon-512.png" style="width:100px;height:100px;border-radius:24px"><h2>ClevelUp</h2><p style="color:#888">Chat • Shop • Earn</p><p style="color:#3B82F6;font-size:13px">Version 1.0.0</p><p id="aboutAppStatus" style="color:#25D366;font-size:13px">● Online</p></div><div class="card"><b>What is ClevelUp?</b><p style="color:#aaa;font-size:14px;margin-top:8px">Chat friends, buy & sell, send money, pay bills, earn referral.</p></div><button onclick="closeAboutPage()" class="grad" style="width:100%">Back to App</button></div>
 
-<div id="settingsPage" class="page"><button onclick="closeSettingsPage()" style="background:#eee;color:#000">← Back</button><h2>⚙️ Settings & Privacy</h2>
-<div class="search-row" style="margin:10px 0"><input id="settingsSearch" placeholder="🔍 Search settings..."><button class="grad">Search</button></div>
-<div class="card" onclick="showProfile()" style="cursor:pointer;display:flex;gap:12px;align-items:center"><img id="settingsAvatar" src="icon-192.png" style="width:56px;height:56px;border-radius:50%;object-fit:cover"><div style="flex:1"><b id="settingsName">My Profile</b><br><small id="settingsEmail" style="color:#888">Tap to view profile</small><br><small id="settingsPhone" style="color:#888"></small></div><span>›</span></div>
-<div style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="showProfile()" style="flex:1">👤 Profile</button><button onclick="openModal('profilePicModal')" style="flex:1">📷 Profile Pic</button><button onclick="openModal('coverPicModal')" style="flex:1">🖼️ Cover</button></div>
-<div class="card"><h3>👤 Account</h3><button onclick="openSettingsModal()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">✏️ Edit Name & Bio ›</button><button onclick="showSection('settingsSec');closeSettingsPage()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">⚙️ Full Settings ›</button><button onclick="changePassword()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">🔑 Change Password ›</button><button onclick="exportMyData()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">⬇️ Download My Data ›</button><button onclick="deleteMyAccount()" style="width:100%;margin-top:8px;background:#FF5252;text-align:left">🗑️ Delete Account ›</button></div>
-<div class="card"><h3>🔒 Privacy & Safety</h3>
-<label style="display:flex;justify-content:space-between;margin:10px 0">Public Profile <input id="settingPublicProfile2" type="checkbox" checked style="width:auto"></label>
-<label style="display:flex;justify-content:space-between;margin:10px 0">Show Online <input id="settingOnline2" type="checkbox" checked style="width:auto"></label>
-<label style="display:flex;justify-content:space-between;margin:10px 0">Allow Friend Requests <input id="settingAllowRequests2" type="checkbox" checked style="width:auto"></label>
-<label style="display:flex;justify-content:space-between;margin:10px 0">Read Receipts <input id="settingReadReceipt2" type="checkbox" checked style="width:auto"></label>
-<label style="display:flex;justify-content:space-between;margin:10px 0">2FA <input id="setting2FA2" type="checkbox" style="width:auto"></label>
-<button onclick="showBlockedUsers()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">🚫 Blocked Users (<span id="blockedCount2">0</span>) ›</button><div id="blockedUsersList2"></div>
-<button onclick="showMyViewers()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">👀 Who Viewed You ›</button>
-<button onclick="saveSettings()" class="grad" style="width:100%;margin-top:10px">Save Privacy</button></div>
-<div class="card"><h3>🔔 Notifications</h3>
-<label style="display:flex;justify-content:space-between;margin:10px 0">Push (FCM) <input id="settingPush2" type="checkbox" checked style="width:auto"></label>
-<label style="display:flex;justify-content:space-between;margin:10px 0">Chat <input id="settingChatNotif2" type="checkbox" checked style="width:auto"></label>
-<label style="display:flex;justify-content:space-between;margin:10px 0">Market <input id="settingMarketNotif2" type="checkbox" checked style="width:auto"></label>
-<label style="display:flex;justify-content:space-between;margin:10px 0">Sound <input id="settingSound2" type="checkbox" checked style="width:auto"></label>
-<label style="display:flex;justify-content:space-between;margin:10px 0">Vibrate <input id="settingVibrate2" type="checkbox" style="width:auto"></label>
-<button onclick="initFCM()" style="width:100%;background:#2A2340;text-align:left">📲 Enable Push (FCM) ›</button><p id="fcmStatus2" style="font-size:13px;color:#888"></p>
-<button onclick="saveSettings()" class="grad" style="width:100%;margin-top:10px">Save Notifications</button></div>
-<div class="card"><h3>🎨 Appearance & Chat</h3><label>Theme <select onchange="setAppTheme(this.value)"><option value="dark">🌙 Dark</option><option value="light">☀️ Light</option><option value="auto">📱 Auto</option></select></label>
-<label>Language <select id="settingLang2"><option value="en">English</option><option value="pidgin">Pidgin</option></select></label>
-<label>Font Size <select id="settingFontSize2"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
-<label style="display:flex;justify-content:space-between;margin:10px 0">Enter to Send <input id="settingEnterSend2" type="checkbox" checked style="width:auto"></label>
-<label style="display:flex;justify-content:space-between;margin:10px 0">Auto Download <input id="settingAutoDownload2" type="checkbox" style="width:auto"></label>
-<button onclick="clearAllChats()" style="width:100%;background:#2A2340;text-align:left">🗑️ Clear All Chats ›</button>
-<div style="margin-top:8px"><b>📞 Call History</b><div id="callHistoryList2"><p style="color:#888;font-size:13px">No calls yet</p></div></div>
-<button onclick="saveSettings()" class="grad" style="width:100%;margin-top:10px">Save Appearance</button></div>
-<div class="card"><h3>📱 App</h3><button onclick="installApp()" class="grad2" style="width:100%;text-align:left">📲 Install App ›</button><button onclick="shareApp()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">📤 Share App ›</button><button onclick="checkAppUpdate()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">🔄 Check Update ›</button><button onclick="clearAppCache()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">🧹 Clear Cache ›</button><p style="font-size:13px;color:#888;margin-top:8px">Version 1.0.0 • <span id="settingsAppStatus" style="color:#25D366">● Online</span></p></div>
-<div class="card"><h3>🆘 Help & About</h3><button onclick="openHelpPage()" style="width:100%;background:#2A2340;text-align:left">🆘 Help ›</button><button onclick="contactSupport()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">💬 Contact Support ›</button><button onclick="openAboutPage()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">ℹ️ About ›</button><button onclick="openTermsPage()" style="width:100%;margin-top:8px;background:#2A2340;text-align:left">📜 Terms ›</button><button onclick="chatOnWhatsApp()" style="width:100%;margin-top:8px;background:#25D366;text-align:left">💬 WhatsApp ›</button></div>
-<div id="settingsAdminBox" class="card" style="display:none"><h3>🛡️ Admin</h3><p id="settingsAdminUID" style="font-size:12px;color:#888"></p><button onclick="showAdminPanel()" class="grad2" style="width:100%">Admin Dashboard</button></div>
-<div class="card"><button onclick="logoutAllDevices()" style="width:100%;background:#FF9800">🚪 Logout All Devices</button><button onclick="logoutUser()" style="width:100%;margin-top:8px;background:#FF5252;padding:14px">🚪 Log Out</button></div></div>
-
+<div id="settingsSec" class="section"><h2>⚙️ Settings</h2>
+<div class="card"><h3>Profile</h3><input id="editName" placeholder="Your Name"><textarea id="editBio" placeholder="Your Bio"></textarea><button onclick="saveProfile()" class="grad" style="width:100%">Save Profile</button><button onclick="openSettingsModal()" style="width:100%;margin-top:8px">Edit Profile (Modal)</button><button onclick="showProfile()" class="grad2" style="width:100%;margin-top:8px">👤 View My Profile</button></div>
+<div class="card"><h3>Preferences</h3>
+<label><input id="settingPublicProfile" type="checkbox" checked style="width:auto"> Public Profile</label><br>
+<label><input id="settingOnline" type="checkbox" checked style="width:auto"> Show Online</label><br>
+<label><input id="settingAllowRequests" type="checkbox" checked style="width:auto"> Allow Friend Requests</label><br>
+<label><input id="setting2FA" type="checkbox" style="width:auto"> 2FA</label><br>
+<label><input id="settingPush" type="checkbox" checked style="width:auto"> Push Notifications</label><br>
+<label><input id="settingChatNotif" type="checkbox" checked style="width:auto"> Chat Notifications</label><br>
+<label><input id="settingMarketNotif" type="checkbox" checked style="width:auto"> Market Notifications</label><br>
+<label><input id="settingSound" type="checkbox" checked style="width:auto"> Sound</label><br>
+<label><input id="settingVibrate" type="checkbox" style="width:auto"> Vibrate</label><br>
+<label><input id="settingReadReceipt" type="checkbox" checked style="width:auto"> Read Receipt</label><br>
+<label><input id="settingAutoDownload" type="checkbox" style="width:auto"> Auto Download Media</label><br>
+<label><input id="settingEnterSend" type="checkbox" checked style="width:auto"> Enter to Send</label><br>
+<label>Language <select id="settingLang"><option value="en">English</option><option value="pidgin">Pidgin</option></select></label>
+<label>Font Size <select id="settingFontSize"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
+<label>Theme <select id="settingTheme" onchange="setAppTheme(this.value)"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Auto</option></select></label>
+<button onclick="saveSettings()" class="grad" style="width:100%;margin-top:10px">Save Settings</button></div>
+<div class="card"><h3>💾 Chat Backup</h3>
+<button onclick="exportChatBackup()" style="width:100%">💾 Backup My Chats - Download</button>
+<label style="display:block;background:#2A2340;padding:12px;border-radius:10px;text-align:center;margin-top:8px;cursor:pointer">📥 Restore Chat Backup File<input type="file" accept=".json" onchange="importChatBackupFile(event)" style="display:none"></label>
+<button onclick="backupChatsToFirebase(false)" style="width:100%;margin-top:8px">☁️ Backup Chats to Cloud</button>
+<button onclick="restoreChatBackupFromFirebase()" style="width:100%;margin-top:8px;background:#2A2340">☁️ Restore Cloud Backup</button></div>
+<div class="card"><h3>📢 Support & Channel</h3>
+<button onclick="chatOnWhatsApp()" class="grad2" style="width:100%">💬 Chat Support on WhatsApp</button>
+<button onclick="openWhatsAppChannel()" style="width:100%;margin-top:8px;background:#25D366;color:#fff">📢 Follow Our WhatsApp Channel</button></div>
+<div class="card"><h3>Account</h3><p>Blocked: <span id="blockedCount">0</span></p><div id="blockedUsersList"></div>
+<button onclick="showBlockedUsers()">Show Blocked</button><button onclick="changePassword()">Change Password</button><button onclick="clearAllChats()">Clear Chats</button><button onclick="exportMyData()">Export My Data</button><button onclick="clearAppCache()">Clear Cache</button><button onclick="checkAppUpdate()">Check Update</button><button onclick="shareReferral()" class="grad2">Share Referral</button><button onclick="initFCM()">Enable Push (FCM)</button><p id="fcmStatus" style="font-size:13px;color:#888"></p><button onclick="contactSupport()">Contact Support</button>
+<button onclick="logoutAllDevices()" style="background:#FF5252">Logout All Devices</button><button onclick="logoutUser()" style="background:#FF5252;width:100%;margin-top:8px">Logout</button>
+<button onclick="openAboutPage()" style="width:100%;margin-top:8px">ℹ️ About ClevelUp</button><button onclick="openHelpPage()" style="width:100%;margin-top:8px">🆘 Help & Support</button><button onclick="openTermsPage()" style="width:100%;margin-top:8px">📜 Terms</button></div>
+<div class="card"><h3>📞 Call History</h3><div id="callHistoryList"><p style="color:#888;font-size:13px">No calls yet</p></div></div>
+<div id="adminSec" class="card" style="display:none"><h3>🛡️ Admin</h3><p id="adminUIDShow" style="font-size:12px;color:#888"></p><button onclick="showAdminPanel()" class="grad2" style="width:100%">Open Admin Dashboard</button></div></div>
 <div id="helpPage" class="page"><button onclick="closeHelpPage()" style="background:#eee;color:#000">← Back</button><h2>🆘 Help & Support</h2><div class="card"><button onclick="contactSupport()" class="grad2" style="width:100%">💬 Contact Support</button><button onclick="openTermsPage()" style="width:100%;margin-top:8px">📜 Terms & Privacy</button></div><div class="card"><b>FAQs</b><p style="color:#aaa;font-size:14px;margin-top:8px">User not found? Check email.<br><br>Add money? Home/Friends/Market/Profile wallet.<br><br>Escrow: pay → hold → confirm → release.</p></div><div class="card"><b>Report Problem</b><textarea id="helpReportText" placeholder="Describe problem..."></textarea><button onclick="sendHelpReport()" class="grad" style="width:100%">Send Report</button></div></div>
 <div id="termsPage" class="page"><button onclick="closeTermsPage()" style="background:#eee;color:#000">← Back</button><h2>📜 Terms & Privacy</h2><div class="card"><p style="color:#aaa;font-size:14px;line-height:1.7">13+ only. Withdraw need admin approval. No pay outside escrow. We no sell data. Scam = ban.</p></div><button onclick="closeTermsPage()" class="grad" style="width:100%">I Understand</button></div>
 <div id="viewPicModal" style="display:none;position:fixed;inset:0;background:#000;z-index:20000;flex-direction:column"><div style="display:flex;align-items:center;gap:12px;padding:14px"><span onclick="closeViewPic()" style="font-size:22px;color:#fff;cursor:pointer">←</span><b id="viewPicName" style="color:#fff;flex:1">Profile Picture</b><span onclick="shareViewedPic()" style="cursor:pointer">🔗</span><span onclick="downloadViewedPic()" style="cursor:pointer">⬇️</span></div><div onclick="closeViewPic()" style="flex:1;display:flex;align-items:center;justify-content:center"><img id="viewPicImg" style="max-width:100%;max-height:100%;object-fit:contain"></div><div style="display:flex;gap:8px;padding:14px"><button onclick="shareViewedPic()" class="grad2" style="flex:1">🔗 Share</button><button onclick="downloadViewedPic()" style="flex:1">⬇️ Save</button><button onclick="closeViewPic()" style="flex:1;background:#333">Close</button></div></div>
@@ -442,22 +420,20 @@ body.light .gcp-composer{background:#f5f5f5}
 <button data-sec="groupsSec" onclick="showSection('groupsSec')">🌐<span>Groups</span></button>
 <button data-sec="settingsSec" onclick="showSection('settingsSec')">⚙️<span>Settings</span></button>
 <button id="adminNavBtn" onclick="showAdminPanel()" style="display:none">🛡️<span>Admin</span></button></nav>
+
 <div id="profilePicModal" class="modal"><div><h3>📷 Profile Picture</h3>
 <label style="display:block;background:#3B82F6;padding:14px;border-radius:10px;text-align:center;cursor:pointer;font-weight:bold;margin:8px 0">🖼️ Gallery<input type="file" accept="image/*" onchange="uploadProfileFromGallery(event);closeModal('profilePicModal')" style="display:none"></label>
 <label style="display:block;background:#25D366;padding:14px;border-radius:10px;text-align:center;cursor:pointer;font-weight:bold;margin:8px 0">📸 Camera<input type="file" accept="image/*" capture="environment" onchange="uploadProfileFromGallery(event);closeModal('profilePicModal')" style="display:none"></label>
 <button onclick="viewProfilePic(document.querySelector('#profilePicBox img')?.src,document.getElementById('profileName')?.innerText);closeModal('profilePicModal')" style="width:100%;background:#2A2340">👁️ View Picture</button>
 <button onclick="removeProfilePic()" style="width:100%;margin-top:8px;background:#FF5252">🗑️ Remove</button>
 <button onclick="closeModal('profilePicModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button></div></div>
-
 <div id="coverPicModal" class="modal"><div><h3>🖼️ Cover Photo</h3>
 <label style="display:block;background:#3B82F6;padding:14px;border-radius:10px;text-align:center;cursor:pointer;font-weight:bold;margin:8px 0">🖼️ Gallery<input type="file" accept="image/*" onchange="uploadCoverFromGallery(event);closeModal('coverPicModal')" style="display:none"></label>
 <label style="display:block;background:#25D366;padding:14px;border-radius:10px;text-align:center;cursor:pointer;font-weight:bold;margin:8px 0">📸 Camera<input type="file" accept="image/*" capture="environment" onchange="uploadCoverFromGallery(event);closeModal('coverPicModal')" style="display:none"></label>
 <button onclick="viewCoverPic(document.getElementById('profileCover')?.src,'My Cover');closeModal('coverPicModal')" style="width:100%;background:#2A2340">👁️ View Cover</button>
 <button onclick="removeCoverPic()" style="width:100%;margin-top:8px;background:#FF5252">🗑️ Remove</button>
 <button onclick="closeModal('coverPicModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button></div></div>
-
 <div id="profileMenuModal" class="modal"><div><h3>Profile Menu</h3><button onclick="openSettingsModal();closeModal('profileMenuModal')" style="width:100%">✏️ Edit Profile</button><button onclick="shareMyProfile()" style="width:100%;margin-top:8px">🔗 Share</button><button onclick="copyMyProfileLink()" style="width:100%;margin-top:8px">📋 Copy Link</button><button onclick="showMyViewers();closeModal('profileMenuModal')" style="width:100%;margin-top:8px">👀 Viewers</button><button onclick="closeModal('profileMenuModal')" style="width:100%;margin-top:8px;background:#2A2340">Cancel</button></div></div>
-
 <div id="friendProfileMenuModal" class="modal"><div><h3 id="friendMenuName">Friend</h3>
 <button onclick="viewProfilePic(document.querySelector('#friendProfilePicBox img')?.src,document.getElementById('friendProfileName')?.innerText);closeModal('friendProfileMenuModal')" style="width:100%">👁️ View Picture</button>
 <button onclick="viewCoverPic(document.getElementById('friendProfileCover')?.src,'Friend Cover');closeModal('friendProfileMenuModal')" style="width:100%;margin-top:8px">🖼️ View Cover</button>
@@ -552,7 +528,7 @@ body.light .gcp-composer{background:#f5f5f5}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://js.paystack.co/v1/inline.js"></script>
 <script>
-/* ===== SCRIPT 1: CORE ===== */
+/* ===== SCRIPT 1: CORE - FIXED + KEYS RESTORED ===== */
 var firebaseConfig={apiKey:"AIzaSyC4lgaubwmhqoItU9bcJDm16q3PZuUeRFM",authDomain:"clevelup-d1778.firebaseapp.com",databaseURL:"https://clevelup-d1778-default-rtdb.firebaseio.com",projectId:"clevelup-d1778",storageBucket:"clevelup-d1778.firebasestorage.app",messagingSenderId:"271560217536",appId:"1:271560217536:web:fdea83d33599f51647ae25"};
 firebase.initializeApp(firebaseConfig);
 
@@ -565,7 +541,7 @@ try{messaging=firebase.messaging()}catch(e){}
 var PAYSTACK_PK="pk_test_d70e535a4fa385e8763c548672336c73b7bd4709";
 var ADMIN_UID="554vvF1u5DZh60ILVJFmk66P5k03";
 var VTPASS_PUBLIC_KEY="PK_809be7aaa9c3ae04c3d6379e1e714ae21552aed2601";
-var BACKEND_URL="https://clevelup-backend.onrender.com";
+var BACKEND_URL="";
 var FCM_VAPID_KEY="BNjXN2-U8ULXyq67Thnq0hXhG_3adLo-1P-zzsIMW800IIUhpT8hhBLCiSyiYNTG6pHhKbpsX6Iw-H9Yxmjb8B8";
 
 var currentUser=null;
@@ -663,26 +639,20 @@ function showSection(id){
     showAuth();
     return;
   }
-
   hideAllPages();
-
   document.querySelectorAll(".section").forEach(function(s){
     s.classList.remove("active");
     s.style.display="none";
   });
-
   var s=$(id);
   if(s){
     s.classList.add("active");
     s.style.display="block";
   }
-
   document.querySelectorAll("#bottomNav button").forEach(function(b){
     b.classList.toggle("active",b.dataset.sec===id);
   });
-
   window.scrollTo(0,0);
-
   if(id==="homeSec"){
     if(typeof renderFeed==="function")renderFeed();
     if(typeof renderStories==="function")renderStories();
@@ -704,39 +674,33 @@ function showSection(id){
     if(typeof renderWaChannel==="function")renderWaChannel();
   }
   if(id==="notifSec"&&typeof renderNotifications==="function")renderNotifications();
-  if(id==="settingsSec"&&typeof loadSettings==="function")loadSettings();
+  /* FIX 1: loadSettings -> loadSettingsToUI */
+  if(id==="settingsSec"&&typeof loadSettingsToUI==="function")loadSettingsToUI();
 }
 
 function showAuth(){
   hideAllPages();
   document.body.classList.remove("show-nav");
-
   if($("appWrap"))$("appWrap").style.display="block";
   if($("bottomNav"))$("bottomNav").style.display="none";
-
   document.querySelectorAll(".section").forEach(function(s){
     s.classList.remove("active");
     s.style.display="none";
   });
-
   document.querySelectorAll(".modal").forEach(function(m){
     m.classList.remove("open");
   });
-
   if($("splash"))$("splash").style.display="none";
   if($("welcomeOverlay"))$("welcomeOverlay").classList.remove("show");
   if($("callScreen"))$("callScreen").classList.remove("open");
-
   if($("authSec")){
     $("authSec").classList.add("active");
     $("authSec").style.display="block";
   }
-
   if($("headerUserName"))$("headerUserName").textContent="Guest";
   if($("headerAvatar"))$("headerAvatar").src="icon-192.png";
   if($("navAvatar"))$("navAvatar").src="icon-192.png";
   if($("notifBadge"))$("notifBadge").style.display="none";
-
   window.scrollTo(0,0);
 }
 function showAuthScreen(){showAuth()}
@@ -760,12 +724,7 @@ function closeWelcome(){
   if($("welcomeOverlay"))$("welcomeOverlay").classList.remove("show");
 }
 
-function setAppTheme(t){
-  localStorage.setItem("clevelup_theme",t);
-  var isLight=(t==="light")||(t==="auto"&&window.matchMedia("(prefers-color-scheme: light)").matches);
-  document.body.classList.toggle("light",isLight);
-}
-setAppTheme(localStorage.getItem("clevelup_theme")||"dark");
+/* FIX 2: setAppTheme DELETED here - Script 12 own go handle theme alone */
 
 window.addEventListener("beforeinstallprompt",function(e){
   e.preventDefault();
@@ -819,28 +778,23 @@ async function initFCM(){
       if($(id))$(id).textContent=t;
     });
   };
-
   try{
     if(!messaging)return setStatus("Push no support for this browser");
     if(!currentUser)return toast("Login first");
-
     var perm=await Notification.requestPermission();
     if(perm!=="granted")return setStatus("❌ Notification permission denied");
-
-    var reg=await navigator.serviceWorker.register("firebase-messaging-sw.js");
+    /* FIX 3: firebase-messaging-sw.js -> sw.js */
+    var reg=await navigator.serviceWorker.register("sw.js");
     var token=await messaging.getToken({
       vapidKey:FCM_VAPID_KEY,
       serviceWorkerRegistration:reg
     });
-
     if(!token)return setStatus("❌ No FCM token");
-
     await db.ref("users/"+currentUser.uid+"/fcmToken").set(token);
     await db.ref("fcmTokens/"+currentUser.uid).set({
       token:token,
       updatedAt:now()
     });
-
     setStatus("✅ Push notification ON");
     toast("Push notification ON ✅");
     return token;
@@ -4931,52 +4885,145 @@ var notifCheck = setInterval(function(){
     clearInterval(notifCheck);
   }
 },1000);
-/* ===== SCRIPT 12: SETTINGS + ADMIN + HELP ===== */
+/* ===== SCRIPT 12: SETTINGS + ADMIN + HELP + CHAT BACKUP + THEME - FINAL FIXED + REAL 2FA + REAL WHATSAPP ===== */
 var SUPPORT_WHATSAPP = "2349038622246";
+var SUPPORT_CHANNEL_URL = "https://whatsapp.com/channel/0029VbCRvWN0AgWIFMQGKR2V";
 
-function openSettingsPage(){hideAllPages();if($("settingsPage"))$("settingsPage").classList.add("open");loadSettingsToUI();if(typeof renderCallHistory==="function")renderCallHistory();showBlockedUsers();}
-function closeSettingsPage(){if($("settingsPage"))$("settingsPage").classList.remove("open");showSection("settingsSec");}
-function openAboutPage(){hideAllPages();if($("aboutPage"))$("aboutPage").classList.add("open");if(typeof updateOnlineUI==="function")updateOnlineUI();}
-function closeAboutPage(){if($("aboutPage"))$("aboutPage").classList.remove("open");showSection("settingsSec");}
-function openHelpPage(){hideAllPages();if($("helpPage"))$("helpPage").classList.add("open");}
-function closeHelpPage(){if($("helpPage"))$("helpPage").classList.remove("open");showSection("settingsSec");}
-function openTermsPage(){hideAllPages();if($("termsPage"))$("termsPage").classList.add("open");}
-function closeTermsPage(){if($("termsPage"))$("termsPage").classList.remove("open");showSection("settingsSec");}
+function openSettingsPage(){ showSection("settingsSec"); loadSettingsToUI(); if(typeof renderCallHistory==="function") renderCallHistory(); showBlockedUsers(); }
+function closeSettingsPage(){ showSection("homeSec"); }
+function openAboutPage(){ hideAllPages(); if($("aboutPage")) $("aboutPage").classList.add("open"); if(typeof updateOnlineUI==="function") updateOnlineUI(); }
+function closeAboutPage(){ if($("aboutPage")) $("aboutPage").classList.remove("open"); showSection("settingsSec"); }
+function openHelpPage(){ hideAllPages(); if($("helpPage")) $("helpPage").classList.add("open"); }
+function closeHelpPage(){ if($("helpPage")) $("helpPage").classList.remove("open"); showSection("settingsSec"); }
+function openTermsPage(){ hideAllPages(); if($("termsPage")) $("termsPage").classList.add("open"); }
+function closeTermsPage(){ if($("termsPage")) $("termsPage").classList.remove("open"); showSection("settingsSec"); }
 
 function applySettings(s){
-  s=s||new Object();
+  s=s||{};
+  window.CLEVEL_SETTINGS=s;
   document.body.style.fontSize=s.fontSize==="small"?"14px":s.fontSize==="large"?"18px":"16px";
   document.documentElement.lang=s.lang||"en";
-  try{localStorage.setItem("clevelupSettings",JSON.stringify(s));}catch(e){}
+  try{ localStorage.setItem("clevelupSettings",JSON.stringify(s)); }catch(e){}
+  window.SOUND_ENABLED=s.sound!==false;
+  window.VIBRATE_ENABLED=s.vibrate!==false;
+  window.READ_RECEIPT_ENABLED=s.readReceipt!==false;
+  window.AUTO_DOWNLOAD_ENABLED=!!s.autoDownload;
+  window.ENTER_SEND_ENABLED=!!s.enterSend;
+  window.ALLOW_REQUESTS=s.allowRequests!==false;
+  window.PUBLIC_PROFILE=s.publicProfile!==false;
+  window.PUSH_ENABLED=!!s.push;
+  window.CHAT_NOTIF_ENABLED=s.chatNotif!==false;
+  window.MARKET_NOTIF_ENABLED=s.marketNotif!==false;
+  if(s.theme) setAppTheme(s.theme);
+  else if(localStorage.getItem("clevelupTheme")) setAppTheme(localStorage.getItem("clevelupTheme"));
+  if(currentUser && typeof db!=="undefined"){
+    try{ db.ref("users/"+currentUser.uid+"/online").set(!!s.showOnline && navigator.onLine); }catch(e){}
+  }
 }
+function setAppTheme(t){
+  t=t||"dark";
+  localStorage.setItem("clevelupTheme",t);
+  if(t==="light"){ document.body.style.background="#f2f2f2"; document.body.style.color="#111"; }
+  else if(t==="dark"){ document.body.style.background=""; document.body.style.color=""; }
+  else{ var dark=window.matchMedia("(prefers-color-scheme: dark)").matches; document.body.style.background=dark?"":"#f2f2f2"; document.body.style.color=dark?"":"#111"; }
+  var sel=document.getElementById("settingTheme"); if(sel) sel.value=t;
+  var sel2=document.getElementById("settingTheme2"); if(sel2) sel2.value=t;
+}
+function shouldPlaySound(){ return window.SOUND_ENABLED!==false; }
+function shouldVibrate(){ return window.VIBRATE_ENABLED!==false; }
+function doVibrate(p){ if(shouldVibrate()&&navigator.vibrate) try{ navigator.vibrate(p||100); }catch(e){} }
+function shouldSendReadReceipt(){ return window.READ_RECEIPT_ENABLED!==false; }
+function shouldAutoDownload(){ return !!window.AUTO_DOWNLOAD_ENABLED; }
+function shouldEnterSend(){ return !!window.ENTER_SEND_ENABLED; }
+function isPublicProfile(){ return window.PUBLIC_PROFILE!==false; }
+function isAllowRequests(){ return window.ALLOW_REQUESTS!==false; }
+function isChatNotifOn(){ return window.CHAT_NOTIF_ENABLED!==false; }
+function isMarketNotifOn(){ return window.MARKET_NOTIF_ENABLED!==false; }
+function is2FAEnabled(){ return !!(myData&&myData.settings&&myData.settings.twoFA); }
+
+/* ===== REAL 2FA - Phone OTP, no be last 4 again ===== */
+async function enableReal2FA(){
+  if(!currentUser) return toast("Login first");
+  var phone=(myData&&myData.phone)||val("authPhone");
+  if(!phone) return toast("Add your phone number for profile first");
+  if(!phone.startsWith("+")) return toast("Phone must start with +234...");
+  try{
+    toast("Sending 2FA code to "+phone+"...");
+    if(!window.recaptchaVerifier){
+      window.recaptchaVerifier=new firebase.auth.RecaptchaVerifier("recaptcha-container",{size:"invisible"});
+    }
+    var confirmation=await auth.signInWithPhoneNumber(phone,window.recaptchaVerifier);
+    window._2faConfirmation=confirmation;
+    var code=prompt("Enter the 6-digit code sent to "+phone);
+    if(!code) return toast("2FA cancelled");
+    await confirmation.confirm(code);
+    await db.ref("users/"+currentUser.uid+"/settings/twoFA").set(true);
+    if(myData&&myData.settings) myData.settings.twoFA=true;
+    toast("Real 2FA ON ✅ - Next login go ask for OTP");
+  }catch(e){
+    toast("2FA failed: "+e.message);
+    if(window.recaptchaVerifier){ window.recaptchaVerifier.clear(); window.recaptchaVerifier=null; }
+  }
+}
+async function disableReal2FA(){
+  if(!currentUser) return;
+  await db.ref("users/"+currentUser.uid+"/settings/twoFA").set(false);
+  if(myData&&myData.settings) myData.settings.twoFA=false;
+  toast("2FA OFF");
+}
+async function checkReal2FABeforeLogin(){
+  if(!is2FAEnabled()) return true;
+  var phone=(myData&&myData.phone)||"";
+  if(!phone) return true;
+  try{
+    toast("2FA ON - Sending code to "+phone+"...");
+    if(!window.recaptchaVerifier){
+      window.recaptchaVerifier=new firebase.auth.RecaptchaVerifier("recaptcha-container",{size:"invisible"});
+    }
+    var confirmation=await auth.signInWithPhoneNumber(phone,window.recaptchaVerifier);
+    var code=prompt("Enter 6-digit 2FA code sent to "+phone);
+    if(!code){ await logoutUser(); return false; }
+    await confirmation.confirm(code);
+    toast("2FA verified ✅");
+    return true;
+  }catch(e){
+    toast("Wrong 2FA code - Logging out");
+    await logoutUser();
+    return false;
+  }
+}
+function check2FABeforeLogin(){ return checkReal2FABeforeLogin(); }
+
 function loadSettingsToUI(){
-  var s=(myData&&myData.settings)||new Object();
-  var map=new Object();
-  map.settingPublicProfile=s.publicProfile;map.settingPublicProfile2=s.publicProfile;
-  map.settingOnline=s.showOnline;map.settingOnline2=s.showOnline;
-  map.settingAllowRequests=s.allowRequests;map.settingAllowRequests2=s.allowRequests;
-  map.setting2FA=s.twoFA;map.setting2FA2=s.twoFA;
-  map.settingPush=s.push;map.settingPush2=s.push;
-  map.settingChatNotif=s.chatNotif;map.settingChatNotif2=s.chatNotif;
-  map.settingMarketNotif=s.marketNotif;map.settingMarketNotif2=s.marketNotif;
-  map.settingSound=s.sound;map.settingSound2=s.sound;
-  map.settingVibrate=s.vibrate;map.settingVibrate2=s.vibrate;
-  map.settingReadReceipt=s.readReceipt;map.settingReadReceipt2=s.readReceipt;
-  map.settingAutoDownload=s.autoDownload;map.settingAutoDownload2=s.autoDownload;
-  map.settingEnterSend=s.enterSend;map.settingEnterSend2=s.enterSend;
-  Object.keys(map).forEach(function(id){if($(id)&&map[id]!==undefined)$(id).checked=!!map[id];});
-  if($("settingLang")&&s.lang)$("settingLang").value=s.lang;
-  if($("settingLang2")&&s.lang)$("settingLang2").value=s.lang;
-  if($("settingFontSize")&&s.fontSize)$("settingFontSize").value=s.fontSize;
-  if($("settingFontSize2")&&s.fontSize)$("settingFontSize2").value=s.fontSize;
+  var s=(myData&&myData.settings)||{};
+  var map={};
+  map.settingPublicProfile=s.publicProfile; map.settingPublicProfile2=s.publicProfile;
+  map.settingOnline=s.showOnline; map.settingOnline2=s.showOnline;
+  map.settingAllowRequests=s.allowRequests; map.settingAllowRequests2=s.allowRequests;
+  map.setting2FA=s.twoFA; map.setting2FA2=s.twoFA;
+  map.settingPush=s.push; map.settingPush2=s.push;
+  map.settingChatNotif=s.chatNotif; map.settingChatNotif2=s.chatNotif;
+  map.settingMarketNotif=s.marketNotif; map.settingMarketNotif2=s.marketNotif;
+  map.settingSound=s.sound; map.settingSound2=s.sound;
+  map.settingVibrate=s.vibrate; map.settingVibrate2=s.vibrate;
+  map.settingReadReceipt=s.readReceipt; map.settingReadReceipt2=s.readReceipt;
+  map.settingAutoDownload=s.autoDownload; map.settingAutoDownload2=s.autoDownload;
+  map.settingEnterSend=s.enterSend; map.settingEnterSend2=s.enterSend;
+  Object.keys(map).forEach(function(id){ if($(id)&&map[id]!==undefined) $(id).checked=!!map[id]; });
+  if($("settingLang")&&s.lang) $("settingLang").value=s.lang;
+  if($("settingLang2")&&s.lang) $("settingLang2").value=s.lang;
+  if($("settingFontSize")&&s.fontSize) $("settingFontSize").value=s.fontSize;
+  if($("settingFontSize2")&&s.fontSize) $("settingFontSize2").value=s.fontSize;
+  if($("settingTheme")&&s.theme) $("settingTheme").value=s.theme;
+  if($("settingTheme2")&&s.theme) $("settingTheme2").value=s.theme;
   applySettings(s);
 }
-function checkedVal(){for(var i=0;i<arguments.length;i++){var e=$(arguments[i]);if(e)return !!e.checked;}return true;}
-function val2(a,b){var x=val(a);return x?x:val(b);}
+function checkedVal(){ for(var i=0;i<arguments.length;i++){ var e=$(arguments[i]); if(e) return !!e.checked; } return true; }
+function val2(a,b){ var x=val(a); return x?x:val(b); }
 
 async function saveSettings(){
-  if(!currentUser)return toast("Login first");
-  var settings=new Object();
+  if(!currentUser) return toast("Login first");
+  var settings={};
   settings.publicProfile=checkedVal("settingPublicProfile2","settingPublicProfile");
   settings.showOnline=checkedVal("settingOnline2","settingOnline");
   settings.allowRequests=checkedVal("settingAllowRequests2","settingAllowRequests");
@@ -4991,144 +5038,219 @@ async function saveSettings(){
   settings.enterSend=checkedVal("settingEnterSend2","settingEnterSend");
   settings.lang=val2("settingLang2","settingLang")||"en";
   settings.fontSize=val2("settingFontSize2","settingFontSize")||"medium";
+  settings.theme=val2("settingTheme2","settingTheme")||localStorage.getItem("clevelupTheme")||"dark";
   try{
     await db.ref("users/"+currentUser.uid+"/settings").set(settings);
     await db.ref("users/"+currentUser.uid+"/online").set(settings.showOnline&&navigator.onLine);
-    if(myData)myData.settings=settings;
+    if(myData) myData.settings=settings;
     applySettings(settings);
-    if(settings.push&&typeof initFCM==="function")initFCM();
+    if(settings.push&&typeof initFCM==="function") initFCM();
     toast("Settings saved ✅");
     loadSettingsToUI();
-  }catch(e){toast(e.message);}
+  }catch(e){ toast(e.message); }
 }
 
 async function changePassword(){
-  if(!currentUser||!currentUser.email)return toast("Email login needed");
-  try{await auth.sendPasswordResetEmail(currentUser.email);toast("Password reset email sent to "+currentUser.email+" ✅");}
-  catch(e){toast(e.message);}
+  if(!currentUser||!currentUser.email) return toast("Email login needed");
+  try{ await auth.sendPasswordResetEmail(currentUser.email); toast("Password reset email sent to "+currentUser.email+" ✅"); }
+  catch(e){ toast(e.message); }
 }
 
 async function showBlockedUsers(){
-  if(!currentUser)return;
+  if(!currentUser) return;
   try{
     var snap=await db.ref("blocked/"+currentUser.uid).once("value");
-    var blocked=snap.val()||new Object();
+    var blocked=snap.val()||{};
     var ids=Object.keys(blocked);
-    if($("blockedCount"))$("blockedCount").textContent=ids.length;
-    if($("blockedCount2"))$("blockedCount2").textContent=ids.length;
+    if($("blockedCount")) $("blockedCount").textContent=ids.length;
+    if($("blockedCount2")) $("blockedCount2").textContent=ids.length;
     var html=ids.length?ids.map(function(uid){
-      var u=(typeof allUsers!=="undefined"&&allUsers[uid])||new Object();
+      var u=(typeof allUsers!=="undefined"&&allUsers[uid])||{};
       return '<div style="display:flex;gap:10px;align-items:center;padding:8px 0">'+avatar(u,42)
       +'<div style="flex:1"><b>'+esc(u.name||"User")+'</b><br><small style="color:#888">'+esc(u.email||"")+'</small></div>'
       +'<button onclick="unblockUser(\''+uid+'\')" class="grad2">Unblock</button></div>';
     }).join(""):'<p style="color:#888;font-size:13px">No blocked users</p>';
-    if($("blockedUsersList"))$("blockedUsersList").innerHTML=html;
-    if($("blockedUsersList2"))$("blockedUsersList2").innerHTML=html;
-  }catch(e){toast(e.message);}
+    if($("blockedUsersList")) $("blockedUsersList").innerHTML=html;
+    if($("blockedUsersList2")) $("blockedUsersList2").innerHTML=html;
+  }catch(e){ toast(e.message); }
 }
 async function unblockUser(uid){
-  try{await db.ref("blocked/"+currentUser.uid+"/"+uid).remove();toast("User unblocked ✅");showBlockedUsers();}
-  catch(e){toast(e.message);}
+  try{ await db.ref("blocked/"+currentUser.uid+"/"+uid).remove(); toast("User unblocked ✅"); showBlockedUsers(); }
+  catch(e){ toast(e.message); }
 }
 
 async function clearAllChats(){
-  if(!currentUser||!confirm("Clear all chat list for you?"))return;
-  try{await db.ref("userChats/"+currentUser.uid).remove();toast("Chats cleared");if(typeof renderMessenger==="function")renderMessenger();}
-  catch(e){toast(e.message);}
+  if(!currentUser||!confirm("Clear all chat list for you?")) return;
+  try{ await db.ref("userChats/"+currentUser.uid).remove(); toast("Chats cleared"); if(typeof renderMessenger==="function") renderMessenger(); }
+  catch(e){ toast(e.message); }
 }
 
 function exportMyData(){
-  if(!currentUser)return toast("Login first");
-  var data=new Object();data.profile=myData;data.exportedAt=new Date().toISOString();
+  if(!currentUser) return toast("Login first");
+  var data={}; data.profile=myData; data.exportedAt=new Date().toISOString();
   var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="clevelup-my-data.json";a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="clevelup-my-data.json"; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
   toast("Data exported ⬇️");
 }
 
+async function exportChatBackup(){
+  if(!currentUser) return toast("Login first");
+  toast("Backing up chats... ⏳");
+  try{
+    var r=await Promise.all([ db.ref("userChats/"+currentUser.uid).once("value"), db.ref("messages").once("value") ]);
+    var myChats=r[0].val()||{}; var allMessages=r[1].val()||{};
+    var myChatIds=Object.keys(myChats);
+    var backup={uid:currentUser.uid,exportedAt:new Date().toISOString(),chats:{}};
+    myChatIds.forEach(function(id){ if(allMessages[id]) backup.chats[id]=allMessages[id]; });
+    var blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="clevelup-chat-backup.json"; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
+    toast("Chat backup downloaded ✅ "+myChatIds.length+" chats");
+  }catch(e){ toast(e.message); }
+}
+async function importChatBackupFile(e){
+  var file=e.target.files[0]; if(!file||!currentUser) return;
+  try{
+    var text=await file.text(); var backup=JSON.parse(text);
+    if(!backup.chats) return toast("No chats for this backup");
+    var updates={};
+    Object.keys(backup.chats).forEach(function(id){
+      updates["messages/"+id]=backup.chats[id];
+      updates["userChats/"+currentUser.uid+"/"+id]={lastMessage:"Restored",lastAt:now(),unread:0};
+    });
+    await db.ref().update(updates);
+    toast("Chat backup restored ✅");
+    if(typeof renderMessenger==="function") renderMessenger();
+  }catch(err){ toast("Backup file no correct"); }
+}
+
+async function backupChatsToFirebase(silent){
+  if(!currentUser) return;
+  try{
+    var r=await Promise.all([ db.ref("userChats/"+currentUser.uid).once("value"), db.ref("messages").once("value") ]);
+    var myChats=r[0].val()||{}; var allMessages=r[1].val()||{};
+    var myChatIds=Object.keys(myChats);
+    var backup={uid:currentUser.uid,exportedAt:new Date().toISOString(),count:myChatIds.length,chats:{}};
+    myChatIds.forEach(function(id){ if(allMessages[id]) backup.chats[id]=allMessages[id]; });
+    var time=Date.now(); var updates={};
+    updates["chatBackups/"+currentUser.uid+"/latest"]=backup;
+    updates["chatBackups/"+currentUser.uid+"/history/"+time]=backup;
+    await db.ref().update(updates);
+    if(!silent) toast("Chat backup saved to cloud ✅ "+myChatIds.length+" chats");
+    return true;
+  }catch(e){ if(!silent) toast(e.message); return false; }
+}
+async function restoreChatBackupFromFirebase(){
+  if(!currentUser) return toast("Login first");
+  if(!confirm("Restore last cloud backup? E go bring back your chats")) return;
+  try{
+    var snap=await db.ref("chatBackups/"+currentUser.uid+"/latest").once("value");
+    var backup=snap.val();
+    if(!backup||!backup.chats) return toast("No cloud backup found yet");
+    var updates={};
+    Object.keys(backup.chats).forEach(function(id){
+      updates["messages/"+id]=backup.chats[id];
+      updates["userChats/"+currentUser.uid+"/"+id]={lastMessage:"Restored",lastAt:now(),unread:0};
+    });
+    await db.ref().update(updates);
+    toast("Cloud backup restored ✅ "+Object.keys(backup.chats).length+" chats");
+    if(typeof renderMessenger==="function") renderMessenger();
+  }catch(e){ toast(e.message); }
+}
+setInterval(function(){ backupChatsToFirebase(true); }, 3600000);
+window.addEventListener("beforeunload", function(){ backupChatsToFirebase(true); });
+
 async function clearAppCache(){
   try{
-    if(window.caches){var keys=await caches.keys();await Promise.all(keys.map(function(k){return caches.delete(k);}));}
+    if(window.caches){ var keys=await caches.keys(); await Promise.all(keys.map(function(k){ return caches.delete(k); })); }
     toast("Cache cleared 🧹 Reloading...");
-    setTimeout(function(){location.reload();},800);
-  }catch(e){toast(e.message);}
+    setTimeout(function(){ location.reload(); },800);
+  }catch(e){ toast(e.message); }
 }
-
 async function checkAppUpdate(){
-  if(!navigator.serviceWorker)return toast("Version 1.0.0");
+  if(!navigator.serviceWorker) return toast("Version 1.0.0");
   try{
     var reg=await navigator.serviceWorker.getRegistration();
-    if(!reg)return toast("Version 1.0.0, no service worker");
+    if(!reg) return toast("Version 1.0.0, no service worker");
     await reg.update();
     toast(reg.waiting?"Update ready, reload app 🔄":"You dey on latest version 1.0.0 ✅");
-  }catch(e){toast(e.message);}
+  }catch(e){ toast(e.message); }
 }
 
-function contactSupport(){openHelpPage();}
+function contactSupport(){ openHelpPage(); }
 async function sendHelpReport(){
   var text=val("helpReportText").trim();
-  if(!text)return toast("Describe the problem");
+  if(!text) return toast("Describe the problem");
   try{
     var ref=db.ref("supportReports").push();
     await ref.set({id:ref.key,uid:currentUser?currentUser.uid:"",email:(myData&&myData.email)||"",name:(myData&&myData.name)||"",text:text,status:"pending",createdAt:now()});
-    if($("helpReportText"))$("helpReportText").value="";
+    if($("helpReportText")) $("helpReportText").value="";
     toast("Report sent ✅ Support go review");
-  }catch(e){toast(e.message);}
-}
-function chatOnWhatsApp(){
-  if(SUPPORT_WHATSAPP==="2349038622246")return toast("+2349038622246");
-  window.open("https://wa.me/"+2349038622246+"?text="+encodeURIComponent("Hello ClevelUp Support, I need help"),"_blank");
+  }catch(e){ toast(e.message); }
 }
 
-/* ADMIN */
-function isAdminUser(){return !!(currentUser&&typeof ADMIN_UID!=="undefined"&&currentUser.uid===ADMIN_UID);}
-function showAdminPanel(){
-  if(!isAdminUser())return toast("Admin only 🛡️");
-  hideAllPages();
-  if($("adminDashboard"))$("adminDashboard").classList.add("open");
-  if($("adminUIDShow2"))$("adminUIDShow2").textContent="Admin UID: "+currentUser.uid;
-  loadAdminStats();showAdminTab("users");
+/* ===== REAL WHATSAPP - 2349038622246 + Channel ===== */
+function chatOnWhatsApp(){
+  var name=(myData&&myData.name)||"User";
+  var uid=currentUser?currentUser.uid:"Guest";
+  var msg="Hello ClevelUp Support, I need help.\n\nName: "+name+"\nUID: "+uid+"\nApp: ClevelUp";
+  window.open("https://wa.me/"+SUPPORT_WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
 }
-function closeAdmin(){if($("adminDashboard"))$("adminDashboard").classList.remove("open");showSection("settingsSec");}
+function chatOnWhatsAppForOrder(orderId){
+  var msg="Hello ClevelUp Support, I get issue with Order: "+orderId;
+  window.open("https://wa.me/"+SUPPORT_WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
+}
+function followWhatsAppChannel(){
+  window.open(SUPPORT_CHANNEL_URL,"_blank");
+  toast("Follow our Channel for updates 📢");
+}
+
+function isAdminUser(){ return !!(currentUser&&typeof ADMIN_UID!=="undefined"&&currentUser.uid===ADMIN_UID); }
+function showAdminPanel(){
+  if(!isAdminUser()) return toast("Admin only 🛡️");
+  hideAllPages();
+  if($("adminDashboard")) $("adminDashboard").classList.add("open");
+  if($("adminUIDShow2")) $("adminUIDShow2").textContent="Admin UID: "+currentUser.uid;
+  loadAdminStats(); showAdminTab("users");
+}
+function closeAdmin(){ if($("adminDashboard")) $("adminDashboard").classList.remove("open"); showSection("settingsSec"); }
 function showAdminTab(tab){
   ["users","withdraws","orders","posts","market","reports","broadcast"].forEach(function(t){
     var name=t.charAt(0).toUpperCase()+t.slice(1);
-    if($("adminTab"+name))$("adminTab"+name).style.display=t===tab?"block":"none";
-    if($("adminTab"+name+"Btn"))$("adminTab"+name+"Btn").classList.toggle("grad2",t===tab);
+    if($("adminTab"+name)) $("adminTab"+name).style.display=t===tab?"block":"none";
+    if($("adminTab"+name+"Btn")) $("adminTab"+name+"Btn").classList.toggle("grad2",t===tab);
   });
-  if(tab==="users")renderAdminUsers();
-  if(tab==="withdraws")renderAdminWithdraws();
-  if(tab==="orders")renderAdminOrders();
-  if(tab==="posts")renderAdminPosts();
-  if(tab==="market")renderAdminMarket();
-  if(tab==="reports")renderAdminReports();
+  if(tab==="users") renderAdminUsers();
+  if(tab==="withdraws") renderAdminWithdraws();
+  if(tab==="orders") renderAdminOrders();
+  if(tab==="posts") renderAdminPosts();
+  if(tab==="market") renderAdminMarket();
+  if(tab==="reports") renderAdminReports();
 }
-
 async function loadAdminStats(){
-  if(!isAdminUser())return;
+  if(!isAdminUser()) return;
   try{
-    var r=await Promise.all([db.ref("users").once("value"),db.ref("orders").once("value"),db.ref("posts").once("value"),db.ref("wallets").once("value")]);
-    var users=r[0].val()||new Object(),wallets=r[3].val()||new Object(),total=0,seen=new Object();
-    Object.keys(wallets).forEach(function(uid){total+=Number((wallets[uid]&&wallets[uid].balance)||0);seen[uid]=true;});
-    Object.keys(users).forEach(function(uid){if(!seen[uid])total+=Number(users[uid].wallet||0);});
-    if($("statUsers"))$("statUsers").textContent=Object.keys(users).length;
-    if($("statWallet"))$("statWallet").textContent=money(total);
-    if($("statOrders"))$("statOrders").textContent=r[1].numChildren();
-    if($("statPosts"))$("statPosts").textContent=r[2].numChildren();
-  }catch(e){toast(e.message);}
+    var r=await Promise.all([db.ref("users").once("value"),db.ref("orders").once("value"),db.ref("posts").once("value")]);
+    var users=r[0].val()||{}, total=0;
+    Object.keys(users).forEach(function(uid){ total+=Number(users[uid].wallet||0); });
+    if($("statUsers")) $("statUsers").textContent=Object.keys(users).length;
+    if($("statWallet")) $("statWallet").textContent=money(total);
+    if($("statOrders")) $("statOrders").textContent=r[1].numChildren();
+    if($("statPosts")) $("statPosts").textContent=r[2].numChildren();
+  }catch(e){ toast(e.message); }
 }
-
 function renderAdminUsers(filter){
-  var box=$("adminUsersList");if(!box||!isAdminUser())return;
+  var box=$("adminUsersList"); if(!box||!isAdminUser()) return;
   var q=String(filter||val("adminUserSearch")||"").toLowerCase();
   db.ref("users").once("value",function(snap){
-    allUsers=snap.val()||new Object();
+    allUsers=snap.val()||{};
     var ids=Object.keys(allUsers).filter(function(uid){
-      var u=allUsers[uid]||new Object();if(!q)return true;
+      var u=allUsers[uid]||{}; if(!q) return true;
       return String(u.name||"").toLowerCase().indexOf(q)>-1||String(u.email||"").toLowerCase().indexOf(q)>-1||String(u.username||"").toLowerCase().indexOf(q)>-1;
     });
     box.innerHTML=ids.length?ids.map(function(uid){
-      var u=allUsers[uid]||new Object();
+      var u=allUsers[uid]||{};
       return '<div class="card" style="display:flex;gap:10px;align-items:center">'
       +'<span onclick="showFriendProfile(\''+uid+'\')" style="cursor:pointer">'+avatar(u,48)+'</span>'
       +'<div style="flex:1;min-width:0"><b>'+esc(u.name||"User")+'</b><br><small style="color:#888">'+esc(u.email||"")+'</small><br>'
@@ -5138,152 +5260,144 @@ function renderAdminUsers(filter){
       +'<button onclick="adminBanUser(\''+uid+'\')" style="background:'+(u.banned?"#25D366":"#FF5252")+'">'+(u.banned?"Unban":"Ban")+'</button>'
       +'</div></div>';
     }).join(""):'<p style="color:#888">No users found</p>';
-  },function(e){box.innerHTML='<p style="color:#FF5252">'+esc(e.message)+'</p>';});
+  },function(e){ box.innerHTML='<p style="color:#FF5252">'+esc(e.message)+'</p>'; });
 }
-function manualSearchAdmin(){renderAdminUsers();}
-
+function manualSearchAdmin(){ renderAdminUsers(); }
 async function adminGiveMoney(){
-  if(!isAdminUser())return toast("Admin only");
+  if(!isAdminUser()) return toast("Admin only");
   var email=val("adminGiveEmail").trim().toLowerCase(),amount=Number(val("adminGiveAmount"));
-  if(!email||!amount||amount<=0)return toast("Enter email and amount");
-  if(typeof findUserByEmailOrUsername!=="function"||typeof creditWallet!=="function")return toast("creditWallet function missing");
+  if(!email||!amount||amount<=0) return toast("Enter email and amount");
+  if(typeof findUserByEmailOrUsername!=="function"||typeof creditWallet!=="function") return toast("creditWallet function missing");
   try{
-    var snap=await db.ref("users").once("value");allUsers=snap.val()||new Object();
+    var snap=await db.ref("users").once("value"); allUsers=snap.val()||{};
     var receiver=findUserByEmailOrUsername(email);
-    if(!receiver)return toast("User not found");
+    if(!receiver) return toast("User not found");
     await creditWallet(receiver.uid,amount,"admin_credit","Admin credit");
-    toast("Credited "+money(amount)+" to "+email+" ✅");renderAdminUsers();loadAdminStats();
-  }catch(e){toast(e.message);}
+    toast("Credited "+money(amount)+" to "+email+" ✅"); renderAdminUsers(); loadAdminStats();
+  }catch(e){ toast(e.message); }
 }
 async function adminCreditUser(uid){
-  if(!isAdminUser())return;
+  if(!isAdminUser()) return;
   var amount=Number(prompt("Amount to credit:"));
-  if(!amount||amount<=0)return;
-  if(typeof creditWallet!=="function")return toast("creditWallet function missing");
-  try{await creditWallet(uid,amount,"admin_credit","Admin credit");toast("User credited "+money(amount)+" ✅");renderAdminUsers();loadAdminStats();}
-  catch(e){toast(e.message);}
+  if(!amount||amount<=0) return;
+  if(typeof creditWallet!=="function") return toast("creditWallet function missing");
+  try{ await creditWallet(uid,amount,"admin_credit","Admin credit"); toast("User credited "+money(amount)+" ✅"); renderAdminUsers(); loadAdminStats(); }
+  catch(e){ toast(e.message); }
 }
 async function adminBanUser(uid){
-  if(!isAdminUser()||!uid)return;
-  if(uid===ADMIN_UID)return toast("You no fit ban admin");
+  if(!isAdminUser()||!uid) return;
+  if(uid===ADMIN_UID) return toast("You no fit ban admin");
   try{
     var snap=await db.ref("users/"+uid+"/banned").once("value");
     await db.ref("users/"+uid+"/banned").set(!snap.val());
-    toast(snap.val()?"User unbanned":"User banned 🚫");renderAdminUsers();
-  }catch(e){toast(e.message);}
+    toast(snap.val()?"User unbanned":"User banned 🚫"); renderAdminUsers();
+  }catch(e){ toast(e.message); }
 }
-
 async function renderAdminWithdraws(){
-  var box=$("adminWithdrawList");if(!box||!isAdminUser())return;
+  var box=$("adminWithdrawList"); if(!box||!isAdminUser()) return;
   box.innerHTML='<p style="color:#888">Loading...</p>';
   try{
-    var r=await Promise.all([db.ref("withdrawals").once("value"),db.ref("withdrawRequests").once("value")]);
+    var snap=await db.ref("withdrawals").once("value");
     var items=[];
-    [["withdrawals",r[0]],["withdrawRequests",r[1]]].forEach(function(pair){
-      pair[1].forEach(function(s){var w=s.val()||new Object();w.id=s.key;w._path=pair[0];items.push(w);});
-    });
-    items.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+    snap.forEach(function(s){ var w=s.val()||{}; w.id=s.key; w._path="withdrawals"; items.push(w); });
+    items.sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
     box.innerHTML=items.length?items.map(function(w){
       return '<div class="card"><b>'+esc(w.name||"User")+'</b> - '+money(w.amount)+'<br>'
       +'<small style="color:#888">'+esc(w.bank||"")+" "+esc(w.accountNumber||"")+" "+esc(w.accountName||"")+'</small><br>'
       +'<small>Status: '+esc(w.status||"pending")+'</small>'
       +((w.status||"pending")==="pending"
         ?'<div style="display:flex;gap:6px;margin-top:8px">'
-        +'<button onclick="approveWithdraw(\''+w._path+'\',\''+w.id+'\')" class="grad2" style="flex:1">✅ Approve</button>'
-        +'<button onclick="rejectWithdraw(\''+w._path+'\',\''+w.id+'\')" style="flex:1;background:#FF5252">❌ Reject + Refund</button></div>':"")
+        +'<button onclick="approveWithdraw(\'withdrawals\',\''+w.id+'\')" class="grad2" style="flex:1">✅ Approve</button>'
+        +'<button onclick="rejectWithdraw(\'withdrawals\',\''+w.id+'\')" style="flex:1;background:#FF5252">❌ Reject + Refund</button></div>':"")
       +'</div>';
     }).join(""):'<p style="color:#888">No withdrawals</p>';
-  }catch(e){box.innerHTML='<p style="color:#FF5252">'+esc(e.message)+'</p>';}
+  }catch(e){ box.innerHTML='<p style="color:#FF5252">'+esc(e.message)+'</p>'; }
 }
 async function approveWithdraw(path,id){
-  if(!id){id=path;path="withdrawals";}
-  try{await db.ref(path+"/"+id).update({status:"approved",approvedAt:now()});toast("Withdraw approved ✅");renderAdminWithdraws();}
-  catch(e){toast(e.message);}
+  if(!id){ id=path; path="withdrawals"; }
+  try{ await db.ref(path+"/"+id).update({status:"approved",approvedAt:now()}); toast("Withdraw approved ✅"); renderAdminWithdraws(); }
+  catch(e){ toast(e.message); }
 }
 async function rejectWithdraw(path,id){
-  if(!id){id=path;path="withdrawals";}
+  if(!id){ id=path; path="withdrawals"; }
   try{
     var snap=await db.ref(path+"/"+id).once("value"),w=snap.val();
-    if(!w||(w.status||"pending")!=="pending")return;
-    if(typeof creditWallet!=="function")return toast("creditWallet function missing");
+    if(!w||(w.status||"pending")!=="pending") return;
+    if(typeof creditWallet!=="function") return toast("creditWallet function missing");
     await creditWallet(w.uid,w.amount,"withdraw_refund","Withdraw rejected refund");
     await db.ref(path+"/"+id).update({status:"rejected",rejectedAt:now()});
-    toast("Withdraw rejected, money refunded");renderAdminWithdraws();
-  }catch(e){toast(e.message);}
+    toast("Withdraw rejected, money refunded"); renderAdminWithdraws();
+  }catch(e){ toast(e.message); }
 }
-
 function renderAdminOrders(){
-  var box=$("adminOrdersList");if(!box||!isAdminUser())return;
+  var box=$("adminOrdersList"); if(!box||!isAdminUser()) return;
   db.ref("orders").once("value",function(snap){
-    var items=[];snap.forEach(function(s){var o=s.val()||new Object();o.id=s.key;items.push(o);});
-    items.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+    var items=[]; snap.forEach(function(s){ var o=s.val()||{}; o.id=s.key; items.push(o); });
+    items.sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
     box.innerHTML=items.length?items.map(function(o){
       return '<div class="card"><b>'+esc(o.itemTitle||o.title||"Item")+'</b> - '+money(o.price||o.amount)+'<br>'
       +'<small style="color:#888">Buyer: '+esc(o.buyerName||o.buyerUid||"")+'<br>Seller: '+esc(o.sellerName||o.sellerUid||"")+'<br>Status: '+esc(o.status||"")+'</small>'
       +(o.status==="dispute"?'<div style="display:flex;gap:6px;margin-top:8px"><button onclick="adminResolveDispute(\''+o.id+'\',\'seller\')" class="grad2" style="flex:1">Pay Seller</button><button onclick="adminResolveDispute(\''+o.id+'\',\'buyer\')" style="flex:1;background:#FF9800">Refund Buyer</button></div>':"")
       +'</div>';
     }).join(""):'<p style="color:#888">No orders</p>';
-  },function(e){box.innerHTML='<p style="color:#FF5252">'+esc(e.message)+'</p>';});
+  },function(e){ box.innerHTML='<p style="color:#FF5252">'+esc(e.message)+'</p>'; });
 }
 async function adminResolveDispute(orderId,who){
   try{
     var snap=await db.ref("orders/"+orderId).once("value"),o=snap.val();
-    if(!o||o.status!=="dispute")return;
-    if(typeof creditWallet!=="function")return toast("creditWallet function missing");
+    if(!o||o.status!=="dispute") return;
+    if(typeof creditWallet!=="function") return toast("creditWallet function missing");
     var amount=Number(o.price||o.amount||0);
-    if(who==="seller"){await creditWallet(o.sellerUid,amount,"escrow_release","Admin dispute release");await db.ref("orders/"+orderId).update({status:"completed",completedAt:now()});}
-    else{await creditWallet(o.buyerUid,amount,"escrow_refund","Admin dispute refund");await db.ref("orders/"+orderId).update({status:"refunded",refundedAt:now()});}
-    toast("Dispute resolved ✅");renderAdminOrders();
-  }catch(e){toast(e.message);}
+    if(who==="seller"){ await creditWallet(o.sellerUid,amount,"escrow_release","Admin dispute release"); await db.ref("orders/"+orderId).update({status:"completed",completedAt:now()}); }
+    else{ await creditWallet(o.buyerUid,amount,"escrow_refund","Admin dispute refund"); await db.ref("orders/"+orderId).update({status:"refunded",refundedAt:now()}); }
+    toast("Dispute resolved ✅"); renderAdminOrders();
+  }catch(e){ toast(e.message); }
 }
-
 function renderAdminPosts(){
-  var box=$("adminPostsList");if(!box||!isAdminUser())return;
+  var box=$("adminPostsList"); if(!box||!isAdminUser()) return;
   db.ref("posts").limitToLast(50).once("value",function(snap){
-    var posts=[];snap.forEach(function(s){var p=s.val()||new Object();p.id=s.key;posts.push(p);});
-    posts.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+    var posts=[]; snap.forEach(function(s){ var p=s.val()||{}; p.id=s.key; posts.push(p); });
+    posts.sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
     box.innerHTML=posts.length?posts.map(function(p){
       return '<div class="card"><b>'+esc(p.name||"User")+'</b><p>'+esc(p.text||"")+'</p>'
       +(p.image?'<img src="'+esc(p.image)+'" style="width:100%;border-radius:12px">':"")
       +'<button onclick="adminDeletePost(\''+p.id+'\')" style="background:#FF5252;width:100%;margin-top:8px">🗑️ Delete Post</button></div>';
     }).join(""):'<p style="color:#888">No posts</p>';
-  },function(e){box.innerHTML='<p style="color:#FF5252">'+esc(e.message)+'</p>';});
+  },function(e){ box.innerHTML='<p style="color:#FF5252">'+esc(e.message)+'</p>'; });
 }
 async function adminDeletePost(id){
-  if(!confirm("Delete this post?"))return;
-  try{await db.ref("posts/"+id).remove();toast("Post deleted");renderAdminPosts();loadAdminStats();}
-  catch(e){toast(e.message);}
+  if(!confirm("Delete this post?")) return;
+  try{ await db.ref("posts/"+id).remove(); toast("Post deleted"); renderAdminPosts(); loadAdminStats(); }
+  catch(e){ toast(e.message); }
 }
-
 function renderAdminMarket(){
-  var box=$("adminMarketList");if(!box||!isAdminUser())return;
+  var box=$("adminMarketList"); if(!box||!isAdminUser()) return;
   db.ref("marketItems").once("value",function(snap){
-    var items=[];snap.forEach(function(s){var i=s.val()||new Object();i.id=s.key;items.push(i);});
-    items.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+    var items=[]; snap.forEach(function(s){ var i=s.val()||{}; i.id=s.key; items.push(i); });
+    items.sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
     box.innerHTML=items.length?items.map(function(i){
       return '<div class="card">'+(i.image?'<img src="'+esc(i.image)+'" style="width:100%;height:160px;object-fit:cover;border-radius:12px">':"")
       +'<b>'+esc(i.title||"Item")+'</b> - '+money(i.price)+'<br><small style="color:#888">Seller: '+esc(i.sellerName||"")+'</small>'
       +'<button onclick="adminDeleteMarketItem(\''+i.id+'\')" style="background:#FF5252;width:100%;margin-top:8px">🗑️ Delete Item</button></div>';
     }).join(""):'<p style="color:#888">No market items</p>';
-  },function(e){box.innerHTML='<p style="color:#FF5252">'+esc(e.message)+'</p>';});
+  },function(e){ box.innerHTML='<p style="color:#FF5252">'+esc(e.message)+'</p>'; });
 }
 async function adminDeleteMarketItem(id){
-  if(!confirm("Delete this item?"))return;
-  try{await db.ref("marketItems/"+id).remove();toast("Item deleted");renderAdminMarket();}
-  catch(e){toast(e.message);}
+  if(!confirm("Delete this item?")) return;
+  try{ await db.ref("marketItems/"+id).remove(); toast("Item deleted"); renderAdminMarket(); }
+  catch(e){ toast(e.message); }
 }
-
 async function renderAdminReports(){
-  var box=$("adminReportsList");if(!box||!isAdminUser())return;
+  var box=$("adminReportsList"); if(!box||!isAdminUser()) return;
   box.innerHTML='<p style="color:#888">Loading...</p>';
   try{
     var r=await Promise.all([db.ref("reports").once("value"),db.ref("supportReports").once("value")]);
     var items=[];
-    r[0].forEach(function(s){var x=s.val()||new Object();x.id=s.key;x._path="reports";x._kind="User report";items.push(x);});
-    r[1].forEach(function(s){var x=s.val()||new Object();x.id=s.key;x._path="supportReports";x._kind="Help report";items.push(x);});
-    items.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+    r[0].forEach(function(s){ var x=s.val()||{}; x.id=s.key; x._path="reports"; x._kind="User report"; items.push(x); });
+    r[1].forEach(function(s){ var x=s.val()||{}; x.id=s.key; x._path="supportReports"; x._kind="Help report"; items.push(x); });
+    items.sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
     box.innerHTML=items.length?items.map(function(x){
-      var reported=(typeof allUsers!=="undefined"&&allUsers[x.reportedUid])||new Object();
+      var reported=(typeof allUsers!=="undefined"&&allUsers[x.reportedUid])||{};
       var who=x._path==="supportReports"?(x.name||x.email||x.uid||"User"):(reported.name||reported.email||x.reportedUid||"User");
       return '<div class="card"><b>🚩 '+esc(x._kind)+': '+esc(x.reason||x.text||"Report")+'</b><br>'
       +'<small style="color:#888">From/Reported: '+esc(who)+'<br>'+esc(x.details||x.text||"")+'<br>Status: '+esc(x.status||"pending")+'</small>'
@@ -5292,39 +5406,100 @@ async function renderAdminReports(){
       +(x.reportedUid?'<button onclick="adminBanUser(\''+x.reportedUid+'\')" style="flex:1;background:#FF5252">🚫 Ban User</button>':"")
       +'</div></div>';
     }).join(""):'<p style="color:#888">No reports</p>';
-  }catch(e){box.innerHTML='<p style="color:#FF5252">'+esc(e.message)+'</p>';}
+  }catch(e){ box.innerHTML='<p style="color:#FF5252">'+esc(e.message)+'</p>'; }
 }
 async function adminResolveReport(path,id){
-  if(!id){id=path;path="reports";}
-  try{await db.ref(path+"/"+id).update({status:"resolved",resolvedAt:now()});toast("Report resolved ✅");renderAdminReports();}
-  catch(e){toast(e.message);}
+  if(!id){ id=path; path="reports"; }
+  try{ await db.ref(path+"/"+id).update({status:"resolved",resolvedAt:now()}); toast("Report resolved ✅"); renderAdminReports(); }
+  catch(e){ toast(e.message); }
 }
-
 async function adminBroadcast(){
-  if(!isAdminUser())return toast("Admin only");
+  if(!isAdminUser()) return toast("Admin only");
   var text=val("adminBroadcastText").trim();
-  if(!text)return toast("Write broadcast message");
+  if(!text) return toast("Write broadcast message");
   try{
-    var snap=await db.ref("users").once("value"),users=snap.val()||new Object(),updates=new Object();
+    var snap=await db.ref("users").once("value"),users=snap.val()||{},updates={};
     Object.keys(users).forEach(function(uid){
       var key=db.ref("notifications/"+uid).push().key;
       updates["notifications/"+uid+"/"+key]={type:"broadcast",title:"📢 ClevelUp Announcement",body:text,fromUid:currentUser.uid,read:false,createdAt:now()};
     });
     await db.ref().update(updates);
-    if($("adminBroadcastText"))$("adminBroadcastText").value="";
+    if($("adminBroadcastText")) $("adminBroadcastText").value="";
     toast("Broadcast sent to all users 📢✅");
-  }catch(e){toast(e.message);}
+  }catch(e){ toast(e.message); }
 }
-
-/* INIT AFTER LOGIN: one function fail no go block others */
 var appInitCheck=setInterval(function(){
-  if(!currentUser)return;
+  if(!currentUser) return;
   clearInterval(appInitCheck);
   ["loadSettingsToUI","renderFeed","renderStories","renderFriends","renderMessenger","renderMarket","renderGroups","renderNotifications","renderTransactions","renderMyOrders","renderCallHistory","showBlockedUsers"].forEach(function(name){
-    try{if(typeof window[name]==="function")window[name]();else console.warn(name+" missing");}
-    catch(e){console.warn(name,e);}
+    try{ if(typeof window[name]==="function") window[name](); else console.warn(name+" missing"); }
+    catch(e){ console.warn(name,e); }
   });
 },1000);
+/* ===== FIX HIDE / SHOW ALL BALANCES ===== */
+var balanceHidden = localStorage.getItem("hideBal") === "1";
+
+function getAllBalEls(){
+  return Array.prototype.slice.call(document.querySelectorAll(".walletBalShow, #walletBalTop, #walletBalance, #profileWallet"));
+}
+function getAllEyeEls(){
+  return Array.prototype.slice.call(document.querySelectorAll("#eyeBtn, #eyeBtn2, #profileEyeBtn, #friendEyeBtn"));
+}
+function applyBalanceHide(){
+  getAllBalEls().forEach(function(bal){
+    // If another code just set real balance, save am first
+    if(bal.textContent !== "₦****" && bal.textContent.trim() !== ""){
+      bal.setAttribute("data-real", bal.textContent);
+    }
+    var real = bal.getAttribute("data-real") || "₦0";
+    bal.textContent = balanceHidden ? "₦****" : real;
+  });
+  getAllEyeEls().forEach(function(e){
+    e.textContent = balanceHidden ? "🙈" : "👁️";
+  });
+}
+function toggleBalance(){
+  balanceHidden = !balanceHidden;
+  localStorage.setItem("hideBal", balanceHidden ? "1" : "0");
+  applyBalanceHide();
+}
+function setBalance(amount){
+  var txt = String(amount).indexOf("₦") > -1 ? String(amount) : "₦" + amount;
+  getAllBalEls().forEach(function(bal){
+    bal.setAttribute("data-real", txt);
+  });
+  applyBalanceHide();
+}
+// If any other code change balance, re-hide am
+setInterval(applyBalanceHide, 500);
+applyBalanceHide();
+/* ===== HIDE INPUT LINE FOR EMPTY PLACE ===== */
+(function(){
+  var st=document.createElement("style");
+  st.textContent="body{-webkit-user-select:none;user-select:none;caret-color:transparent}input,textarea{-webkit-user-select:text;user-select:text;caret-color:#25D366}";
+  document.head.appendChild(st);
+
+  function cleanEditable(){
+    document.designMode="off";
+    if(document.body)document.body.removeAttribute("contenteditable");
+    document.querySelectorAll("[contenteditable]").forEach(function(el){
+      if(el.tagName!=="INPUT"&&el.tagName!=="TEXTAREA")el.removeAttribute("contenteditable");
+    });
+    document.querySelectorAll("[autofocus]").forEach(function(el){el.removeAttribute("autofocus");});
+  }
+  cleanEditable();
+  setInterval(cleanEditable,2000);
+
+  document.addEventListener("touchstart",function(e){
+    var t=e.target;
+    var isInput=t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT";
+    if(!isInput&&document.activeElement)document.activeElement.blur();
+  },true);
+})();
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./firebase-messaging-sw.js');
+  }
 </script>
 </body>
 </html>
+  
