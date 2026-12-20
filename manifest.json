@@ -1,8 +1,10 @@
 {
   "name": "ClevelUp - Chat, Shop, Earn",
   "short_name": "ClevelUp",
-  "description": "Chat friends, buy & sell for Market, send money, pay bills, earn referral bonus. All in one supaapp.",
+  "description": "Chat friends, buy & sell in Market, send money, pay bills, earn referral bonus. All in one superapp.",
+  "id": "./index.html",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0B0B0F",
@@ -21,13 +23,7 @@
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ],
   "shortcuts": [
@@ -35,22 +31,23 @@
       "name": "Chat",
       "short_name": "Chat",
       "description": "Open Chats",
-      "url": "/?page=chats",
+      "url": "./index.html?page=chats",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Market",
       "short_name": "Market",
       "description": "Open Market",
-      "url": "/?page=market",
+      "url": "./index.html?page=market",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Wallet",
       "short_name": "Wallet",
       "description": "Open Wallet",
-      "url": "/?page=wallet",
+      "url": "./index.html?page=wallet",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
     }
-  ]
-    }
+  ],
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"]
+}    
