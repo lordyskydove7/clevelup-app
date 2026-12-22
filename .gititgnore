@@ -1,21 +1,29 @@
 # ClevelUp - GitHub Ignore Rules
 # No put secret keys for GitHub
 
-# Firebase / Secrets
+# Firebase / Secrets - NEVER push these
 .env
 .env.local
+.env.*
 *.env
 firebase-config.js
 serviceAccountKey.json
+service-account*.json
+*-service-account.json
 *.key
 *.pem
+*.p12
 
-# Node / Build
+# Backend local
 node_modules/
+package-lock.json
+
+# Build
 dist/
 build/
 .next/
 out/
+coverage/
 
 # OS / Editor
 .DS_Store
@@ -23,7 +31,9 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+npm-debug.log*
 
 # Local test
 *.tmp
 *.bak
+*.swp
