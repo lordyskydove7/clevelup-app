@@ -1026,8 +1026,13 @@ function openNewChat(){ openModal('newChatModal'); loadMyFriendsForChat(); }
 async function loadMyFriendsForChat(){ let s=await db.ref('friends/'+uid()).once('value'); let html=''; let ids=[]; s.forEach(c=>ids.push(c.key)); for(let id of ids){let u=(await db.ref('users/'+id).once('value')).val()||{}; html+=`<div style="display:flex;gap:8px;align-items:center;padding:6px" onclick="closeModal('newChatModal');openChat('${id}')"><img src="${avatar(u)}" style="width:32px;height:32px;border-radius:50%"><b>${esc(u.name)}</b></div>`} $('newChatFriends').innerHTML=html||'No friends'; }
 async function searchNewChat(){ let q=$('newChatSearch').value.trim().toLowerCase(); let s=await db.ref('users').once('value'); let html=''; s.forEach(c=>{let u=c.val(); if((u.email||'').toLowerCase().includes(q)||(u.name||'').toLowerCase().includes(q)) html+=`<div style="padding:8px;border-bottom:1px solid #333" onclick="closeModal('newChatModal');openChat('${c.key}')">${esc(u.name)} - ${esc(u.email||'')}</div>`}); $('newChatResult').innerHTML=html||'Not found'; }
 async function manualSearchChats(){ let q=$('msgSearch').value.trim().toLowerCase(); let s=await db.ref('users').once('value'); let html=''; s.forEach(c=>{let u=c.val(); if((u.email||'').toLowerCase().includes(q)||(u.name||'').toLowerCase().includes(q)) html+=`<div class="card" onclick="openChat('${c.key}')"> ${esc(u.name)} - ${esc(u.email||'')}</div>`}); $('chatSearchResult').innerHTML=html||'Not found'; }
-function chatId(a,b){ return a<b?a+'_'+b:b+'_'+a; }
+// ===== MESSENGER CHAT - CORRECT ARRANGEMENT =====
+let selectedMsg = null;
+let chatListener = null;
 
+function chatId(a,b){ return a<b ? a+'_'+b : b+'_'+a; }
+
+// 1. OPEN CHAT
 async function openChat(otherUid){
   currentChatUser = otherUid;
   currentChatId = chatId(uid(), otherUid);
@@ -1041,14 +1046,24 @@ async function openChat(otherUid){
   $('messengerChatName').textContent = u.name || 'Chat';
   $('messengerChatStatus').textContent = u.online ? '● Online' : '○ Offline';
   $('messengerChatPic').innerHTML = `<img src="${avatar(u)}" style="width:36px;height:36px;border-radius:50%">`;
- listenToChatMessages();
+
+  listenToChatMessages();
 }
+
+function closeMessengerChat(){
+  if(currentChatId) db.ref('chats/'+currentChatId).off();
+  $('messengerChatWindow').style.display='none';
+  showSection('messengerSec');
+}
+
+// 2. LISTEN - ONLY 1 COPY
 function listenToChatMessages(){
   const box = $('messengerMsgs');
   if(box) box.innerHTML = '';
   if(!currentChatId) return;
 
   db.ref('chats/'+currentChatId).off();
+
   db.ref('chats/'+currentChatId).orderByChild('time').limitToLast(50).on('child_added', snap => {
     const m = snap.val();
     renderMessengerMsg(snap.key, m);
@@ -1068,6 +1083,8 @@ function listenToChatMessages(){
 
   lastChatTime = Date.now();
 }
+
+// 3. RENDER - ONLY 1 COPY
 function renderMessengerMsg(id, m){
   const box = $('messengerMsgs');
   if(!box) return;
@@ -1082,12 +1099,13 @@ function renderMessengerMsg(id, m){
     }
     return;
   }
+
   const ph = box.querySelector('p'); if(ph) ph.remove();
 
   const mine = m.from === uid();
   const div = document.createElement('div');
-  div.className = 'msg-bubble';
-  div.dataset.msgId = id; 
+  div.className = 'msg-bubble ' + (mine ? 'msg-mine' : 'msg-other');
+  div.dataset.msgId = id;
   div.style.cssText = `position:relative;max-width:80%;padding:10px 12px;border-radius:16px;word-break:break-word;align-self:${mine?'flex-end':'flex-start'};background:${mine?'#7C3AED':'#2A2340'};color:#fff;font-size:15px;line-height:1.4`;
 
   let h = '';
@@ -1106,25 +1124,57 @@ function renderMessengerMsg(id, m){
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
 }
-function closeMessengerChat(){ if(currentChatId) db.ref('chats/'+currentChatId).off(); $('messengerChatWindow').style.display='none'; showSection('messengerSec'); }
-async function sendMessengerMsg(){ let t=$('messengerInput').value.trim(); if(!t && !chatMedia) return; if(!currentChatId) return; await db.ref('chats/'+currentChatId).push({from:uid(),to:currentChatUser,text:t,image:chatMedia||'',time:Date.now(),replyTo:replyTo||''}); $('messengerInput').value=''; replyTo=null; chatMedia=null; $('replyPreviewBox').style.display='none'; $('mediaPreviewBox').style.display='none'; playSound('message'); }
-function previewChatMedia(inp){ let f=inp.files[0]; if(!f) return; let r=new FileReader(); r.onload=e=>{chatMedia=e.target.result; $('mediaPreviewImg').src=chatMedia; $('mediaPreviewName').textContent=f.name; $('mediaPreviewBox').style.display='flex'}; r.readAsDataURL(f); }
-function cancelChatMedia(){chatMedia=null; $('mediaPreviewBox').style.display='none'}
-function cancelReply(){replyTo=null; $('replyPreviewBox').style.display='none'}
-function openMsgAction(id,text){ selectedMsg=id; replyTo=text; $('replyPreviewText').textContent=text; openModal('messageActionModal'); }
-function replyToMessage(){ if(replyTo) $('replyPreviewBox').style.display='flex'; closeModal('messageActionModal'); }
+
+// 4. SEND + MEDIA + REPLY
+async function sendMessengerMsg(){
+  let t = $('messengerInput').value.trim();
+  if(!t && !chatMedia) return;
+  if(!currentChatId) return;
+  await db.ref('chats/'+currentChatId).push({ from:uid(), to:currentChatUser, text:t, image:chatMedia||'', time:Date.now(), replyTo:replyTo||'' });
+  $('messengerInput').value=''; replyTo=null; chatMedia=null;
+  $('replyPreviewBox').style.display='none'; $('mediaPreviewBox').style.display='none';
+  playSound('message');
+}
+
+function previewChatMedia(inp){ let f=inp.files[0]; if(!f) return; let r=new FileReader(); r.onload=e=>{ chatMedia=e.target.result; $('mediaPreviewImg').src=chatMedia; $('mediaPreviewName').textContent=f.name; $('mediaPreviewSize').textContent=(f.size/1024).toFixed(1)+' KB'; $('mediaPreviewBox').style.display='flex' }; r.readAsDataURL(f); inp.value=''; }
+function cancelChatMedia(){ chatMedia=null; $('mediaPreviewBox').style.display='none'; }
+function cancelReply(){ replyTo=null; $('replyPreviewBox').style.display='none'; }
+
+// 5. REACTION + ACTIONS
+function openMsgAction(id, text){
+  selectedMsg = id; replyTo = text;
+  $('replyPreviewText').textContent = text;
+  openModal('messageActionModal');
+}
+function openReactionPicker(id){
+  selectedMsg = id;
+  const p = $('reactionPicker'); if(p) p.style.display='flex';
+  doVibrate([20]);
+}
+function replyToMessage(){ if(replyTo) $('replyPreviewBox').style.display='flex'; closeModal('messageActionModal'); $('messengerInput').focus(); }
 function copyMessage(){ if(replyTo) navigator.clipboard.writeText(replyTo); closeModal('messageActionModal'); toast('Copied'); }
 function forwardMessage(){ toast('Choose a chat to forward'); closeModal('messageActionModal'); }
-async function confirmDeleteForEveryone(){ if(selectedMsg&&currentChatId) await db.ref('chats/'+currentChatId+'/'+selectedMsg).remove(); closeModal('deleteConfirmModal'); }
-async function confirmDeleteForMe(){ if(selectedMsg&&currentChatId) await db.ref('chats/'+currentChatId+'/'+selectedMsg).remove(); closeModal('deleteConfirmModal'); }
-function sendReaction(e){ if(selectedMsg&&currentChatId) db.ref('chats/'+currentChatId+'/'+selectedMsg+'/reaction').set(e); closeModal('messageActionModal'); closeReactionPicker(); playSound('message'); }
+async function confirmDeleteForEveryone(){ if(selectedMsg && currentChatId) await db.ref('chats/'+currentChatId+'/'+selectedMsg).remove(); closeModal('deleteConfirmModal'); }
+async function confirmDeleteForMe(){ if(selectedMsg && currentChatId) await db.ref('chats/'+currentChatId+'/'+selectedMsg).remove(); closeModal('deleteConfirmModal'); }
+function sendReaction(e){ if(selectedMsg && currentChatId) db.ref('chats/'+currentChatId+'/'+selectedMsg+'/reaction').set(e); closeReactionPicker(); closeModal('messageActionModal'); playSound('message'); }
 function closeReactionPicker(){ $('reactionPicker').style.display='none'; }
 function viewCurrentChatProfile(){ if(currentChatUser) viewUserProfile(currentChatUser); }
 function clearChat(){ if(currentChatId) db.ref('chats/'+currentChatId).remove(); toast('Chat cleared'); }
-function pinChat(){toast('Pinned')} function muteChat(){toast('Muted')} function archiveChat(){toast('Archived')} function markChatUnread(){toast('Marked unread')}
+function pinChat(){ toast('Pinned'); } function muteChat(){ toast('Muted'); } function archiveChat(){ toast('Archived'); } function markChatUnread(){ toast('Marked unread'); }
 async function deleteChat(){ if(currentChatId) await db.ref('chats/'+currentChatId).remove(); closeModal('chatActionModal'); closeMessengerChat(); }
 function viewChatActionProfile(){ closeModal('chatActionModal'); if(selectedChat) viewUserProfile(selectedChat); }
-async function loadUnreadChats(){
+
+// 6. LONG-PRESS - LAST, ONCE ONLY
+(function(){
+  const box = document.getElementById('messengerMsgs'); if(!box || box.dataset.lp) return; box.dataset.lp='1';
+  let timer=null;
+  box.addEventListener('touchstart', e=>{ const b=e.target.closest('[data-msg-id]'); if(!b) return; timer=setTimeout(()=>openReactionPicker(b.dataset.msgId), 500); }, {passive:true});
+  box.addEventListener('touchend', ()=>clearTimeout(timer));
+  box.addEventListener('touchmove', ()=>clearTimeout(timer));
+  box.addEventListener('dblclick', e=>{ const b=e.target.closest('[data-msg-id]'); if(b) openReactionPicker(b.dataset.msgId); });
+  box.addEventListener('contextmenu', e=>{ const b=e.target.closest('[data-msg-id]'); if(!b) return; e.preventDefault(); const txt=b.querySelector('div')?.textContent||''; openMsgAction(b.dataset.msgId, txt); });
+})();
+  async function loadUnreadChats(){
   let el = $('unreadChatsList'); if(!el) return; let s = await db.ref('friends/'+uid()).once('value'); let html=''; let ids=[]; s.forEach(c=>ids.push(c.key));
   for(let id of ids){ let cid = chatId(uid(), id); let snap = await db.ref('chats/'+cid).orderByChild('time').limitToLast(1).once('value'); let last = null; snap.forEach(c=>last=c.val()); if(last && last.from!==uid()){ let u = (await db.ref('users/'+id).once('value')).val()||{}; html += `<div class="card" onclick="openChat('${id}')" style="display:flex;gap:8px;align-items:center;cursor:pointer"><img src="${avatar(u)}" style="width:44px;height:44px;border-radius:50%"><div style="flex:1"><b>${esc(u.name||'User')}</b><br><small>${esc(last.text||'')}</small></div><span style="background:#FF5252;padding:2px 8px;border-radius:99px;font-size:11px">New</span></div>`; } }
   el.innerHTML = html || '<p style="color:#888">No unread chats</p>'; let count = (html.match(/New<\/span>/g)||[]).length; if($('unreadChatCount')) $('unreadChatCount').textContent = count;
