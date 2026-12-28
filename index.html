@@ -167,7 +167,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 </head>
 
 <body class="on-login" data-theme="dark">
-<div id="splashScreen"><img src="icon-512.png" style="width:110px;height:110px;border-radius:26px" alt="ClevelUp"><div class="splash-name">ClevelUp</div><p class="splash-tag">Chat, Shop, Earn</p><div class="splash-loader"><div class="splash-loader-bar"></div></div><div class="splash-version">v3 • 🇳🇬</div></div>
+<div id="splashScreen"><img src="icon-512.png" style="width:110px;height:110px;border-radius:26px" alt="ClevelUp"><div class="splash-name">ClevelUp</div><p class="splash-tag">Chat, Shop, Earn</p><div class="splash-loader"><div class="splash-loader-bar"></div></div><div class="splash-version">v1.3.5🇳🇬</div></div>
 
 <div id="welcomeOverlay" style="display:none;position:fixed;inset:0;z-index:900;background:var(--overlay);align-items:center;justify-content:center;padding:20px"><div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px;width:100%;max-width:360px;text-align:center"><h1>👋</h1><h2 id="welcomeUserName">Hi, User 👋</h2><p style="color:var(--muted);margin:10px 0">Welcome to ClevelUp</p><button class="grad" onclick="closeWelcome()" style="width:100%;padding:14px">Continue →</button></div></div>
 
@@ -438,18 +438,6 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 <div class="gcp-composer" id="pageComposer"><input id="pageMsgInput" placeholder="Post to page..." onkeydown="if(event.key==='Enter')sendGCPMsg()"><button onclick="sendGCPMsg()" class="grad">Post</button></div>
 </div>
 
-<div id="aboutPage" class="page">
-<button onclick="closeAboutPage()" style="background:#eee;color:#000">← Back</button>
-<div style="text-align:center;padding:20px 0"><img src="icon-512.png" alt="ClevelUp" style="width:100px;height:100px;border-radius:24px"><h2 style="margin:10px 0 4px">ClevelUp</h2><p style="color:var(--muted);margin:0">Chat • Shop • Earn</p><p style="color:#3B82F6;font-size:13px;margin:6px 0 0">Version 1.3.5</p><p id="aboutAppStatus" style="color:#25D366;font-size:13px;margin:4px 0 0">● Online</p></div>
-<div class="card"><b>What is ClevelUp?</b><p style="color:var(--muted);font-size:14px;margin-top:8px">Chat friends, buy & sell for Market, send money, pay bills, do gigs and sponsored tasks, earn referral money for your wallet.</p></div>
-<div class="card"><b>✨ Features</b><p style="color:var(--muted);font-size:14px;line-height:1.9;margin-top:8px">💬 Chat, Groups, Channels & Pages<br>🛒 Market with escrow protection<br>💰 Earn: Gigs, Tasks, Referral<br>🧾 Airtime, Data & Bills<br>👛 Wallet, Transfer & Withdraw</p></div>
-<button onclick="followWhatsAppChannel()" class="grad2" style="width:100%;margin-top:8px">📱 Follow WhatsApp Channel</button>
-<button onclick="chatOnWhatsApp()" style="width:100%;margin-top:8px;background:#25D366;color:#fff">💬 Chat Support on WhatsApp</button>
-<button onclick="shareWhatsAppChannel()" style="width:100%;margin-top:8px">🔗 Share ClevelUp</button>
-<p style="text-align:center;color:var(--muted);font-size:12px;margin:16px 0">Made in Nigeria 🇳🇬<br>© 2026 ClevelUp</p>
-<button onclick="closeAboutPage()" class="grad" style="width:100%">Back to App</button>
-</div>
-
 <div id="settingsSec" class="section"><h2>⚙️ Settings</h2>
 
 <div id="settingsMenu">
@@ -559,18 +547,67 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 
 </div>
   
-<div id="helpPage" class="page">
+ <div id="helpPage" class="page">
 <button onclick="closeHelpPage()" style="background:#eee;color:#000">← Back</button><h2>🆘 Help & Support</h2>
-<div class="card"><button onclick="chatOnWhatsApp()" style="width:100%;background:#25D366;color:#fff">💬 Chat Support on WhatsApp</button><button onclick="contactSupport()" class="grad2" style="width:100%;margin-top:8px">✉️ Contact Support</button><button onclick="followWhatsAppChannel()" style="width:100%;margin-top:8px">📱 WhatsApp Channel Updates</button><button onclick="openTermsPage()" style="width:100%;margin-top:8px">📜 Terms & Privacy</button></div>
-<div class="card"><b>❓ FAQs</b><p style="color:var(--muted);font-size:14px;line-height:1.7;margin-top:8px"><b style="color:inherit">User not found?</b> Check username spelling well.<br><br><b style="color:inherit">Escrow how e work?</b> Buyer pay → money hold → seller deliver → buyer confirm → seller collect 95%.<br><br><b style="color:inherit">Gig money?</b> Buyer pay escrow, worker collect 90% after buyer approve.<br><br><b style="color:inherit">Task proof?</b> Submit screenshot, admin verify, reward enter wallet.<br><br><b style="color:inherit">Withdraw?</b> Admin must approve before money enter bank.<br><br><b style="color:inherit">Referral?</b> ₦100 when friend join with your code.</p></div>
+<div class="card"><button onclick="chatOnWhatsApp()" style="width:100%;background:#25D366;color:#fff">💬 Chat Support on WhatsApp</button><button onclick="contactSupport()" class="grad2" style="width:100%;margin-top:8px">✉️ Contact Support</button><button onclick="followWhatsAppChannel()" style="width:100%;margin-top:8px">📱 WhatsApp Channel Updates</button><button onclick="openTermsPage()" style="width:100%;margin-top:8px">📜 Terms, Privacy & Refund</button></div>
+<div class="card"><b>❓ FAQs</b><p style="color:var(--muted);font-size:14px;line-height:1.7;margin-top:8px"><b style="color:inherit">User not found?</b> Check username spelling well.<br><br><b style="color:inherit">Escrow how e work?</b> Buyer pay → money hold → seller deliver → buyer confirm → seller collect 95%.<br><br><b style="color:inherit">Gig money?</b> Buyer pay escrow, worker collect 90% after buyer approve.<br><br><b style="color:inherit">Task proof?</b> Submit screenshot, admin verify, reward enter wallet.<br><br><b style="color:inherit">Withdraw?</b> Admin must approve before money enter bank.<br><br><b style="color:inherit">Referral?</b> ₦100 pending reward when friend join with your code. Admin verification required before withdrawal.</p></div>
 <div class="card"><b>🚨 Report Problem</b><textarea id="helpReportText" placeholder="Describe problem..." style="margin-top:8px"></textarea><button onclick="sendHelpReport()" class="grad" style="width:100%;margin-top:8px">Send Report</button></div>
 </div>
 
 <div id="termsPage" class="page">
-<button onclick="closeTermsPage()" style="background:#eee;color:#000">← Back</button><h2>📜 Terms & Privacy</h2>
-<div class="card"><p style="color:var(--muted);font-size:14px;line-height:1.8;margin:0"><b style="color:inherit">1. Age:</b> 13+ only.<br><b style="color:inherit">2. Escrow:</b> No pay outside escrow. If you pay outside, we no fit protect you.<br><b style="color:inherit">3. Earn:</b> Fake proof, fake gig, self-referral = reward cancel + ban.<br><b style="color:inherit">4. Withdraw:</b> Admin approval needed. Wrong bank details na user risk.<br><b style="color:inherit">5. Fees:</b> Market seller collect 95%, gig worker collect 90%.<br><b style="color:inherit">6. Privacy:</b> We no sell your data.<br><b style="color:inherit">7. Scam:</b> Scam, abuse, spam = account ban.</p></div>
+<button onclick="closeTermsPage()" style="background:#eee;color:#000">← Back</button><h2>📜 Terms, Privacy & Refund</h2>
+<div class="card">
+<details open><summary><b>Terms & Conditions</b></summary>
+<p style="color:var(--muted);font-size:14px;line-height:1.8">
+<b style="color:inherit">1. Age:</b> Social features 18+. Wallet, escrow, selling, gigs, betting and withdrawals strictly 18+.<br>
+<b style="color:inherit">2. Account:</b> Provide correct information. Keep password and PIN secret. Fraud, scam, impersonation, spam or abuse may lead to suspension or ban.<br>
+<b style="color:inherit">3. Marketplace Escrow:</b> Buyer pays into escrow, seller delivers, buyer confirms, seller receives 95%. ClevelUp keeps 5%. No pay outside escrow; we no fit protect outside payment.<br>
+<b style="color:inherit">4. Gigs:</b> Buyer pays escrow. After approval, worker receives 90%. ClevelUp keeps 10%.<br>
+<b style="color:inherit">5. Earn:</b> Fake proof, fake gig, self-referral = reward cancel + ban. Referral reward na ₦100 pending, subject to admin verification.<br>
+<b style="color:inherit">6. Withdraw:</b> Admin approval and verification needed. Wrong bank details na user risk.<br>
+<b style="color:inherit">7. Bills:</b> Confirm phone, meter, smartcard, network and amount before payment. Successful airtime, data, electricity and TV payments may not be reversible.<br>
+<b style="color:inherit">8. Betting:</b> Strictly 18+. Where available, betting is provided by licensed third-party operators. ClevelUp is not a betting operator and does not guarantee winnings. Gamble responsibly.<br>
+<b style="color:inherit">9. Payments:</b> Processed through Paystack and other providers.
+</p></details>
+
+<details><summary><b>Privacy Policy</b></summary>
+<p style="color:var(--muted);font-size:14px;line-height:1.8">
+We collect account details, profile information, posts, messages, products, transaction records and device information needed to operate ClevelUp.<br><br>
+Microphone, location and contacts are used only when you grant permission for voice, nearby services or inviting/connecting with people. Camera and photos are used when you upload content.<br><br>
+We do not store full card numbers, CVV or bank PINs. We do not sell personal data.<br><br>
+Necessary information may be shared with Paystack, banks, bill providers, Firebase, Cloudinary and hosting/security providers to complete services.<br><br>
+You may request access, correction or deletion of your personal data, subject to records we must retain for legal, tax and fraud-prevention purposes.
+</p></details>
+
+<details><summary><b>Refund Policy</b></summary>
+<p style="color:var(--muted);font-size:14px;line-height:1.8">
+Failed transactions debited without service delivery will be reversed after verification.<br><br>
+Successful airtime, data, electricity, TV and bill payments are generally non-refundable, especially where wrong details were entered.<br><br>
+Escrow may be refunded where seller fails to deliver, delivers a materially different item, or both parties agree to cancel before delivery. Open dispute before confirming delivery.<br><br>
+Betting deposits successfully credited to a third-party operator are subject to that operator's refund policy.<br><br>
+Approved refunds may take 3 to 10 business days depending on bank/payment provider.
+</p></details>
+
+<p style="color:var(--muted);font-size:14px;line-height:1.8">
+<b style="color:inherit">Contact:</b> Phone/WhatsApp +234 903 862 2246<br>
+<b style="color:inherit">Website:</b> https://lordyskydove7.github.io/clevelup-app/<br>
+Last updated: 28 December 2026
+</p>
+</div>
 <button onclick="closeTermsPage()" class="grad" style="width:100%">I Understand</button>
 </div>
+
+<div id="aboutPage" class="page">
+<button onclick="closeAboutPage()" style="background:#eee;color:#000">← Back</button>
+<div style="text-align:center;padding:20px 0"><img src="icon-512.png" alt="ClevelUp" style="width:100px;height:100px;border-radius:24px"><h2 style="margin:10px 0 4px">ClevelUp</h2><p style="color:var(--muted);margin:0">Chat • Shop • Earn</p><p style="color:#3B82F6;font-size:13px;margin:6px 0 0">Version 1.3.5</p><p id="aboutAppStatus" style="color:#25D366;font-size:13px;margin:4px 0 0">● Online</p></div>
+<div class="card"><b>What is ClevelUp?</b><p style="color:var(--muted);font-size:14px;margin-top:8px">Chat friends, buy & sell for Market, send money, pay bills, do gigs and sponsored tasks, earn referral money for your wallet.</p></div>
+<div class="card"><b>✨ Features</b><p style="color:var(--muted);font-size:14px;line-height:1.9;margin-top:8px">💬 Chat, Groups, Channels & Pages<br>🛒 Market with escrow protection<br>💰 Earn: Gigs, Tasks, Referral<br>🧾 Airtime, Data & Bills<br>👛 Wallet, Transfer & Withdraw</p></div>
+<button onclick="followWhatsAppChannel()" class="grad2" style="width:100%;margin-top:8px">📱 Follow WhatsApp Channel</button>
+<button onclick="chatOnWhatsApp()" style="width:100%;margin-top:8px;background:#25D366;color:#fff">💬 Chat Support on WhatsApp</button>
+<button onclick="shareWhatsAppChannel()" style="width:100%;margin-top:8px">🔗 Share ClevelUp</button>
+<p style="text-align:center;color:var(--muted);font-size:12px;margin:16px 0">Made in Nigeria 🇳🇬<br>© 2026 ClevelUp</p>
+<button onclick="closeAboutPage()" class="grad" style="width:100%">Back to App</button>
+</div> 
 
 </div><!-- /container -->
 
@@ -3320,6 +3357,20 @@ document.body.removeAttribute("contenteditable");
 document.querySelectorAll("[contenteditable]").forEach(function(el){
   if(el.tagName!=="INPUT"&&el.tagName!=="TEXTAREA")el.removeAttribute("contenteditable");
 });
+</script>
+<script>
+  function uploadPublicImage(fileOrData){return uploadImage(fileOrData);}
+function uploadImage(file){
+  var fd=new FormData();
+  fd.append('file',file);
+  fd.append('upload_preset','clevelup');
+  return fetch('https://api.cloudinary.com/v1_1/znbfozge/image/upload',{method:'POST',body:fd})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(!d.secure_url)throw new Error(d.error&&d.error.message||'Upload failed');
+      return d.secure_url;
+    });
+}
 </script>
 </body>
 </html>
