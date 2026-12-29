@@ -1123,7 +1123,110 @@ async function deleteMyAccount(){
     else toast('Delete failed: '+(e.message||e.code||'error'));
   }
 }
+  var autoInstallShown=false,deferredPrompt=null,installCheckTimer=null;
+
+function isAppInstalled(){
+  return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+}
+function isIOSDevice(){
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+function shouldShowInstallPopup(){
+  if(isAppInstalled())return false;
+  if(!currentUser||document.body.classList.contains('on-login'))return false;
+  if(localStorage.getItem('clevelup_install_dismissed')==='never')return false;
+  if(localStorage.getItem('clevelup_installed')==='yes')return false;
+  var last=localStorage.getItem('clevelup_install_last_shown');
+  if(last&&Date.now()-parseInt(last)<24*60*60*1000)return false;
+  if(!isIOSDevice()&&!deferredPrompt)return false;
+  return true;
+}
+function showAutoInstallPopup(){
+  if(autoInstallShown||!shouldShowInstallPopup())return false;
+  autoInstallShown=true;
+  localStorage.setItem('clevelup_install_last_shown',Date.now().toString());
+  var p=isIOSDevice()?$('iosInstallModal'):$('autoInstallPopup');
+  if(p){p.classList.add('show');p.style.display='flex';return true;}
+  return false;
+}
+function dismissInstallPopup(){
+  var p=$('autoInstallPopup');
+  if(p){p.classList.remove('show');p.style.display='none';}
+  if($('neverShowInstall')&&$('neverShowInstall').checked){
+    localStorage.setItem('clevelup_install_dismissed','never');
+  }
+}
+function closeIosInstallModal(){
+  var m=$('iosInstallModal');
+  if(m){m.classList.remove('show');m.style.display='none';}
+}
+function installAppFromPopup(){
+  dismissInstallPopup();
+  if(isIOSDevice()){
+    var m=$('iosInstallModal');
+    if(m){m.classList.add('show');m.style.display='flex';}
+    return;
+  }
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(r){
+      if(r.outcome==='accepted'){
+        localStorage.setItem('clevelup_installed','yes');
+        toast('Installing... ✅');
+      }
+      deferredPrompt=null;
+    });
+  }else{
+    toast('Tap browser menu → Install App / Add to Home Screen');
+  }
+}
+function triggerInstallAfterLogin(){
+  if(installCheckTimer)clearInterval(installCheckTimer);
+  var tries=0;
+  installCheckTimer=setInterval(function(){
+    tries++;
+    if(showAutoInstallPopup()||tries>=10){
+      clearInterval(installCheckTimer);
+      installCheckTimer=null;
+    }
+  },3000);
+}
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();
+  deferredPrompt=e;
+  console.log('Install ready ✅');
+  triggerInstallAfterLogin();
+});
+window.addEventListener('appinstalled',function(){
+  localStorage.setItem('clevelup_installed','yes');
+  dismissInstallPopup();
+  closeIosInstallModal();
+  toast('App installed ✅');
+});
+window.addEventListener('DOMContentLoaded',function(){
+  applySavedSettings();
+  var cs=$('callScreen');
+  if(cs){cs.classList.remove('active');cs.style.display='none';}
+  var popup=$('autoInstallPopup');
+  if(popup){
+    popup.style.display='none';
+    popup.addEventListener('click',function(e){
+      if(e.target.id==='autoInstallPopup')dismissInstallPopup();
+    });
+  }
+  var ios=$('iosInstallModal');
+  if(ios){
+    ios.style.display='none';
+    ios.addEventListener('click',function(e){
+      if(e.target.id==='iosInstallModal')closeIosInstallModal();
+    });
+  }
+});
+window.addEventListener('load',function(){
+  setTimeout(hideSplash,1800);
+});
 var swRegistration=null,swRefreshing=false;
+var hadSwController=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
 function showUpdateBanner(){
   if(sessionStorage.getItem('clevel_update_dismissed'))return;
   var el=document.getElementById('updateBanner');
@@ -1134,7 +1237,7 @@ function dismissAppUpdate(){
   if(el)el.style.display='none';
   sessionStorage.setItem('clevel_update_dismissed','1');
 }
-  function applyAppUpdate(){
+function applyAppUpdate(){
   sessionStorage.removeItem('clevel_update_dismissed');
   if(swRegistration&&swRegistration.waiting)swRegistration.waiting.postMessage({type:'SKIP_WAITING'});
   else location.reload();
@@ -1145,18 +1248,28 @@ async function checkAppUpdate(){
     if(!swRegistration)swRegistration=await navigator.serviceWorker.ready;
     sessionStorage.removeItem('clevel_update_dismissed');
     await swRegistration.update();
-    if(swRegistration.waiting||swRegistration.installing){showUpdateBanner();toast('Update available');}
+    if(swRegistration.waiting){showUpdateBanner();toast('Update available');}
+    else if(swRegistration.installing){
+      toast('Checking update...');
+      swRegistration.installing.addEventListener('statechange',function(){
+        if(this.state==='installed'&&navigator.serviceWorker.controller){
+          showUpdateBanner();toast('Update available');
+        }
+      });
+    }
     else toast('App is up to date ✅');
   }catch(e){console.log(e);toast('Update check failed');}
 }
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!hadSwController)return;
     if(swRefreshing)return;
     swRefreshing=true;
     location.reload();
   });
   navigator.serviceWorker.register('firebase-messaging-sw.js').then(function(reg){
     swRegistration=reg;
+    console.log('SW scope:',reg.scope);
     if(reg.waiting&&navigator.serviceWorker.controller)showUpdateBanner();
     reg.addEventListener('updatefound',function(){
       var newWorker=reg.installing;
@@ -1294,7 +1407,7 @@ function handleNotifUrl(){
     showSection('notifSec');
   }
   history.replaceState({},'',location.pathname);
-  }
+}
 function openSettingsPage(){showSection('settingsSec');}
 function closeProfile(){showSection('homeSec');}
 function showProfile(){
@@ -3271,28 +3384,6 @@ async function loadCallHistory(){
   }catch(e){}
 }
 setInterval(function(){if(uid())loadCallHistory();},15000);
-var autoInstallShown=false,deferredPrompt=null;
-function isAppInstalled(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;}
-function shouldShowInstallPopup(){if(isAppInstalled()||document.body.classList.contains('on-login')||!currentUser)return false;if(localStorage.getItem('clevelup_install_dismissed')==='never'||localStorage.getItem('clevelup_installed')==='yes')return false;var last=localStorage.getItem('clevelup_install_last_shown');return !(last&&Date.now()-parseInt(last)<24*60*60*1000);}
-function showAutoInstallPopup(){if(autoInstallShown||!shouldShowInstallPopup())return;autoInstallShown=true;localStorage.setItem('clevelup_install_last_shown',Date.now().toString());var p=$('autoInstallPopup');if(p){p.classList.add('show');p.style.display='flex';}}
-function dismissInstallPopup(){var p=$('autoInstallPopup');if(p){p.classList.remove('show');p.style.display='none';}if($('neverShowInstall')&&$('neverShowInstall').checked)localStorage.setItem('clevelup_install_dismissed','never');}
-function closeIosInstallModal(){var m=$('iosInstallModal');if(m){m.classList.remove('show');m.style.display='none';}}
-function installAppFromPopup(){
-  dismissInstallPopup();
-  if(/iphone|ipad|ipod/i.test(navigator.userAgent)){var m=$('iosInstallModal');if(m){m.classList.add('show');m.style.display='flex';}return;}
-  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(r){if(r.outcome==='accepted'){localStorage.setItem('clevelup_installed','yes');toast('Installing... ✅');}deferredPrompt=null;});}
-  else toast('Tap browser menu → Install App / Add to Home Screen');
-}
-function triggerInstallAfterLogin(){setTimeout(function(){if(shouldShowInstallPopup())showAutoInstallPopup();},3000);}
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});
-window.addEventListener('appinstalled',function(){localStorage.setItem('clevelup_installed','yes');dismissInstallPopup();});
-window.addEventListener('DOMContentLoaded',function(){
-  applySavedSettings();
-  var cs=$('callScreen');if(cs){cs.classList.remove('active');cs.style.display='none';}
-  var popup=$('autoInstallPopup');if(popup){popup.style.display='none';popup.addEventListener('click',function(e){if(e.target.id==='autoInstallPopup')dismissInstallPopup();});}
-  var ios=$('iosInstallModal');if(ios){ios.style.display='none';ios.addEventListener('click',function(e){if(e.target.id==='iosInstallModal')closeIosInstallModal();});}
-});
-window.addEventListener('load',function(){setTimeout(hideSplash,1800);});
 var earnGigFilter='all',currentTaskId=null,currentTaskReward=0;
 function earnEscape(s){return esc(s);}
 function openEarnPage(){showSection('earnSec');window.scrollTo(0,0);loadEarnSummary();loadMyGigOrders();loadGigs();loadSponsoredTasks();loadEarnReferral();loadHomeEarnCard();}
