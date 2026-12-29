@@ -86,11 +86,20 @@ messaging.onBackgroundMessage(function(payload){
   var isCall = type === 'incoming_call';
   var isGroup = type === 'group_message';
 
-  var url = self.registration.scope;
-  try{
-    var u = new URL(data.url || './', self.registration.scope);
-    if(u.origin === self.location.origin) url = u.href;
-  }catch(e){}
+  var target = new URL('./', self.registration.scope);
+  if(data.url){
+    try{
+      var supplied = new URL(data.url, self.registration.scope);
+      if(supplied.origin === self.location.origin) target = supplied;
+    }catch(e){}
+  }
+  target.searchParams.set('notif', type);
+  if(data.broadcastId) target.searchParams.set('broadcastId', data.broadcastId);
+  if(data.callId) target.searchParams.set('callId', data.callId);
+  if(data.callerId) target.searchParams.set('callerId', data.callerId);
+  if(data.from) target.searchParams.set('from', data.from);
+  if(data.orderId) target.searchParams.set('orderId', data.orderId);
+  if(data.postId) target.searchParams.set('postId', data.postId);
 
   var icon = new URL('icon-192.png', self.registration.scope).href;
 
@@ -98,11 +107,17 @@ messaging.onBackgroundMessage(function(payload){
     body: body,
     icon: icon,
     badge: icon,
-    tag: isCall ? 'incoming-call' : (data.tag || 'clevelup'),
+    tag: isCall ? 'incoming-call' : (data.broadcastId || data.tag || 'clevelup'),
     renotify: true,
     requireInteraction: isCall,
     vibrate: isCall ? [300,150,300,150,300] : isGroup ? [80,50,80] : [100,50,100],
-    data: { url: url, type: type }
+    data: {
+      url: target.href,
+      type: type,
+      broadcastId: data.broadcastId || '',
+      callId: data.callId || '',
+      callerId: data.callerId || ''
+    }
   });
 });
 
