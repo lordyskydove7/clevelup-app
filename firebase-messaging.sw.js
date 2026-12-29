@@ -22,7 +22,7 @@ self.addEventListener('install', function(event){
       return Promise.all(APP_SHELL.map(function(url){
         return cache.add(url).catch(function(){});
       }));
-    }).then(function(){ return self.skipWaiting(); })
+    })
   );
 });
 
@@ -43,7 +43,6 @@ self.addEventListener('message', function(event){
 self.addEventListener('fetch', function(event){
   var req = event.request;
   if(req.method !== 'GET') return;
-
   var url = new URL(req.url);
   if(url.origin !== self.location.origin) return;
   if(url.pathname.indexOf('firebase-messaging-sw.js') !== -1) return;
