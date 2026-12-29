@@ -13,7 +13,7 @@ firebase.initializeApp({
 });
 
 var messaging = firebase.messaging();
-var CACHE_VERSION = 'clevelup-v1.4.7';
+var CACHE_VERSION = 'clevelup-v1.3.5';
 var APP_SHELL = ['./','index.html','icon-192.png','icon-512.png','manifest.json'];
 
 self.addEventListener('install', function(event){
