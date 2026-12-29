@@ -319,8 +319,8 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 </div>
 
 <div id="notifSec" class="section">
-<div style="display:flex;align-items:center;gap:10px"><button onclick="showSection('homeSec')" style="width:38px;height:38px;border-radius:50%;padding:0">←</button><h2 style="margin:0;flex:1">🔔 Notifications</h2><button onclick="loadNotifs()" style="width:38px;height:38px;border-radius:50%;padding:0">↻</button></div>
-<button onclick="clearNotifications()" style="margin-top:12px">Clear All</button>
+<div style="display:flex;align-items:center;gap:10px"><button type="button" onclick="showSection('homeSec')" style="width:38px;height:38px;border-radius:50%;padding:0">←</button><h2 style="margin:0;flex:1">🔔 Notifications</h2><button type="button" id="notifReloadBtn" onclick="refreshNotifs(this)" aria-label="Reload notifications" style="width:38px;height:38px;border-radius:50%;padding:0">↻</button></div>
+<button type="button" onclick="clearNotifications()" style="margin-top:12px">Clear All</button>
 <div id="notifList"><p class="empty">Loading notifications...</p></div>
 </div>
 
@@ -504,13 +504,14 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 <button onclick="restoreChatKey()" style="width:100%;margin-top:8px">♻️ Restore Chats</button></div></div>
 
 <div id="settingPage-permissions" class="settingPage" style="display:none">
-<button onclick="closeSettingPage()">← Back</button>
+<button type="button" onclick="closeSettingPage()">← Back</button>
 <div class="card"><h3>🔐 Permissions & Storage</h3>
-<button onclick="testCameraMic(true)" style="width:100%;margin:6px 0">📷 Camera & Microphone</button>
-<button onclick="enableNotifications()" style="width:100%;margin:6px 0">🔔 Notifications</button>
-<button onclick="getLocation().then(function(l){ if(l) toast('Location allowed ✅'); })" style="width:100%;margin:6px 0">📍 Location</button>
-<button onclick="requestPersistentStorage().then(function(){ checkStorage(true); })" style="width:100%;margin:6px 0">💾 Persistent Storage</button>
-<button onclick="clearAppCache()" style="width:100%;margin:6px 0">🧹 Clear Cache</button>
+<button type="button" onclick="testCameraMic(true)" style="width:100%;margin:6px 0">📷 Camera & Microphone</button>
+<button type="button" onclick="initFCM()" style="width:100%;margin:6px 0">🔔 Enable Push Notifications</button>
+<p id="fcmStatus"><small>Push status go show here</small></p>
+<button type="button" onclick="getLocation().then(function(l){ if(l) toast('Location allowed ✅'); })" style="width:100%;margin:6px 0">📍 Location</button>
+<button type="button" onclick="requestPersistentStorage().then(function(){ checkStorage(true); })" style="width:100%;margin:6px 0">💾 Persistent Storage</button>
+<button type="button" onclick="clearAppCache()" style="width:100%;margin:6px 0">🧹 Clear Cache</button>
 <p id="storageInfo"><small>Storage info go show here</small></p></div></div>
 
 <div id="settingPage-account" class="settingPage" style="display:none">
@@ -1133,7 +1134,7 @@ function dismissAppUpdate(){
   if(el)el.style.display='none';
   sessionStorage.setItem('clevel_update_dismissed','1');
 }
-function applyAppUpdate(){
+  function applyAppUpdate(){
   sessionStorage.removeItem('clevel_update_dismissed');
   if(swRegistration&&swRegistration.waiting)swRegistration.waiting.postMessage({type:'SKIP_WAITING'});
   else location.reload();
@@ -1183,21 +1184,23 @@ async function initFCM(){
     fcmMessaging=firebase.messaging();
     var token=await fcmMessaging.getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:registration});
     if(!token){setStatus('No FCM token');return;}
-    await db.ref('fcmTokens/'+currentUser.uid).set(token);
-    await db.ref('users/'+currentUser.uid+'/fcmToken').set(token);
-    await db.ref('users/'+currentUser.uid+'/fcmEnabled').set(true);
-    fcmMessaging.onMessage(function(payload){
-      var title=(payload.notification&&payload.notification.title)||(payload.data&&payload.data.title)||'ClevelUp';
-      var body=(payload.notification&&payload.notification.body)||(payload.data&&payload.data.body)||'';
-      toast(title+(body?': '+body:''));
-      if(payload.data&&payload.data.type==='incoming_call'){
-        startCallRing();
-        if(typeof startCallListener==='function')startCallListener();
-      }else{
-        notifyStyle(payload.data&&payload.data.type==='group_message'?'group':'message');
-      }
-      if(typeof loadNotifs==='function')loadNotifs();
-    });
+    await backendJson('/api/fcm/save-token','POST',{token:token});
+    if(!window._fcmListenerAdded){
+      window._fcmListenerAdded=true;
+      fcmMessaging.onMessage(function(payload){
+        var title=(payload.notification&&payload.notification.title)||(payload.data&&payload.data.title)||'ClevelUp';
+        var body=(payload.notification&&payload.notification.body)||(payload.data&&payload.data.body)||'';
+        toast(title+(body?': '+body:''));
+        if(payload.data&&payload.data.type==='incoming_call'){
+          startCallRing();
+          if(typeof startCallListener==='function')startCallListener();
+        }else{
+          notifyStyle(payload.data&&payload.data.type==='group_message'?'group':'message');
+        }
+        if(typeof loadNotifs==='function')loadNotifs();
+        if(payload.data&&payload.data.type==='broadcast'&&typeof loadBroadcasts==='function')loadBroadcasts(payload.data.broadcastId);
+      });
+    }
     setStatus('✅ Push Enabled');notifyStyle('success');
   }catch(e){console.log('FCM error',e);setStatus('Push error: '+e.message);}
 }
@@ -1207,6 +1210,7 @@ function showSection(id){
   document.querySelectorAll('.page').forEach(function(p){p.style.display='none';});
   var el=$(id);if(el)el.style.display='block';
   document.querySelectorAll('#bottomNav button').forEach(function(b){b.classList.toggle('active',b.dataset.sec===id);});
+  if(id==='homeSec'&&typeof loadBroadcasts==='function')loadBroadcasts();
   if(id==='friendsSec'&&typeof loadFriends==='function')loadFriends();
   if(id==='messengerSec'&&typeof loadChats==='function')loadChats();
   if(id==='marketSec'&&typeof renderMarketplace==='function')renderMarketplace();
@@ -1224,6 +1228,73 @@ function showSection(id){
   if((id==='walletSec'||id==='transactionsSec')&&typeof loadTransactions==='function')loadTransactions();
   window.scrollTo(0,0);
 }
+function getDismissedBroadcasts(){
+  try{return JSON.parse(localStorage.getItem('dismissedBroadcasts')||'[]');}
+  catch(e){return [];}
+}
+function dismissBroadcast(id,event){
+  if(event)event.stopPropagation();
+  var dismissed=getDismissedBroadcasts();
+  if(!dismissed.includes(id))dismissed.push(id);
+  localStorage.setItem('dismissedBroadcasts',JSON.stringify(dismissed));
+  var el=document.getElementById('broadcast-'+id);
+  if(el)el.remove();
+  toast('Broadcast dismissed');
+}
+async function loadBroadcasts(highlightId){
+  try{
+    var home=$('homeSec');if(!home)return;
+    var box=$('broadcastList');
+    if(!box){
+      box=document.createElement('div');
+      box.id='broadcastList';
+      home.insertBefore(box,home.firstChild);
+    }
+    var snap=await db.ref('broadcasts').limitToLast(20).once('value');
+    var dismissed=getDismissedBroadcasts();
+    var items=[];
+    snap.forEach(function(c){
+      var b=c.val()||{};b.id=c.key;
+      if(!dismissed.includes(b.id)||b.id===highlightId)items.push(b);
+    });
+    items.sort(function(a,b){return (b.time||b.at||0)-(a.time||a.at||0);});
+    box.innerHTML=items.map(function(b){
+      return '<div class="card" id="broadcast-'+b.id+'" data-broadcast-id="'+b.id+'" style="margin:8px 0;border-left:4px solid #2563eb;position:relative;padding-right:42px">'
+        +'<button onclick="dismissBroadcast(\''+b.id+'\',event)" aria-label="Dismiss broadcast" style="position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:18px;cursor:pointer;line-height:1">✕</button>'
+        +'<b>'+esc(b.title||'📢 ClevelUp')+'</b>'
+        +'<div style="white-space:pre-wrap;margin-top:6px">'+esc(b.body||b.text||'')+'</div>'
+        +'<div style="font-size:12px;opacity:.65;margin-top:8px">'
+        +new Date(b.time||b.at||Date.now()).toLocaleString()
+        +'</div></div>';
+    }).join('');
+    if(highlightId){
+      setTimeout(function(){
+        var el=document.getElementById('broadcast-'+highlightId);
+        if(el){
+          el.scrollIntoView({behavior:'smooth',block:'center'});
+          el.style.outline='2px solid #2563eb';
+        }
+      },300);
+    }
+  }catch(e){console.log('Broadcast load error',e);}
+}
+function handleNotifUrl(){
+  var q=new URLSearchParams(location.search);
+  var type=q.get('notif');
+  if(!type)return;
+  if(type==='broadcast'){
+    showSection('homeSec');
+    loadBroadcasts(q.get('broadcastId'));
+  }else if(type==='incoming_call'){
+    showSection('messengerSec');
+    if(typeof startCallListener==='function')startCallListener();
+  }else if(type==='friend_request'||type==='friend'){
+    showSection('friendsSec');
+  }else{
+    showSection('notifSec');
+  }
+  history.replaceState({},'',location.pathname);
+  }
 function openSettingsPage(){showSection('settingsSec');}
 function closeProfile(){showSection('homeSec');}
 function showProfile(){
@@ -2172,19 +2243,118 @@ function downloadViewedPic(){var a=document.createElement('a');a.href=$('viewPic
 function shareMyProfile(){if(navigator.share)navigator.share({text:'Follow me on ClevelUp: '+(myProfile.name||''),url:location.href});else toast('Link copied');}
 function copyMyProfileLink(){if(navigator.clipboard)navigator.clipboard.writeText(location.href);toast('Link copied');}
 function showMyViewers(){toast('No viewers yet');}
-function shareLiveLocation(){
-  if(!confirm('Share your exact live location with this chat?'))return;
-  if(!navigator.geolocation)return toast('Location not supported');
-  navigator.geolocation.getCurrentPosition(async function(p){
-    return guard(async function(){
-      if(!currentChatId)return;
-      var plain='📍 Live Location: https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude;
-      var enc=await encryptForPeer(plain,currentChatUser);
-      await db.ref('chats/'+currentChatId).push({from:uid(),to:currentChatUser,text:enc,time:Date.now(),encrypted:true});
-      toast('Location shared 🔒');
+function getLocation(){
+  return new Promise(function(resolve){
+    if(!navigator.geolocation){
+      toast('Location not supported');
+      resolve(null);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(function(p){
+      resolve({
+        lat:p.coords.latitude,
+        lng:p.coords.longitude,
+        accuracy:p.coords.accuracy
+      });
+    },function(e){
+      console.log('Location error',e);
+      toast(e.code===1?'Location permission denied':'Location unavailable');
+      resolve(null);
+    },{
+      enableHighAccuracy:true,
+      timeout:10000,
+      maximumAge:60000
     });
-  },function(){toast('Location permission denied');});
+  });
 }
+async function shareLiveLocation(){
+  if(!confirm('Share your exact live location with this chat?'))return;
+  if(!currentChatId)return toast('Open a chat first');
+  toast('Getting location...');
+  var loc=await getLocation();
+  if(!loc)return;
+  return guard(async function(){
+    var plain='📍 Live Location: https://maps.google.com/?q='+loc.lat+','+loc.lng;
+    var enc=await encryptForPeer(plain,currentChatUser);
+    await db.ref('chats/'+currentChatId).push({
+      from:uid(),
+      to:currentChatUser,
+      text:enc,
+      time:Date.now(),
+      encrypted:true
+    });
+    toast('Location shared 🔒');
+  });
+}
+function formatBytes(bytes){
+  bytes=Number(bytes)||0;
+  if(bytes<1024)return bytes+' B';
+  if(bytes<1024*1024)return (bytes/1024).toFixed(1)+' KB';
+  if(bytes<1024*1024*1024)return (bytes/(1024*1024)).toFixed(1)+' MB';
+  return (bytes/(1024*1024*1024)).toFixed(2)+' GB';
+}
+async function checkStorage(showToast){
+  var el=$('storageInfo');
+  try{
+    if(!navigator.storage||!navigator.storage.estimate){
+      if(el)el.innerHTML='<small>Storage info not supported</small>';
+      if(showToast)toast('Storage info not supported');
+      return null;
+    }
+    var estimate=await navigator.storage.estimate();
+    var persisted=false;
+    if(navigator.storage.persisted)persisted=await navigator.storage.persisted();
+    var usage=estimate.usage||0;
+    var quota=estimate.quota||0;
+    var percent=quota?((usage/quota)*100).toFixed(1):'0.0';
+    if(el)el.innerHTML='<small>Used: '+formatBytes(usage)+' / '+formatBytes(quota)+' ('+percent+'%)<br>Persistent: '+(persisted?'Yes ✅':'No')+'</small>';
+    if(showToast)toast('Storage: '+formatBytes(usage)+' used');
+    return {usage:usage,quota:quota,persisted:persisted};
+  }catch(e){
+    console.log('checkStorage error',e);
+    if(el)el.innerHTML='<small>Storage check failed</small>';
+    if(showToast)toast('Storage check failed');
+    return null;
+  }
+}
+async function requestPersistentStorage(){
+  try{
+    if(!navigator.storage||!navigator.storage.persist){
+      toast('Persistent storage not supported');
+      return false;
+    }
+    var already=false;
+    if(navigator.storage.persisted)already=await navigator.storage.persisted();
+    if(already){
+      toast('Persistent storage already on ✅');
+      return true;
+    }
+    var granted=await navigator.storage.persist();
+    toast(granted?'Persistent storage allowed ✅':'Persistent storage denied');
+    return granted;
+  }catch(e){
+    console.log('Persistent storage error',e);
+    toast('Persistent storage failed');
+    return false;
+  }
+}
+  async function clearAppCache(){
+  if(!confirm('Clear app cache? You fit need reload app after.'))return;
+  try{
+    if('caches' in window){
+      var keys=await caches.keys();
+      await Promise.all(keys.map(function(key){return caches.delete(key);}));
+    }
+    cachedRtcConfig=null;
+    cachedRtcConfigAt=0;
+    toast('Cache cleared ✅');
+    if(typeof checkStorage==='function')checkStorage(false);
+    setTimeout(function(){location.reload();},800);
+  }catch(e){
+    console.log('Clear cache error',e);
+    toast('Clear cache failed');
+  }
+  }
 async function viewUserProfile(otherUid){
   if(!otherUid)return;
   if(otherUid===uid())return showProfile();
@@ -2569,29 +2739,138 @@ function openWhatsAppChannel(){followWhatsAppChannel();}
 function shareWhatsAppChannel(){var text='Follow ClevelUp on WhatsApp Channel 👇';if(navigator.share)navigator.share({title:'ClevelUp',text:text,url:WA_CHANNEL_LINK});else window.open('https://wa.me/?text='+encodeURIComponent(text+' '+WA_CHANNEL_LINK),'_blank');}
 function addWhatsAppPost(){window.open(WA_CHANNEL_LINK,'_blank');toast('Post am for WhatsApp Channel');}
 function chatOnWhatsApp(){window.open('https://wa.me/'+WA_SUPPORT_NUMBER+'?text='+encodeURIComponent('Hi ClevelUp Support'),'_blank');}
-async function sendNotif(toUid,text){if(!uid()||!toUid||toUid===uid())return;try{await db.ref('notifs/'+toUid).push({from:uid(),name:myDisplayName(),text:String(text||'').slice(0,500),time:Date.now(),read:false});}catch(e){}}
-async function loadNotifs(){
-  if(!uid())return;ensurePublicProfile();
+async function sendNotif(toUid,text,extra){
+  if(!uid()||!toUid||toUid===uid())return;
+  extra=extra||{};
   try{
-    var results=await Promise.all([db.ref('notifs/'+uid()).once('value').catch(function(){return null;}),db.ref('notifications/'+uid()).once('value').catch(function(){return null;})]);
+    await db.ref('notifs/'+toUid).push(Object.assign({
+      from:uid(),
+      name:myDisplayName(),
+      text:String(text||'').slice(0,500),
+      body:String(text||'').slice(0,500),
+      time:Date.now(),
+      at:Date.now(),
+      read:false
+    },extra));
+  }catch(e){console.log('sendNotif error',e);}
+}
+async function loadNotifs(){
+  if(!uid())return [];ensurePublicProfile();
+  try{
+    var paths=['notifs/','notifications/'];
+    var results=await Promise.all(paths.map(function(p){
+      return db.ref(p+uid()).once('value').catch(function(){return null;});
+    }));
     var map=new Map();
-    results.forEach(function(snap){if(!snap)return;snap.forEach(function(c){var n=c.val()||{};var key=(n.title||'')+'|'+(n.text||n.body||'')+'|'+(n.time||n.at||'');if(!map.has(key))map.set(key,n);});});
-    var items=Array.from(map.values()).sort(function(x,y){return ((y.time||y.at||0)-(x.time||x.at||0));});
+    results.forEach(function(snap,i){
+      if(!snap)return;
+      snap.forEach(function(c){
+        var n=c.val()||{};
+        n._key=c.key;
+        n._path=paths[i];
+        var key=(n.type||'')+'|'+(n.broadcastId||n.postId||n.orderId||'')+'|'+(n.title||'')+'|'+(n.text||n.body||'')+'|'+(n.time||n.at||'');
+        if(!map.has(key))map.set(key,n);
+      });
+    });
+    var items=Array.from(map.values()).sort(function(x,y){
+      return ((y.time||y.at||0)-(x.time||x.at||0));
+    });
+    window._notifs=items;
     var unread=items.filter(function(n){return !n.read;}).length;
-    if($('notifList'))$('notifList').innerHTML=items.map(function(n){return '<div class="card" style="margin:8px 0">'+(n.title?'<b>'+esc(n.title)+'</b><br>':'')+esc(n.text||n.body||'Notification')+'</div>';}).join('')||'<p class="empty">No notifications</p>';
-    if($('notifBadge')){$('notifBadge').style.display=unread?'inline-block':'none';$('notifBadge').textContent=unread;}
-  }catch(e){}
+    if($('notifList'))$('notifList').innerHTML=items.map(function(n,i){
+      return '<div class="card" onclick="openNotif('+i+')" style="margin:8px 0;cursor:pointer;'
+        +(n.read?'opacity:.75':'border-left:4px solid #2563eb')+'">'
+        +(n.title?'<b>'+esc(n.title)+'</b><br>':'')
+        +(n.name&&!n.title?'<b>'+esc(n.name)+'</b><br>':'')
+        +esc(n.text||n.body||'Notification')
+        +'<div style="font-size:12px;opacity:.65;margin-top:6px">'
+        +new Date(n.time||n.at||Date.now()).toLocaleString()
+        +' · Tap to open ›</div></div>';
+    }).join('')||'<p class="empty">No notifications</p>';
+    if($('notifBadge')){
+      $('notifBadge').style.display=unread?'inline-block':'none';
+      $('notifBadge').textContent=unread;
+    }
+    return items;
+  }catch(e){
+    console.log('loadNotifs error',e);
+    if($('notifList'))$('notifList').innerHTML='<p class="empty">Failed to load notifications. Tap Reload.</p>';
+    throw e;
+  }
+}
+async function refreshNotifs(btn){
+  if(btn){
+    if(btn.disabled)return;
+    btn.disabled=true;
+    btn.dataset.oldText=btn.textContent;
+    btn.textContent='…';
+  }
+  try{
+    await loadNotifs();
+    toast('Notifications refreshed ✅');
+  }catch(e){
+    console.log('refreshNotifs error',e);
+    toast('Notification reload failed');
+  }finally{
+    if(btn){
+      btn.disabled=false;
+      btn.textContent=btn.dataset.oldText||'↻';
+    }
+  }
+}
+async function reloadNotifs(btn){return refreshNotifs(btn);}
+async function reloadNotifications(btn){return refreshNotifs(btn);}
+async function openNotif(i){
+  var n=(window._notifs||[])[i];
+  if(!n)return;
+  try{await db.ref(n._path+uid()+'/'+n._key+'/read').set(true);}catch(e){}
+  var type=String(n.type||'').toLowerCase();
+  if(type==='broadcast'||n.broadcastId){
+    showSection('homeSec');
+    if(typeof loadBroadcasts==='function')await loadBroadcasts(n.broadcastId);
+  }else if(type==='incoming_call'){
+    showSection('messengerSec');
+    if(typeof startCallListener==='function')startCallListener();
+  }else if((type==='message'||type==='chat'||type==='group_message')&&(n.from||n.senderId)){
+    if(typeof openChat==='function')openChat(n.from||n.senderId);
+    else showSection('messengerSec');
+  }else if(type==='friend_request'||type==='friend'||type==='friend_accept'){
+    showSection('friendsSec');
+  }else if(type==='order'||n.orderId){
+    if(typeof showOrders==='function')showOrders();
+    else showSection('marketSec');
+  }else if(n.postId){
+    showSection('homeSec');
+    setTimeout(function(){
+      var el=document.getElementById('post-'+n.postId);
+      if(el){
+        el.scrollIntoView({behavior:'smooth',block:'center'});
+        el.style.outline='2px solid #2563eb';
+      }
+    },500);
+  }else if(n.from&&n.from!=='system'){
+    showSection('friendsSec');
+  }else{
+    showSection('homeSec');
+  }
+  loadNotifs().catch(function(){});
 }
 async function clearNotifications(){
   if(!uid())return;
   var paths=['notifs/','notifications/'];
   for(var i=0;i<paths.length;i++){
-    try{var snap=await db.ref(paths[i]+uid()).once('value'),updates={};snap.forEach(function(c){updates[c.key]=null;});if(Object.keys(updates).length)await db.ref(paths[i]+uid()).update(updates);}catch(e){}
+    try{
+      var snap=await db.ref(paths[i]+uid()).once('value');
+      var updates={};
+      snap.forEach(function(c){updates[c.key]=null;});
+      if(Object.keys(updates).length)await db.ref(paths[i]+uid()).update(updates);
+    }catch(e){}
   }
+  window._notifs=[];
   if($('notifList'))$('notifList').innerHTML='<p class="empty">No notifications</p>';
   if($('notifBadge'))$('notifBadge').style.display='none';
   toast('Notifications cleared ✅');
-}
+  }
 function showAdminPanel(){document.querySelectorAll('.section,.page').forEach(function(s){s.style.display='none';});$('adminDashboard').style.display='block';if($('adminUIDShow'))$('adminUIDShow').textContent='UID: '+uid();if($('adminUIDShow2'))$('adminUIDShow2').textContent='UID: '+uid();loadAdmin();}
 function closeAdmin(){$('adminDashboard').style.display='none';showSection('homeSec');}
 async function loadAdmin(){
@@ -2638,7 +2917,6 @@ function exportMyData(){
   a.href=URL.createObjectURL(blob);a.download='my-data.json';a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
 }
-function clearAppCache(){localStorage.clear();cachedRtcConfig=null;cachedRtcConfigAt=0;toast('Cache cleared');}
 function shareReferral(){var code=myProfile.referralCode||uid(),link=location.origin+location.pathname+'?ref='+encodeURIComponent(code);if(navigator.share)navigator.share({text:'Join ClevelUp with my code '+code,url:link});else{navigator.clipboard.writeText(link);toast('Referral link copied');}}
 function contactSupport(){chatOnWhatsApp();}
 function sendHelpReport(){var t=(($('helpReportText')&&$('helpReportText').value)||'').trim();if(!t)return toast('Write problem first');db.ref('helpReports').push({uid:uid(),text:t.slice(0,1000),time:Date.now()});toast('Report sent ✅');if($('helpReportText'))$('helpReportText').value='';}
@@ -2732,6 +3010,33 @@ function showCallScreen(type,incoming){
   if($('incomingCallBtns'))$('incomingCallBtns').style.display=incoming?'flex':'none';
   if($('activeCallBtns'))$('activeCallBtns').style.display=incoming?'none':'flex';
   stopCallTimer();doVibrate(incoming?[300,150,300]:[200]);
+}
+async function testCameraMic(showToast){
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      if(showToast)toast('Camera/Mic not supported');
+      return false;
+    }
+    var stream=await navigator.mediaDevices.getUserMedia({
+      audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+      video:{facingMode:callFacingMode,width:{ideal:1280},height:{ideal:720}}
+    });
+    stream.getTracks().forEach(function(track){track.stop();});
+    if(showToast)toast('Camera & Microphone allowed ✅');
+    return true;
+  }catch(e){
+    console.log('Camera/Mic error',e);
+    if(showToast){
+      toast(e.name==='NotAllowedError'
+        ?'Camera/Mic permission denied'
+        :e.name==='NotFoundError'
+        ?'Camera or microphone not found'
+        :e.name==='NotReadableError'
+        ?'Camera/Mic dey busy for another app'
+        :'Camera/Mic error: '+e.message);
+    }
+    return false;
+  }
 }
 async function getCallMedia(type){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Camera/microphone no supported for this browser');
