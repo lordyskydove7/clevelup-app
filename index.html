@@ -66,9 +66,22 @@ body.on-login{padding-top:0!important;padding-bottom:0!important}
 .empty{color:var(--muted);text-align:center;padding:20px 10px;font-size:14px}
 .search-row{display:flex;gap:6px;align-items:center}.search-row input{flex:1;min-width:0;margin:0}.search-row button{flex-shrink:0}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-#authSec{margin-top:26px;background:var(--card);border:1px solid var(--border);border-radius:26px;padding:26px 20px;box-shadow:0 22px 55px rgba(0,0,0,.30)}
-#authSec h1{font-size:32px;background:linear-gradient(135deg,#7C3AED,#EC4899);-webkit-background-clip:text;background-clip:text;color:transparent}
-#authSec button{width:100%;border-radius:14px;padding:15px;font-size:15px}#authSec input{border-radius:14px;padding:15px}
+#authSec{max-width:430px;margin:18px auto 30px;background:transparent;border:none;padding:10px 2px;box-shadow:none}
+.auth-logo{text-align:center;margin-bottom:22px}.auth-logo img{width:76px;height:76px;border-radius:20px;box-shadow:0 12px 35px rgba(124,58,237,.55)}
+.auth-logo h2{font-size:30px;margin:10px 0 6px}.auth-logo h2 span{color:#8B5CF6}
+.auth-pill{display:inline-block;border:1px solid #7C3AED;color:#C4B5FD;padding:4px 14px;border-radius:99px;font-size:11px;letter-spacing:2px}
+#authSec h1{font-size:34px;margin:0 0 6px}.auth-sub{color:var(--muted);margin-bottom:20px}
+.auth-label{display:block;font-weight:600;margin:16px 0 8px}
+.auth-field{position:relative}.auth-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);z-index:1}
+.auth-field input{width:100%;padding:16px 52px 16px 44px;border-radius:14px;margin:0}
+#toggleAuthPass{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;padding:8px;font-size:18px;min-height:auto}
+.auth-apply{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:#2A1650;color:#A78BFA;border:1px solid #7C3AED;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800}
+.auth-agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:18px 0}.auth-agree input{width:20px;height:20px;min-height:auto;accent-color:#7C3AED;margin:1px 0 0}
+.auth-create{width:100%;padding:17px;border-radius:14px;font-size:17px;font-weight:800}
+.auth-login{text-align:center;color:var(--muted);margin:18px 0}.auth-login button{background:none;color:#8B5CF6;font-weight:800;padding:4px;min-height:auto}
+.auth-or{display:flex;align-items:center;gap:14px;color:var(--muted);margin:16px 0}.auth-or:before,.auth-or:after{content:"";flex:1;height:1px;background:var(--border)}
+.auth-google{width:100%;padding:16px;border-radius:14px;background:#fff;color:#111;font-weight:700}
+.auth-forgot{width:100%;padding:14px;background:transparent;color:#8B5CF6;font-weight:700}
 .wallet-banner,.wallet-card{background:linear-gradient(135deg,#7C3AED,#4C1D95 55%,#17102B);border:none;border-radius:24px;padding:18px;color:#fff!important;margin:10px 0;position:relative;overflow:hidden;box-shadow:0 18px 38px rgba(124,58,237,.30)}
 .wallet-banner *,.wallet-card *{color:#fff!important}.wallet-card button{background:rgba(255,255,255,.14);color:#fff}.wallet-card .grad{background:#25D366;box-shadow:none}
 .walletBalShow{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.2px}
@@ -167,9 +180,9 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 </head>
 
 <body class="on-login" data-theme="dark">
-<div id="splashScreen"><img src="icon-512.png" style="width:110px;height:110px;border-radius:26px" alt="ClevelUp"><div class="splash-name">ClevelUp</div><p class="splash-tag">Chat, Shop, Earn</p><div class="splash-loader"><div class="splash-loader-bar"></div></div><div class="splash-version">v1.3.5🇳🇬</div></div>
+<div id="splashScreen"><img src="icon-512.png" style="width:110px;height:110px;border-radius:26px" alt="ClevelUp"><div class="splash-name">ClevelUp</div><p class="splash-tag">Chat, Shop, Earn</p><div class="splash-loader"><div class="splash-loader-bar"></div></div><div class="splash-version">v1.3.5</div></div>
 
-<div id="welcomeOverlay" style="display:none;position:fixed;inset:0;z-index:900;background:var(--overlay);align-items:center;justify-content:center;padding:20px"><div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px;width:100%;max-width:360px;text-align:center"><h1>👋</h1><h2 id="welcomeUserName">Hi, User 👋</h2><p style="color:var(--muted);margin:10px 0">Welcome to ClevelUp</p><button class="grad" onclick="closeWelcome()" style="width:100%;padding:14px">Continue →</button></div></div>
+<div id="welcomeOverlay" onclick="if(event.target.id==='welcomeOverlay')closeWelcome()" style="display:none;position:fixed;inset:0;z-index:900;background:var(--overlay);align-items:center;justify-content:center;padding:20px"><div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px;width:100%;max-width:360px;text-align:center"><h1>👋</h1><h2 id="welcomeUserName">Hi, User 👋</h2><p style="color:var(--muted);margin:10px 0">Welcome to ClevelUp</p><button class="grad" onclick="closeWelcome()" style="width:100%;padding:14px">Continue →</button></div></div>
 
 <div id="appWrap">
 <header class="top-header">
@@ -180,14 +193,19 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 
 <div class="container">
 <div id="authSec" class="section active" style="display:block">
-<h1 style="text-align:center;margin:20px 0">Welcome 👋</h1><p style="text-align:center;color:var(--muted);margin-bottom:16px">Chat, Shop, Earn — All in one SupaApp</p>
-<input id="authName" placeholder="Full Name e.g Tobi Ade"><input id="authEmail" type="email" placeholder="Email e.g tobi@gmail.com"><input id="authPass" type="password" placeholder="Password (6+ chars)"><input id="referralCodeInput" placeholder="Referral Code (Optional)">
-<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0"><input id="agreePolicy" type="checkbox" checked style="width:auto"> I agree to Terms & Policy</label>
-<button class="grad" onclick="doSignup()" style="width:100%;padding:14px">Create Account</button>
-<button onclick="doLogin()" style="width:100%;padding:14px;margin-top:8px;background:var(--card2)">Login</button>
-<button onclick="doGoogle()" style="width:100%;padding:14px;margin-top:8px;background:#fff;color:#000">G - Continue with Google</button>
-<button onclick="forgotPassword()" style="width:100%;padding:12px;margin-top:8px;background:transparent;color:var(--muted)">Forgot Password?</button>
-<hr style="border-color:var(--border);margin:16px 0"></div>
+<div class="auth-logo"><img src="icon-192.png" alt="ClevelUp"><h2>Clevel<span>Up</span></h2><span class="auth-pill">CHAT • SHOP • EARN</span></div>
+<h1>Welcome 👋</h1><p class="auth-sub">Chat, Shop, Earn — All in one SupaApp</p>
+<label class="auth-label">Full Name</label><div class="auth-field"><span class="auth-icon">👤</span><input id="authName" placeholder="Enter your full name" autocomplete="name"></div>
+<label class="auth-label">Email</label><div class="auth-field"><span class="auth-icon">✉️</span><input id="authEmail" type="email" placeholder="Enter your email address" autocomplete="email"></div>
+<label class="auth-label">Password</label><div class="auth-field"><span class="auth-icon">🔒</span><input id="authPass" type="password" placeholder="Enter your password" autocomplete="current-password"><button type="button" id="toggleAuthPass" onclick="toggleAuthPassword()" aria-label="Show password">👁️</button></div>
+<label class="auth-label">Referral Code <span style="color:#8B5CF6;font-weight:400">(Optional)</span></label><div class="auth-field"><span class="auth-icon">🎁</span><input id="referralCodeInput" placeholder="Enter referral code"><span class="auth-apply">APPLY</span></div>
+<label class="auth-agree"><input id="agreePolicy" type="checkbox"><span>I agree to <a href="#" onclick="openTermsPage('authSec');return false">Terms & Policy</a> and <a href="#" onclick="openLicensePage('authSec');return false">License</a></span></label>
+<button class="grad auth-create" onclick="doSignup()">Create Account →</button>
+<p class="auth-login">Already have an account? <button onclick="doLogin()">Login</button></p>
+<div class="auth-or">OR</div>
+<button class="auth-google" onclick="doGoogle()">G &nbsp;Continue with Google</button>
+<button class="auth-forgot" onclick="forgotPassword()">Forgot Password?</button>
+</div>
 
 <div id="homeSec" class="section">
 <h2 id="homeWelcomeName">Welcome back 👋</h2>
@@ -442,27 +460,43 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 
 <div id="settingsMenu">
 <div class="card" onclick="openSettingPage('profile')" style="cursor:pointer"><h3>👤 Profile</h3><p><small>Name, bio, view profile</small></p></div>
+<div class="card" onclick="openSettingPage('account')" style="cursor:pointer"><h3>👥 Account</h3><p><small>Blocked, password, export, delete account</small></p></div>
 <div class="card" onclick="openSettingPage('privacy')" style="cursor:pointer"><h3>🔒 Privacy</h3><p><small>Online, last seen, photo, who can message/call</small></p></div>
 <div class="card" onclick="openSettingPage('notifications')" style="cursor:pointer"><h3>🔔 Notifications</h3><p><small>Sound, message/group/call vibrate</small></p></div>
-<div class="card" onclick="openSettingPage('chats')" style="cursor:pointer"><h3>💬 Chats & Storage</h3><p><small>Theme, font, auto download, language</small></p></div>
-<div class="card" onclick="openSettingPage('permissions')" style="cursor:pointer"><h3>🔐 Permissions & Storage</h3><p><small>Camera, mic, location, cache</small></p></div>
-<div class="card" onclick="openSettingPage('account')" style="cursor:pointer"><h3>👥 Account</h3><p><small>Blocked, password, export, delete account</small></p></div>
+<div class="card" onclick="openSettingPage('chats')" style="cursor:pointer"><h3>💬 Chats</h3><p><small>Theme, font, enter to send, language</small></p></div>
+<div class="card" onclick="openSettingPage('storage')" style="cursor:pointer"><h3>💾 Storage & Data</h3><p><small>Auto download, cache, E2EE backup</small></p></div>
+<div class="card" onclick="openSettingPage('permissions')" style="cursor:pointer"><h3>🔐 Permissions</h3><p><small>Camera, mic, notifications, location</small></p></div>
 <div class="card" onclick="openSettingPage('calls')" style="cursor:pointer"><h3>📞 Call History</h3><p><small>Recent calls</small></p></div>
 <div class="card" onclick="openSettingPage('help')" style="cursor:pointer"><h3>🆘 Help & Support</h3><p><small>WhatsApp support, channel, about, terms</small></p></div>
-<div id="adminSec" class="card" style="display:none;cursor:pointer" onclick="showAdminPanel()"><h3>🛡️ Admin</h3><p id="adminUIDShow" style="font-size:12px;color:#888"></p><p><small>Open Admin Dashboard</small></p></div>
+<div id="adminSec" class="card" style="display:none;cursor:pointer" onclick="showAdminPanel()"><h3>🛡️ Admin</h3><p><small>Open Admin Dashboard</small></p></div>
 </div>
 
 <div id="settingPage-profile" class="settingPage" style="display:none">
-<button onclick="closeSettingPage()">← Back</button>
+<button type="button" onclick="closeSettingPage()">← Back</button>
 <div class="card"><h3>Profile</h3>
 <input id="editName" placeholder="Your Name" autocomplete="name">
 <textarea id="editBio" placeholder="Your Bio" maxlength="160"></textarea>
-<button onclick="saveProfile()" class="grad" style="width:100%">Save Profile</button>
-<button onclick="openSettingsModal()" style="width:100%;margin-top:8px">Edit Profile (Modal)</button>
-<button onclick="showProfile()" class="grad2" style="width:100%;margin-top:8px">👤 View My Profile</button></div></div>
+<button type="button" onclick="saveProfile()" class="grad" style="width:100%">Save Profile</button>
+<button type="button" onclick="openSettingsModal()" style="width:100%;margin-top:8px">Edit Profile (Modal)</button>
+<button type="button" onclick="showProfile()" class="grad2" style="width:100%;margin-top:8px">👤 View My Profile</button></div></div>
+
+<div id="settingPage-account" class="settingPage" style="display:none">
+<button type="button" onclick="closeSettingPage()">← Back</button>
+<div class="card"><h3>Account</h3>
+<p>Blocked: <span id="blockedCount">0</span></p>
+<div id="blockedUsersList"></div>
+<button type="button" onclick="showBlockedUsers()">Show Blocked</button>
+<button type="button" onclick="changePassword()">Change Password</button>
+<button type="button" onclick="exportMyData()">Export My Data</button>
+<button type="button" onclick="checkAppUpdate()">Check Update</button>
+<button type="button" onclick="shareReferral()" class="grad2">Share Referral</button>
+<button type="button" onclick="clearAllChats()">Clear My Chats</button>
+<button type="button" onclick="logoutAllDevices()" style="background:#FF5252;color:#fff">Logout All Devices</button>
+<button type="button" onclick="logoutUser()" style="background:#FF5252;color:#fff;width:100%;margin-top:8px">Logout</button>
+<button type="button" onclick="deleteMyAccount()" style="background:#7F1D1D;color:#fff;width:100%;margin-top:8px">🗑️ Delete My Account</button></div></div>
 
 <div id="settingPage-privacy" class="settingPage" style="display:none">
-<button onclick="closeSettingPage()">← Back</button>
+<button type="button" onclick="closeSettingPage()">← Back</button>
 <div class="card" onchange="saveSettings(true)"><h3>Privacy</h3>
 <label><input id="settingPublicProfile" type="checkbox" style="width:auto"> Public Profile</label><br>
 <label><input id="settingOnline" type="checkbox" style="width:auto"> Show Online</label><br>
@@ -475,7 +509,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 <label><input id="settingReadReceipt" type="checkbox" style="width:auto"> Read Receipt</label></div></div>
 
 <div id="settingPage-notifications" class="settingPage" style="display:none">
-<button onclick="closeSettingPage()">← Back</button>
+<button type="button" onclick="closeSettingPage()">← Back</button>
 <div class="card" onchange="saveSettings(true)"><h3>Notifications</h3>
 <label><input id="settingPush" type="checkbox" checked style="width:auto"> Push Notifications</label><br>
 <label><input id="settingChatNotif" type="checkbox" checked style="width:auto"> Chat Notifications</label><br>
@@ -484,74 +518,66 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 <label>Message Vibrate <select id="settingVibrateMessage"><option value="default">Default</option><option value="off">Off</option><option value="short">Short</option><option value="long">Long</option></select></label>
 <label>Group Vibrate <select id="settingVibrateGroup"><option value="default">Default</option><option value="off">Off</option><option value="short">Short</option><option value="long">Long</option></select></label>
 <label>Call Vibrate <select id="settingVibrateCall"><option value="default">Default</option><option value="off">Off</option><option value="short">Short</option><option value="long">Long</option></select></label>
-<button onclick="notifyStyle('message')" style="width:100%;margin-top:8px">Test Message</button>
-<button onclick="notifyStyle('group')" style="width:100%;margin-top:8px">Test Group</button>
-<button onclick="notifyStyle('call')" style="width:100%;margin-top:8px">Test Call</button></div></div>
+<button type="button" onclick="ensureNotifications(true)" class="grad" style="width:100%;margin-top:8px">🔔 Enable Push Notifications</button>
+<p id="fcmStatus" style="font-size:13px;color:#888"></p>
+<button type="button" onclick="notifyStyle('message')" style="width:100%;margin-top:8px">Test Message</button>
+<button type="button" onclick="notifyStyle('group')" style="width:100%;margin-top:8px">Test Group</button>
+<button type="button" onclick="notifyStyle('call')" style="width:100%;margin-top:8px">Test Call</button></div></div>
 
 <div id="settingPage-chats" class="settingPage" style="display:none">
-<button onclick="closeSettingPage()">← Back</button>
-<div class="card" onchange="saveSettings(true)"><h3>Chats & Storage</h3>
-<label>Auto Download Media <select id="settingAutoDownloadMode"><option value="wifi">Wi-Fi Only</option><option value="always">Wi-Fi + Mobile</option><option value="never">Never</option></select></label>
+<button type="button" onclick="closeSettingPage()">← Back</button>
+<div class="card" onchange="saveSettings(true)"><h3>Chats</h3>
 <label><input id="settingEnterSend" type="checkbox" checked style="width:auto"> Enter to Send</label><br>
 <label><input id="settingShowBalance" type="checkbox" style="width:auto"> Show Wallet Balance</label><br>
 <label>Language <select id="settingLang"><option value="en">English</option><option value="pidgin">Pidgin</option></select></label>
 <label>Font Size <select id="settingFontSize"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
-<label>Theme <select id="settingTheme" onchange="setAppTheme(this.value)"><option value="auto">Auto (Follow Phone)</option><option value="dark">Dark</option><option value="light">Light</option></select></label></div>
+<label>Theme <select id="settingTheme" onchange="setAppTheme(this.value)"><option value="auto">Auto (Follow Phone)</option><option value="dark">Dark</option><option value="light">Light</option></select></label></div></div>
 
+<div id="settingPage-storage" class="settingPage" style="display:none">
+<button type="button" onclick="closeSettingPage()">← Back</button>
+<div class="card" onchange="saveSettings(true)"><h3>💾 Storage & Data</h3>
+<label>Auto Download Media <select id="settingAutoDownloadMode"><option value="wifi">Wi-Fi Only</option><option value="always">Wi-Fi + Mobile</option><option value="never">Never</option></select></label>
+<button type="button" onclick="requestPersistentStorage().then(function(){checkStorage(true);})" style="width:100%;margin:6px 0">💾 Persistent Storage</button>
+<button type="button" onclick="clearAppCache()" style="width:100%;margin:6px 0">🧹 Clear Cache</button>
+<p id="storageInfo"><small>Storage info go show here</small></p></div>
 <div class="card"><h3>🔒 Encrypted Chat Backup</h3>
 <p><small>Backup your encryption key with password so new phone fit read old chats. If you forget password, backup no fit recover.</small></p>
-<button onclick="backupChatKey()" class="grad" style="width:100%;margin-top:8px">🔒 Backup Chats</button>
-<button onclick="restoreChatKey()" style="width:100%;margin-top:8px">♻️ Restore Chats</button></div></div>
+<button type="button" onclick="backupChatsToFirebase()" class="grad" style="width:100%;margin-top:8px">☁️ Backup to Cloud</button>
+<button type="button" onclick="restoreChatBackupFromFirebase()" style="width:100%;margin-top:8px">☁️ Restore from Cloud</button>
+<button type="button" onclick="exportChatBackup()" style="width:100%;margin-top:8px">⬇️ Export Backup File</button>
+<button type="button" onclick="importChatBackupFile()" style="width:100%;margin-top:8px">⬆️ Import Backup File</button></div></div>
 
 <div id="settingPage-permissions" class="settingPage" style="display:none">
 <button type="button" onclick="closeSettingPage()">← Back</button>
-<div class="card"><h3>🔐 Permissions & Storage</h3>
-<button type="button" onclick="testCameraMic(true)" style="width:100%;margin:6px 0">📷 Camera & Microphone</button>
-<button type="button" onclick="initFCM()" style="width:100%;margin:6px 0">🔔 Enable Push Notifications</button>
-<p id="fcmStatus"><small>Push status go show here</small></p>
-<button type="button" onclick="getLocation().then(function(l){ if(l) toast('Location allowed ✅'); })" style="width:100%;margin:6px 0">📍 Location</button>
-<button type="button" onclick="requestPersistentStorage().then(function(){ checkStorage(true); })" style="width:100%;margin:6px 0">💾 Persistent Storage</button>
-<button type="button" onclick="clearAppCache()" style="width:100%;margin:6px 0">🧹 Clear Cache</button>
-<p id="storageInfo"><small>Storage info go show here</small></p></div></div>
-
-<div id="settingPage-account" class="settingPage" style="display:none">
-<button onclick="closeSettingPage()">← Back</button>
-<div class="card"><h3>Account</h3>
-<p>Blocked: <span id="blockedCount">0</span></p>
-<div id="blockedUsersList"></div>
-<button onclick="showBlockedUsers()">Show Blocked</button>
-<button onclick="changePassword()">Change Password</button>
-<button onclick="exportMyData()">Export My Data</button>
-<button onclick="checkAppUpdate()">Check Update</button>
-<button onclick="shareReferral()" class="grad2">Share Referral</button>
-<button onclick="initFCM()">Enable Push (FCM)</button>
-<p id="fcmStatus" style="font-size:13px;color:#888"></p>
-<button onclick="clearAllChats()">Clear My Chats</button>
-<button onclick="logoutAllDevices()" style="background:#FF5252;color:#fff">Logout All Devices</button>
-<button onclick="logoutUser()" style="background:#FF5252;color:#fff;width:100%;margin-top:8px">Logout</button>
-<button onclick="deleteMyAccount()" style="background:#7F1D1D;color:#fff;width:100%;margin-top:8px">🗑️ Delete My Account</button></div></div>
+<div class="card"><h3>🔐 Permissions</h3>
+<p><small>ClevelUp go still ask when you use each feature, like call or share location.</small></p>
+<button type="button" onclick="ensureCameraMic(true)" style="width:100%;margin:6px 0">📷 Camera & Microphone</button>
+<button type="button" onclick="ensureNotifications(true)" style="width:100%;margin:6px 0">🔔 Notifications</button>
+<button type="button" onclick="ensureLocation(true)" style="width:100%;margin:6px 0">📍 Location</button></div></div>
 
 <div id="settingPage-calls" class="settingPage" style="display:none">
-<button onclick="closeSettingPage()">← Back</button>
+<button type="button" onclick="closeSettingPage()">← Back</button>
 <div class="card"><h3>📞 Call History</h3>
 <div id="callHistoryList"><p style="color:#888;font-size:13px">No calls yet</p></div></div></div>
 
 <div id="settingPage-help" class="settingPage" style="display:none">
-<button onclick="closeSettingPage()">← Back</button>
+<button type="button" onclick="closeSettingPage()">← Back</button>
 <div class="card"><h3>📢 Support & Channel</h3>
-<button onclick="chatOnWhatsApp()" class="grad2" style="width:100%">💬 Chat Support on WhatsApp</button>
-<button onclick="openWhatsAppChannel()" style="width:100%;margin-top:8px;background:#25D366;color:#fff">📢 Follow WhatsApp Channel</button>
-<button onclick="contactSupport()" style="width:100%;margin-top:8px">Contact Support</button>
-<button onclick="openAboutPage()" style="width:100%;margin-top:8px">ℹ️ About</button>
-<button onclick="openHelpPage()" style="width:100%;margin-top:8px">🆘 Help</button>
-<button onclick="openTermsPage()" style="width:100%;margin-top:8px">📜 Terms & Privacy</button></div></div>
+<button type="button" onclick="chatOnWhatsApp()" class="grad2" style="width:100%">💬 Chat Support on WhatsApp</button>
+<button type="button" onclick="openWhatsAppChannel()" style="width:100%;margin-top:8px;background:#25D366;color:#fff">📢 Follow WhatsApp Channel</button>
+<textarea id="helpReportText" placeholder="Describe your problem..." maxlength="1000" style="margin-top:12px"></textarea>
+<button type="button" onclick="sendHelpReport()" class="grad" style="width:100%">Send Report</button>
+<button type="button" onclick="openAboutPage()" style="width:100%;margin-top:8px">ℹ️ About</button>
+<button type="button" onclick="openHelpPage()" style="width:100%;margin-top:8px">🆘 Help</button>
+<button type="button" onclick="openTermsPage()" style="width:100%;margin-top:8px">📜 Terms & Privacy</button>
+<button type="button" onclick="openLicensePage()" style="width:100%;margin-top:8px">⚖️ License</button></div></div>
 
 </div>
-  
- <div id="helpPage" class="page">
+
+<div id="helpPage" class="page">
 <button onclick="closeHelpPage()" style="background:#eee;color:#000">← Back</button><h2>🆘 Help & Support</h2>
-<div class="card"><button onclick="chatOnWhatsApp()" style="width:100%;background:#25D366;color:#fff">💬 Chat Support on WhatsApp</button><button onclick="contactSupport()" class="grad2" style="width:100%;margin-top:8px">✉️ Contact Support</button><button onclick="followWhatsAppChannel()" style="width:100%;margin-top:8px">📱 WhatsApp Channel Updates</button><button onclick="openTermsPage()" style="width:100%;margin-top:8px">📜 Terms, Privacy & Refund</button></div>
-<div class="card"><b>❓ FAQs</b><p style="color:var(--muted);font-size:14px;line-height:1.7;margin-top:8px"><b style="color:inherit">User not found?</b> Check username spelling well.<br><br><b style="color:inherit">Escrow how e work?</b> Buyer pay → money hold → seller deliver → buyer confirm → seller collect 95%.<br><br><b style="color:inherit">Gig money?</b> Buyer pay escrow, worker collect 90% after buyer approve.<br><br><b style="color:inherit">Task proof?</b> Submit screenshot, admin verify, reward enter wallet.<br><br><b style="color:inherit">Withdraw?</b> Admin must approve before money enter bank.<br><br><b style="color:inherit">Referral?</b> ₦100 pending reward when friend join with your code. Admin verification required before withdrawal.</p></div>
+<div class="card"><button onclick="chatOnWhatsApp()" style="width:100%;background:#25D366;color:#fff">💬 Chat Support on WhatsApp</button><button onclick="contactSupport()" class="grad2" style="width:100%;margin-top:8px">✉️ Contact Support</button><button onclick="followWhatsAppChannel()" style="width:100%;margin-top:8px">📱 WhatsApp Channel Updates</button><button onclick="openTermsPage('helpPage')" style="width:100%;margin-top:8px">📜 Terms, Privacy & Refund</button><button onclick="openLicensePage('helpPage')" style="width:100%;margin-top:8px">📄 License</button></div>
+<div class="card"><b>❓ FAQs</b><p style="color:var(--muted);font-size:14px;line-height:1.7;margin-top:8px"><b style="color:inherit">User not found?</b> Check username spelling well.<br><br><b style="color:inherit">Escrow how e work?</b> Buyer pay → money hold → seller deliver → buyer confirm → seller collect 95%.<br><br><b style="color:inherit">Gig money?</b> Buyer pay escrow, worker collect 90% after buyer approve.<br><br><b style="color:inherit">Task proof?</b> Submit screenshot, admin verify, reward enter wallet.<br><br><b style="color:inherit">Withdraw?</b> Admin must approve before money enter bank.<br><br><b style="color:inherit">Referral?</b> ₦3000 pending reward when friend join with your code. Admin verification required before withdrawal.</p></div>
 <div class="card"><b>🚨 Report Problem</b><textarea id="helpReportText" placeholder="Describe problem..." style="margin-top:8px"></textarea><button onclick="sendHelpReport()" class="grad" style="width:100%;margin-top:8px">Send Report</button></div>
 </div>
 
@@ -564,13 +590,13 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!importan
 <b style="color:inherit">2. Account:</b> Provide correct information. Keep password and PIN secret. Fraud, scam, impersonation, spam or abuse may lead to suspension or ban.<br>
 <b style="color:inherit">3. Marketplace Escrow:</b> Buyer pays into escrow, seller delivers, buyer confirms, seller receives 95%. ClevelUp keeps 5%. No pay outside escrow; we no fit protect outside payment.<br>
 <b style="color:inherit">4. Gigs:</b> Buyer pays escrow. After approval, worker receives 90%. ClevelUp keeps 10%.<br>
-<b style="color:inherit">5. Earn:</b> Fake proof, fake gig, self-referral = reward cancel + ban. Referral reward na ₦100 pending, subject to admin verification.<br>
+<b style="color:inherit">5. Earn:</b> Fake proof, fake gig, self-referral = reward cancel + ban. Referral reward na ₦3000 pending, subject to admin verification.<br>
 <b style="color:inherit">6. Withdraw:</b> Admin approval and verification needed. Wrong bank details na user risk.<br>
 <b style="color:inherit">7. Bills:</b> Confirm phone, meter, smartcard, network and amount before payment. Successful airtime, data, electricity and TV payments may not be reversible.<br>
 <b style="color:inherit">8. Betting:</b> Strictly 18+. Where available, betting is provided by licensed third-party operators. ClevelUp is not a betting operator and does not guarantee winnings. Gamble responsibly.<br>
-<b style="color:inherit">9. Payments:</b> Processed through Paystack and other providers.
+<b style="color:inherit">9. Payments:</b> Processed through Paystack and other providers.<br>
+<b style="color:inherit">10. License:</b> Your use of ClevelUp is subject to our License.
 </p></details>
-
 <details><summary><b>Privacy Policy</b></summary>
 <p style="color:var(--muted);font-size:14px;line-height:1.8">
 We collect account details, profile information, posts, messages, products, transaction records and device information needed to operate ClevelUp.<br><br>
@@ -579,7 +605,6 @@ We do not store full card numbers, CVV or bank PINs. We do not sell personal dat
 Necessary information may be shared with Paystack, banks, bill providers, Firebase, Cloudinary and hosting/security providers to complete services.<br><br>
 You may request access, correction or deletion of your personal data, subject to records we must retain for legal, tax and fraud-prevention purposes.
 </p></details>
-
 <details><summary><b>Refund Policy</b></summary>
 <p style="color:var(--muted);font-size:14px;line-height:1.8">
 Failed transactions debited without service delivery will be reversed after verification.<br><br>
@@ -588,14 +613,31 @@ Escrow may be refunded where seller fails to deliver, delivers a materially diff
 Betting deposits successfully credited to a third-party operator are subject to that operator's refund policy.<br><br>
 Approved refunds may take 3 to 10 business days depending on bank/payment provider.
 </p></details>
-
 <p style="color:var(--muted);font-size:14px;line-height:1.8">
 <b style="color:inherit">Contact:</b> Phone/WhatsApp +234 903 862 2246<br>
 <b style="color:inherit">Website:</b> https://lordyskydove7.github.io/clevelup-app/<br>
 Last updated: 28 December 2026
 </p>
 </div>
+<button onclick="openLicensePage('termsPage')" style="width:100%;margin-bottom:8px">📄 View License</button>
 <button onclick="closeTermsPage()" class="grad" style="width:100%">I Understand</button>
+</div>
+
+<div id="licensePage" class="page">
+<button onclick="closeLicensePage()" style="background:#eee;color:#000">← Back</button><h2>📄 License</h2>
+<div class="card">
+<p style="color:var(--muted);font-size:14px;line-height:1.8">
+<b style="color:inherit">© 2026 ClevelUp. All rights reserved.</b><br><br>
+ClevelUp grants you a limited, non-exclusive, non-transferable, revocable license to use the ClevelUp app for personal, lawful purposes only, subject to our Terms & Conditions.<br><br>
+You may not copy, modify, distribute, sell, lease, reverse engineer, decompile, or create derivative works from ClevelUp, its name, logo, design, or software, except where permitted by law or with written permission from ClevelUp.<br><br>
+All trademarks, logos, content and software remain the property of ClevelUp or their respective owners.<br><br>
+Third-party and open-source components, where used, remain under their own licenses.<br><br>
+<b style="color:inherit">Contact:</b> Phone/WhatsApp +234 903 862 2246<br>
+<b style="color:inherit">Website:</b> https://lordyskydove7.github.io/clevelup-app/<br>
+Last updated: 28 December 2026
+</p>
+</div>
+<button onclick="closeLicensePage()" class="grad" style="width:100%">I Understand</button>
 </div>
 
 <div id="aboutPage" class="page">
@@ -603,12 +645,14 @@ Last updated: 28 December 2026
 <div style="text-align:center;padding:20px 0"><img src="icon-512.png" alt="ClevelUp" style="width:100px;height:100px;border-radius:24px"><h2 style="margin:10px 0 4px">ClevelUp</h2><p style="color:var(--muted);margin:0">Chat • Shop • Earn</p><p style="color:#3B82F6;font-size:13px;margin:6px 0 0">Version 1.3.5</p><p id="aboutAppStatus" style="color:#25D366;font-size:13px;margin:4px 0 0">● Online</p></div>
 <div class="card"><b>What is ClevelUp?</b><p style="color:var(--muted);font-size:14px;margin-top:8px">Chat friends, buy & sell for Market, send money, pay bills, do gigs and sponsored tasks, earn referral money for your wallet.</p></div>
 <div class="card"><b>✨ Features</b><p style="color:var(--muted);font-size:14px;line-height:1.9;margin-top:8px">💬 Chat, Groups, Channels & Pages<br>🛒 Market with escrow protection<br>💰 Earn: Gigs, Tasks, Referral<br>🧾 Airtime, Data & Bills<br>👛 Wallet, Transfer & Withdraw</p></div>
+<button onclick="openTermsPage('aboutPage')" style="width:100%;margin-top:8px">📜 Terms, Privacy & Refund</button>
+<button onclick="openLicensePage('aboutPage')" style="width:100%;margin-top:8px">📄 License</button>
 <button onclick="followWhatsAppChannel()" class="grad2" style="width:100%;margin-top:8px">📱 Follow WhatsApp Channel</button>
 <button onclick="chatOnWhatsApp()" style="width:100%;margin-top:8px;background:#25D366;color:#fff">💬 Chat Support on WhatsApp</button>
 <button onclick="shareWhatsAppChannel()" style="width:100%;margin-top:8px">🔗 Share ClevelUp</button>
-<p style="text-align:center;color:var(--muted);font-size:12px;margin:16px 0">Made in Nigeria 🇳🇬<br>© 2026 ClevelUp</p>
+<p style="text-align:center;color:var(--muted);font-size:12px;margin:16px 0"><br>© 2026 ClevelUp. All rights reserved.</p>
 <button onclick="closeAboutPage()" class="grad" style="width:100%">Back to App</button>
-</div> 
+</div>
 
 </div><!-- /container -->
 
@@ -1515,12 +1559,22 @@ async function doSignup(){
     playSound('success');doVibrate([100]);toast('Account created!');showWelcome(name);
   }catch(e){playSound('error');toast(e.message);}
 }
+  function toggleAuthPassword(){
+  var p=$('authPass'),b=$('toggleAuthPass');
+  if(!p||!b)return;
+  var show=p.type==='password';
+  p.type=show?'text':'password';
+  b.textContent=show?'🙈':'👁️';
+  b.setAttribute('aria-label',show?'Hide password':'Show password');
+  p.focus();
+  }
 async function doLogin(){
   var email=$('authEmail').value.trim().toLowerCase(),pass=$('authPass').value;
   try{await auth.signInWithEmailAndPassword(email,pass);playSound('success');}
   catch(e){playSound('error');toast(e.message);}
 }
 async function doGoogle(){
+  if(!$('agreePolicy').checked)return toast('Agree to Terms & Policy');
   try{
     var p=new firebase.auth.GoogleAuthProvider();
     var r=await auth.signInWithPopup(p);
@@ -3030,19 +3084,84 @@ function exportMyData(){
   a.href=URL.createObjectURL(blob);a.download='my-data.json';a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
 }
-function shareReferral(){var code=myProfile.referralCode||uid(),link=location.origin+location.pathname+'?ref='+encodeURIComponent(code);if(navigator.share)navigator.share({text:'Join ClevelUp with my code '+code,url:link});else{navigator.clipboard.writeText(link);toast('Referral link copied');}}
+function shareReferral(){
+  var code=(window.myProfile&&myProfile.referralCode)||uid();
+  if(!code)return toast('Login first');
+  var link=location.origin+location.pathname+'?ref='+encodeURIComponent(code);
+  var text='Join ClevelUp with my code '+code;
+  if(navigator.share){navigator.share({title:'ClevelUp',text:text,url:link}).catch(function(){});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(link).then(function(){toast('Referral link copied');}).catch(function(){prompt('Copy your referral link:',link);});}
+  else prompt('Copy your referral link:',link);
+}
 function contactSupport(){chatOnWhatsApp();}
-function sendHelpReport(){var t=(($('helpReportText')&&$('helpReportText').value)||'').trim();if(!t)return toast('Write problem first');db.ref('helpReports').push({uid:uid(),text:t.slice(0,1000),time:Date.now()});toast('Report sent ✅');if($('helpReportText'))$('helpReportText').value='';}
-function exportChatBackup(){toast('Backup no available yet');}
-function importChatBackupFile(){toast('Restore no available yet');}
-function backupChatsToFirebase(){toast('Cloud backup no available yet');}
-function restoreChatBackupFromFirebase(){toast('Cloud backup no available yet');}
-function openAboutPage(){document.querySelectorAll('.section,.page').forEach(function(s){s.style.display='none';});$('aboutPage').style.display='block';}
-function closeAboutPage(){$('aboutPage').style.display='none';showSection('homeSec');}
-function openHelpPage(){document.querySelectorAll('.section,.page').forEach(function(s){s.style.display='none';});$('helpPage').style.display='block';}
-function closeHelpPage(){$('helpPage').style.display='none';showSection('settingsSec');}
-function openTermsPage(){document.querySelectorAll('.section,.page').forEach(function(s){s.style.display='none';});$('termsPage').style.display='block';}
-function closeTermsPage(){$('termsPage').style.display='none';showSection('settingsSec');}
+async function sendHelpReport(){
+  var el=$('helpReportText'),t=((el&&el.value)||'').trim();
+  if(!uid())return toast('Login first');
+  if(!t)return toast('Write problem first');
+  try{
+    await db.ref('helpReports').push({uid:uid(),text:t.slice(0,1000),time:Date.now(),status:'open'});
+    toast('Report sent ✅');if(el)el.value='';
+  }catch(e){console.log(e);toast('Report failed, try WhatsApp support');}
+}
+
+/* E2EE Chat Backup Buttons */
+async function exportChatBackup(){
+  if(!uid())return toast('Login first');
+  try{
+    var pack=(await db.ref('chatBackups/'+uid()).once('value')).val();
+    if(!pack||!pack.cipher){
+      toast('Create cloud backup first');
+      await backupChatKey();
+      pack=(await db.ref('chatBackups/'+uid()).once('value')).val();
+      if(!pack||!pack.cipher)return;
+    }
+    var blob=new Blob([JSON.stringify(pack)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='clevelup-e2ee-backup.json';a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+    toast('Encrypted backup downloaded ✅');
+  }catch(e){console.log(e);toast('Export failed');}
+}
+function importChatBackupFile(){
+  if(!uid())return toast('Login first');
+  var input=document.createElement('input');input.type='file';input.accept='.json,application/json';
+  input.onchange=function(){
+    var file=input.files[0];if(!file)return;
+    var reader=new FileReader();
+    reader.onload=async function(){
+      try{
+        var pack=JSON.parse(reader.result);
+        if(pack.type!=='e2ee-key-v1'||!pack.cipher||!pack.salt||!pack.iv)throw new Error('bad file');
+        await db.ref('chatBackups/'+uid()).set(pack);
+        toast('Backup file imported, enter password');
+        restoreChatKey();
+      }catch(e){console.log(e);toast('Invalid backup file');}
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+var pageReturnStack=[];
+function showOnlyPage(id,fromPage){
+  if(fromPage)pageReturnStack.push(fromPage);
+  document.querySelectorAll('.section,.page').forEach(function(s){s.style.display='none';});
+  var el=$(id);if(el)el.style.display='block';
+  window.scrollTo(0,0);
+}
+function closeOnlyPage(id,fallbackSection){
+  var el=$(id);if(el)el.style.display='none';
+  var back=pageReturnStack.pop();
+  if(back&&$(back)){showOnlyPage(back);return;}
+  showSection(fallbackSection||'settingsSec');
+}
+function openAboutPage(){pageReturnStack=[];showOnlyPage('aboutPage');}
+function closeAboutPage(){pageReturnStack=[];$('aboutPage').style.display='none';showSection('homeSec');}
+function openHelpPage(){pageReturnStack=[];showOnlyPage('helpPage');}
+function closeHelpPage(){pageReturnStack=[];$('helpPage').style.display='none';showSection('settingsSec');}
+function openTermsPage(fromPage){showOnlyPage('termsPage',fromPage||'helpPage');}
+function closeTermsPage(){closeOnlyPage('termsPage','settingsSec');}
+function openLicensePage(fromPage){showOnlyPage('licensePage',fromPage||'aboutPage');}
+function closeLicensePage(){closeOnlyPage('licensePage','settingsSec');}
 async function handleSellPhoto(e){var file=e.target.files[0];if(!file)return;window._sellImg=await compressImageFile(file,900,0.72);toast('Photo ready ✅');}
 async function handleStoryPhoto(e){var file=e.target.files[0];if(!file)return;window._storyImg=await compressImageFile(file,900,0.72);toast('Story photo ready ✅');}
 async function forgotPassword(){
@@ -3522,112 +3641,75 @@ async function showEarnHistory(){
 </script>
 <script>
 /* ===== SCRIPT PART 4 - E2EE + MEDIA STORAGE + OFFLINE QUEUE + CHAT BACKUP - VAR ===== */
-var e2eePrivateKey=null,e2eePublicKeyB64=null,e2eePeerKeys={},e2eeDerived={},e2eeDecryptedCache={};
+var e2eePrivateKey=null,e2eePublicKeyB64=null,e2eePeerKeys={},e2eeDerived={},e2eeDecryptedCache={},e2eeRestorePrompted=false;
 function e2eeB64(buf){var b=new Uint8Array(buf),s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
 function e2eeUnB64(s){var bin=atob(s),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b.buffer;}
-function e2eeDb(){
-  return new Promise(function(resolve,reject){
-    var req=indexedDB.open('clevelup_e2ee',1);
-    req.onupgradeneeded=function(){req.result.createObjectStore('keys');};
-    req.onsuccess=function(){resolve(req.result);};
-    req.onerror=function(){reject(req.error);};
-  });
-}
-async function e2eeStore(mode,value){
-  var dbx=await e2eeDb();
-  return new Promise(function(resolve,reject){
-    var tx=dbx.transaction('keys',mode==='get'?'readonly':'readwrite');
-    var req=mode==='get'?tx.objectStore('keys').get('identity_'+uid()):tx.objectStore('keys').put(value,'identity_'+uid());
-    req.onsuccess=function(){resolve(req.result);};
-    req.onerror=function(){reject(req.error);};
-  });
-}
+function e2eeDb(){return new Promise(function(resolve,reject){var req=indexedDB.open('clevelup_e2ee',1);req.onupgradeneeded=function(){req.result.createObjectStore('keys');};req.onsuccess=function(){resolve(req.result);};req.onerror=function(){reject(req.error);};});}
+async function e2eeStore(mode,value){var dbx=await e2eeDb();return new Promise(function(resolve,reject){var tx=dbx.transaction('keys',mode==='get'?'readonly':'readwrite');var req=mode==='get'?tx.objectStore('keys').get('identity_'+uid()):tx.objectStore('keys').put(value,'identity_'+uid());req.onsuccess=function(){resolve(req.result);};req.onerror=function(){reject(req.error);};});}
 async function ensureE2EEKeys(){
   if(!uid())throw new Error('Login first');
   if(e2eePrivateKey&&e2eePublicKeyB64)return e2eePublicKeyB64;
   var saved=await e2eeStore('get');
-  if(saved&&saved.privateKey&&saved.publicKeyB64){
-    e2eePrivateKey=saved.privateKey;e2eePublicKeyB64=saved.publicKeyB64;
-  }else{
-    var pair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);
-    e2eePrivateKey=pair.privateKey;
-    e2eePublicKeyB64=e2eeB64(await crypto.subtle.exportKey('raw',pair.publicKey));
-    await e2eeStore('put',{privateKey:e2eePrivateKey,publicKeyB64:e2eePublicKeyB64});
+  if(saved&&saved.privateKey&&saved.publicKeyB64){e2eePrivateKey=saved.privateKey;e2eePublicKeyB64=saved.publicKeyB64;return e2eePublicKeyB64;}
+  var backup=(await db.ref('chatBackups/'+uid()).once('value')).val();
+  if(backup&&backup.cipher){
+    if(!e2eeRestorePrompted){e2eeRestorePrompted=true;toast('🔒 Chat backup found. Restore am to read old chats');setTimeout(function(){restoreChatKey();},600);}
+    throw new Error('Restore chat backup first');
   }
+  var pair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);
+  e2eePrivateKey=pair.privateKey;
+  e2eePublicKeyB64=e2eeB64(await crypto.subtle.exportKey('raw',pair.publicKey));
+  await e2eeStore('put',{privateKey:e2eePrivateKey,publicKeyB64:e2eePublicKeyB64});
   await db.ref('publicProfiles/'+uid()+'/e2eePublicKey').set(e2eePublicKeyB64);
+  toast('🔒 Encryption ready. Backup your chat key for Settings');
   return e2eePublicKeyB64;
 }
 async function e2eeSharedKey(peerUid){
   if(e2eeDerived[peerUid])return e2eeDerived[peerUid];
   await ensureE2EEKeys();
-  var snap=await db.ref('publicProfiles/'+peerUid+'/e2eePublicKey').once('value');
-  var pubB64=snap.val();
+  var pubB64=(await db.ref('publicProfiles/'+peerUid+'/e2eePublicKey').once('value')).val();
   if(!pubB64)throw new Error('This user never enable encryption yet. Make them open app/login first.');
-  if(e2eePeerKeys[peerUid]&&e2eePeerKeys[peerUid]!==pubB64){
-    delete e2eeDerived[peerUid];
-    toast('⚠️ Security key don change for this user');
-  }
+  if(e2eePeerKeys[peerUid]&&e2eePeerKeys[peerUid]!==pubB64){delete e2eeDerived[peerUid];toast('⚠️ Security key don change for this user');}
   e2eePeerKeys[peerUid]=pubB64;
   var peerKey=await crypto.subtle.importKey('raw',e2eeUnB64(pubB64),{name:'ECDH',namedCurve:'P-256'},false,[]);
-  var key=await crypto.subtle.deriveKey(
-    {name:'ECDH',public:peerKey},e2eePrivateKey,
-    {name:'AES-GCM',length:256},false,['encrypt','decrypt']
-  );
-  e2eeDerived[peerUid]=key;
-  return key;
+  var key=await crypto.subtle.deriveKey({name:'ECDH',public:peerKey},e2eePrivateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  e2eeDerived[peerUid]=key;return key;
 }
 async function encryptForPeer(text,peerUid){
-  var key=await e2eeSharedKey(peerUid);
-  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var key=await e2eeSharedKey(peerUid),iv=crypto.getRandomValues(new Uint8Array(12));
   var cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(String(text)));
   return 'enc:v1:'+e2eeB64(iv.buffer)+':'+e2eeB64(cipher);
 }
 async function decryptFromPeer(payload,peerUid){
-  payload=String(payload||'');
-  if(payload.indexOf('enc:v1:')!==0)return payload;
-  var cacheKey=peerUid+'|'+payload;
-  if(e2eeDecryptedCache[cacheKey])return e2eeDecryptedCache[cacheKey];
+  payload=String(payload||'');if(payload.indexOf('enc:v1:')!==0)return payload;
+  var cacheKey=peerUid+'|'+payload;if(e2eeDecryptedCache[cacheKey])return e2eeDecryptedCache[cacheKey];
   try{
-    var parts=payload.split(':');
-    var key=await e2eeSharedKey(peerUid);
-    var plain=await crypto.subtle.decrypt(
-      {name:'AES-GCM',iv:new Uint8Array(e2eeUnB64(parts[2]))},key,e2eeUnB64(parts[3])
-    );
-    var text=new TextDecoder().decode(plain);
-    e2eeDecryptedCache[cacheKey]=text;
-    return text;
+    var parts=payload.split(':'),key=await e2eeSharedKey(peerUid);
+    var plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(e2eeUnB64(parts[2]))},key,e2eeUnB64(parts[3]));
+    var text=new TextDecoder().decode(plain);e2eeDecryptedCache[cacheKey]=text;return text;
   }catch(e){return '🔒 Encrypted message, no fit decrypt for this device';}
 }
-setInterval(function(){if(uid())ensureE2EEKeys().catch(function(){});},5000);
+setInterval(function(){if(uid()&&!e2eePrivateKey)ensureE2EEKeys().catch(function(){});},5000);
 
 /* Chat Backup */
 async function e2eePasswordKey(password,salt){
   var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
-  return crypto.subtle.deriveKey(
-    {name:'PBKDF2',salt:salt,iterations:210000,hash:'SHA-256'},
-    base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']
-  );
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:210000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
 async function backupChatKey(){
   var password=await appPrompt('Create backup password, minimum 8 characters. If you forget am, backup loss.','');
   if(!password||password.length<8)return toast('Password must be 8+ characters');
+  var confirmPass=await appPrompt('Confirm backup password','');
+  if(password!==confirmPass)return toast('Password no match');
   return guard(async function(){
     await ensureE2EEKeys();
     var rawPrivate;
     try{rawPrivate=await crypto.subtle.exportKey('pkcs8',e2eePrivateKey);}
     catch(e){return toast('Old key no fit backup. Clear app data, login again, then backup before chatting.');}
-    var salt=crypto.getRandomValues(new Uint8Array(16));
-    var iv=crypto.getRandomValues(new Uint8Array(12));
+    var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
     var wrapKey=await e2eePasswordKey(password,salt);
     var cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},wrapKey,rawPrivate);
-    await db.ref('chatBackups/'+uid()).set({
-      type:'e2ee-key-v1',
-      publicKey:e2eePublicKeyB64,
-      salt:e2eeB64(salt.buffer),
-      iv:e2eeB64(iv.buffer),
-      cipher:e2eeB64(cipher),
-      updatedAt:Date.now()
-    });
+    await db.ref('chatBackups/'+uid()).set({type:'e2ee-key-v1',publicKey:e2eePublicKeyB64,salt:e2eeB64(salt.buffer),iv:e2eeB64(iv.buffer),cipher:e2eeB64(cipher),updatedAt:Date.now()});
     toast('Chat backup saved 🔒');
   });
 }
@@ -3635,21 +3717,13 @@ async function restoreChatKey(){
   var password=await appPrompt('Enter your chat backup password','');
   if(!password)return;
   return guard(async function(){
-    var snap=await db.ref('chatBackups/'+uid()).once('value');
-    var b=snap.val();
+    var b=(await db.ref('chatBackups/'+uid()).once('value')).val();
     if(!b||!b.cipher)return toast('No chat backup found');
-    var wrapKey=await e2eePasswordKey(password,new Uint8Array(e2eeUnB64(b.salt)));
-    var rawPrivate;
-    try{
-      rawPrivate=await crypto.subtle.decrypt(
-        {name:'AES-GCM',iv:new Uint8Array(e2eeUnB64(b.iv))},wrapKey,e2eeUnB64(b.cipher)
-      );
-    }catch(e){return toast('Wrong backup password');}
-    e2eePrivateKey=await crypto.subtle.importKey(
-      'pkcs8',rawPrivate,{name:'ECDH',namedCurve:'P-256'},true,['deriveKey']
-    );
-    e2eePublicKeyB64=b.publicKey;
-    e2eeDerived={};e2eeDecryptedCache={};encImgCache={};
+    var wrapKey=await e2eePasswordKey(password,new Uint8Array(e2eeUnB64(b.salt))),rawPrivate;
+    try{rawPrivate=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(e2eeUnB64(b.iv))},wrapKey,e2eeUnB64(b.cipher));}
+    catch(e){return toast('Wrong backup password');}
+    e2eePrivateKey=await crypto.subtle.importKey('pkcs8',rawPrivate,{name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);
+    e2eePublicKeyB64=b.publicKey;e2eeDerived={};e2eeDecryptedCache={};encImgCache={};e2eeRestorePrompted=false;
     await e2eeStore('put',{privateKey:e2eePrivateKey,publicKeyB64:e2eePublicKeyB64});
     await db.ref('publicProfiles/'+uid()+'/e2eePublicKey').set(e2eePublicKeyB64);
     toast('Chat backup restored ✅');
@@ -3657,27 +3731,27 @@ async function restoreChatKey(){
   });
 }
 
-/* Media Storage - storage dey Part 1 */
-function dataUrlToBlob(dataUrl){
-  var parts=dataUrl.split(','),mime=parts[0].match(/:(.*?);/)[1],bin=atob(parts[1]),arr=new Uint8Array(bin.length);
-  for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
-  return new Blob([arr],{type:mime});
-}
+/* Media Storage */
+function dataUrlToBlob(dataUrl){var parts=dataUrl.split(','),mime=parts[0].match(/:(.*?);/)[1],bin=atob(parts[1]),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime});}
 async function uploadPublicImage(dataUrl){
-  if(!dataUrl||dataUrl.indexOf('data:')!==0)return dataUrl||'';
+  if(!dataUrl||typeof dataUrl!=='string'||dataUrl.indexOf('data:')!==0)return dataUrl||'';
   var ref=storage.ref('publicMedia/'+uid()+'/'+Date.now()+'_'+Math.random().toString(36).slice(2)+'.jpg');
   await ref.put(dataUrlToBlob(dataUrl),{contentType:'image/jpeg'});
   return await ref.getDownloadURL();
 }
+async function uploadCloudinaryImage(file){
+  var fd=new FormData();fd.append('file',file);fd.append('upload_preset','clevelup');
+  var r=await fetch('https://api.cloudinary.com/v1_1/znbfozge/image/upload',{method:'POST',body:fd});
+  var d=await r.json();
+  if(!d.secure_url)throw new Error((d.error&&d.error.message)||'Upload failed');
+  return d.secure_url;
+}
 async function uploadEncryptedChatImage(dataUrl,peerUid){
-  var blob=dataUrlToBlob(dataUrl);
-  var key=await e2eeSharedKey(peerUid);
-  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var blob=dataUrlToBlob(dataUrl),key=await e2eeSharedKey(peerUid),iv=crypto.getRandomValues(new Uint8Array(12));
   var cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,await blob.arrayBuffer());
   var ref=storage.ref('chatMedia/'+uid()+'/'+Date.now()+'_'+Math.random().toString(36).slice(2)+'.bin');
   await ref.put(new Blob([cipher],{type:'application/octet-stream'}));
-  var url=await ref.getDownloadURL();
-  return 'encimg:v1:'+e2eeB64(iv.buffer)+':'+url;
+  return 'encimg:v1:'+e2eeB64(iv.buffer)+':'+await ref.getDownloadURL();
 }
 var encImgCache={};
 async function decryptChatImage(value,peerUid){
@@ -3685,45 +3759,17 @@ async function decryptChatImage(value,peerUid){
   if(encImgCache[value])return encImgCache[value];
   try{
     var rest=value.slice(10),sep=rest.indexOf(':'),ivB64=rest.slice(0,sep),url=rest.slice(sep+1);
-    var cipher=await (await fetch(url)).arrayBuffer();
-    var key=await e2eeSharedKey(peerUid);
+    var cipher=await (await fetch(url)).arrayBuffer(),key=await e2eeSharedKey(peerUid);
     var plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(e2eeUnB64(ivB64))},key,cipher);
-    var objUrl=URL.createObjectURL(new Blob([plain],{type:'image/jpeg'}));
-    encImgCache[value]=objUrl;
-    return objUrl;
+    var objUrl=URL.createObjectURL(new Blob([plain],{type:'image/jpeg'}));encImgCache[value]=objUrl;return objUrl;
   }catch(e){return 'icon-192.png';}
 }
 
 /* Offline Queue */
-function outboxDb(){
-  return new Promise(function(resolve,reject){
-    var req=indexedDB.open('clevelup_outbox',1);
-    req.onupgradeneeded=function(){req.result.createObjectStore('queue',{keyPath:'id'});};
-    req.onsuccess=function(){resolve(req.result);};
-    req.onerror=function(){reject(req.error);};
-  });
-}
-async function outboxAdd(item){
-  var dbx=await outboxDb();
-  return new Promise(function(resolve,reject){
-    var req=dbx.transaction('queue','readwrite').objectStore('queue').put(item);
-    req.onsuccess=function(){resolve();};req.onerror=function(){reject(req.error);};
-  });
-}
-async function outboxAll(){
-  var dbx=await outboxDb();
-  return new Promise(function(resolve,reject){
-    var req=dbx.transaction('queue','readonly').objectStore('queue').getAll();
-    req.onsuccess=function(){resolve(req.result||[]);};req.onerror=function(){reject(req.error);};
-  });
-}
-async function outboxDelete(id){
-  var dbx=await outboxDb();
-  return new Promise(function(resolve){
-    var req=dbx.transaction('queue','readwrite').objectStore('queue').delete(id);
-    req.onsuccess=function(){resolve();};req.onerror=function(){resolve();};
-  });
-}
+function outboxDb(){return new Promise(function(resolve,reject){var req=indexedDB.open('clevelup_outbox',1);req.onupgradeneeded=function(){req.result.createObjectStore('queue',{keyPath:'id'});};req.onsuccess=function(){resolve(req.result);};req.onerror=function(){reject(req.error);};});}
+async function outboxAdd(item){var dbx=await outboxDb();return new Promise(function(resolve,reject){var req=dbx.transaction('queue','readwrite').objectStore('queue').put(item);req.onsuccess=function(){resolve();};req.onerror=function(){reject(req.error);};});}
+async function outboxAll(){var dbx=await outboxDb();return new Promise(function(resolve,reject){var req=dbx.transaction('queue','readonly').objectStore('queue').getAll();req.onsuccess=function(){resolve(req.result||[]);};req.onerror=function(){reject(req.error);};});}
+async function outboxDelete(id){var dbx=await outboxDb();return new Promise(function(resolve){var req=dbx.transaction('queue','readwrite').objectStore('queue').delete(id);req.onsuccess=function(){resolve();};req.onerror=function(){resolve();};});}
 var flushingOutbox=false;
 async function flushOutbox(){
   if(flushingOutbox||!uid()||!navigator.onLine)return;
@@ -3750,23 +3796,7 @@ setInterval(flushOutbox,10000);
 <script>
 document.designMode="off";
 document.body.removeAttribute("contenteditable");
-document.querySelectorAll("[contenteditable]").forEach(function(el){
-  if(el.tagName!=="INPUT"&&el.tagName!=="TEXTAREA")el.removeAttribute("contenteditable");
-});
-</script>
-<script>
-  function uploadPublicImage(fileOrData){return uploadImage(fileOrData);}
-function uploadImage(file){
-  var fd=new FormData();
-  fd.append('file',file);
-  fd.append('upload_preset','clevelup');
-  return fetch('https://api.cloudinary.com/v1_1/znbfozge/image/upload',{method:'POST',body:fd})
-    .then(function(r){return r.json();})
-    .then(function(d){
-      if(!d.secure_url)throw new Error(d.error&&d.error.message||'Upload failed');
-      return d.secure_url;
-    });
-}
+document.querySelectorAll("[contenteditable]").forEach(function(el){if(el.tagName!=="INPUT"&&el.tagName!=="TEXTAREA")el.removeAttribute("contenteditable");});
 </script>
 </body>
 </html>
