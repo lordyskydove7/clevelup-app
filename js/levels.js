@@ -278,4 +278,16 @@
   document.addEventListener('DOMContentLoaded', function () {
     updateLevelUI(window.myXP || 0, window.myStreak || 0);
   });
+
+  // Bridge: your app dey call giveXP(), this file get awardXP()
+  window.giveXP = window.awardXP;
+
+  // Ready XP actions
+  window.xpForPost = function () { return window.awardXP(15, 'Post 📝'); };
+  window.xpForComment = function () { return window.awardXP(5, 'Comment 💬'); };
+  window.xpForLike = function () { return window.awardXP(2, 'Like ❤️'); };
+  window.xpForShare = function () { return window.awardXP(5, 'Share 🔗'); };
+  window.xpForReferral = function () { return window.awardXP(50, 'Referral 👥'); };
+  window.xpForStory = function () { return window.awardXP(10, 'Story 📸'); };
+  window.xpForFollow = function () { return window.awardXP(5, 'Follow ➕'); };
 })();
