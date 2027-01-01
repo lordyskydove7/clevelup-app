@@ -581,12 +581,15 @@ Last updated: 01 January 2027
 </nav>
 <!-- END 6: next na profilePicModal -->
 <div id="profilePicModal" class="modal" style="display:none"><div><h3>Profile Picture</h3><button type="button" onclick="viewProfilePic(document.querySelector('#profilePicBox img')?.src,document.getElementById('profileName')?.innerText)" style="width:100%">👁️ View</button><label class="file-label">📷 Upload New<input type="file" accept="image/*" onchange="uploadProfilePic(event)"></label><button type="button" onclick="removeProfilePic()" style="width:100%;background:#FF5252;color:#fff">🗑️ Remove</button><button type="button" onclick="closeModal('profilePicModal')" style="width:100%">Cancel</button></div></div>
+
 <div id="coverPicModal" class="modal" style="display:none"><div><h3>Cover Picture</h3><button type="button" onclick="viewCoverPic(document.getElementById('profileCover')?.src,'My Cover')" style="width:100%">👁️ View</button><label class="file-label">📷 Upload New<input type="file" accept="image/*" onchange="uploadCoverPic(event)"></label><button type="button" onclick="removeCoverPic()" style="width:100%;background:#FF5252;color:#fff">🗑️ Remove</button><button type="button" onclick="closeModal('coverPicModal')" style="width:100%">Cancel</button></div></div>
 
 <div id="profileMenuModal" class="modal" style="display:none"><div><h3>Profile Options</h3>
 <button type="button" onclick="closeModal('profileMenuModal');openSettingsModal()" style="width:100%">✏️ Edit Profile</button>
 <button type="button" onclick="closeModal('profileMenuModal');openModal('profilePicModal')" style="width:100%">📷 Profile Picture</button>
 <button type="button" onclick="closeModal('profileMenuModal');openModal('coverPicModal')" style="width:100%">🖼️ Cover Picture</button>
+<button type="button" onclick="closeModal('profileMenuModal');openInviteModal()" style="width:100%;background:#0095f6;color:#fff">👥 Invite Friends</button>
+<button type="button" onclick="closeModal('profileMenuModal');copyInviteLink()" style="width:100%">🔗 Copy My Referral Link</button>
 <button type="button" onclick="shareMyProfile()" style="width:100%">🔗 Share My Profile</button>
 <button type="button" onclick="copyMyProfileLink()" style="width:100%">📋 Copy Link</button>
 <button type="button" onclick="showMyViewers()" style="width:100%">👀 Viewers</button>
