@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://clevelup-d1778-default-rtdb.firebaseio.com" crossorigin>
 <link rel="preconnect" href="https://clevelup-backend.onrender.com" crossorigin>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=135">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -830,12 +830,18 @@ Account Name: <b id="opayAccountName" style="color:inherit">ClevelUp</b></p>
 <script>
 setTimeout(function(){
   var s=document.getElementById('splashScreen');
-  if(s)s.style.display='none';
+  if(s)s.classList.add('hide');
 },3500);
 
 document.querySelectorAll('[contenteditable]').forEach(function(el){
   el.setAttribute('contenteditable','false');
 });
+
+document.addEventListener('touchstart',function(e){
+  if(!e.target.closest('input,textarea,select,label,button')){
+    if(document.activeElement)document.activeElement.blur();
+  }
+},{passive:true});
 </script>
 </body>
 </html>
