@@ -104,7 +104,27 @@ async function doSignup(){var name=$('authName').value.trim(),email=$('authEmail
 function toggleAuthPassword(){var p=$('authPass'),b=$('toggleAuthPass');if(!p||!b)return;var show=p.type==='password';p.type=show?'text':'password';b.textContent=show?'🙈':'👁️';b.setAttribute('aria-label',show?'Hide password':'Show password');p.focus();}
 async function doLogin(){try{await auth.signInWithEmailAndPassword($('authEmail').value.trim().toLowerCase(),$('authPass').value);playSound('success');}catch(e){playSound('error');toast(e.message);}}
 async function doGoogle(){if(!$('agreePolicy').checked)return toast('Agree to Terms & Policy');try{var r=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()),snap=await db.ref('users/'+r.user.uid).once('value');if(!snap.exists()){var profile={name:(r.user.displayName||'User').slice(0,80),username:makeUsername(r.user.displayName,r.user.email),email:(r.user.email||'').toLowerCase(),photoURL:r.user.photoURL||'icon-192.png',bio:'',wallet:0,xp:0,level:1,rank:'Rookie',streak:0,lastStreakDate:'',referral:'',referralCode:makeReferralCode(r.user),createdAt:Date.now(),online:true};await db.ref('users/'+r.user.uid).set(profile);await syncPublicProfile(r.user,profile);}showWelcome(r.user.displayName||'User');}catch(e){toast(e.message);}}
-async function logoutUser(){try{if(currentUser){await db.ref('users/'+currentUser.uid+'/online').set(false);await db.ref('publicProfiles/'+currentUser.uid+'/online').set(false);}}catch(e){}if($('adminSec'))$('adminSec').style.display='none';if($('adminNavBtn'))$('adminNavBtn').style.display='none';await auth.signOut();setNavForAuth(false);toast('Logged out ✅');}
+async function logoutUser(){
+  // Hide settings/app immediately, no wait for network
+  if($('appSec'))$('appSec').style.display='none';
+  if($('bottomNav'))$('bottomNav').style.display='none';
+  if($('adminSec'))$('adminSec').style.display='none';
+  if($('adminNavBtn'))$('adminNavBtn').style.display='none';
+  if($('authSec'))$('authSec').style.display='block';
+  if($('loginSec'))$('loginSec').style.display='block';
+  setNavForAuth(false);
+  var uid=currentUser&&currentUser.uid;
+  currentUser=null;
+  myProfile={};
+  try{
+    if(uid){
+      db.ref('users/'+uid+'/online').set(false).catch(function(){});
+      db.ref('publicProfiles/'+uid+'/online').set(false).catch(function(){});
+    }
+  }catch(e){}
+  try{await auth.signOut();}catch(e){}
+  toast('Logged out ✅');
+}
 function logoutAllDevices(){logoutUser();}
 function doLogout(){logoutUser();}
 function showWelcome(name){var w=$('welcomeOverlay');if(!w)return;if($('welcomeUserName'))$('welcomeUserName').textContent='Hi, '+(name||'User')+' 👋';w.style.display='flex';}
