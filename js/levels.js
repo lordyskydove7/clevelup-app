@@ -18,35 +18,28 @@
     RANKS.forEach(function (x) { if (level >= x.min) r = x.name; });
     return r;
   }
-
-  // Level 1: 0 XP, Lv2: 100, Lv3: 400, Lv4: 900, Lv5: 1600...
   function xpForLevel(level) {
     var n = Math.max(1, level) - 1;
     return n * n * 100;
   }
-
   function levelFromXP(xp) {
     xp = Math.max(0, Number(xp) || 0);
     return Math.floor(Math.sqrt(xp / 100)) + 1;
   }
-
   function esc(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
   }
-
   function setText(id, text) {
     var el = document.getElementById(id);
     if (el) el.textContent = text;
   }
-
   function setWidth(id, pct) {
     var el = document.getElementById(id);
     if (el) el.style.width = Math.max(0, Math.min(100, pct)) + '%';
   }
-
   function streakHTML(streak) {
     streak = Math.max(0, Number(streak) || 0);
     var days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -57,7 +50,6 @@
     });
     return html;
   }
-
   function updateLevelUI(xp, streak) {
     xp = Math.max(0, Number(xp) || 0);
     var level = levelFromXP(xp);
@@ -74,13 +66,11 @@
     setText('homeXpText', xpText);
     setText('homeXpNext', nextText);
     setWidth('homeXpFill', pct);
-
     setText('profileLevel', level);
     setText('profileRank', rank);
     setText('profileXpText', xpText);
     setText('profileXpNext', nextText);
     setWidth('profileXpFill', pct);
-
     setText('settingsLevelNum', level);
     setText('settingsRank', rank);
     setText('settingsXpText', xpText);
@@ -98,7 +88,6 @@
     window.myRank = rank;
     return { level: level, rank: rank, xp: xp };
   }
-
   function showXPToast(amount, reason) {
     var box = document.getElementById('xpToast');
     if (!box) return;
@@ -113,7 +102,6 @@
       box.style.display = 'none';
     }, 2600);
   }
-
   function showLevelUp(level) {
     setText('levelUpNum', 'Level ' + level);
     setText('levelUpRank', rankFor(level));
@@ -124,7 +112,6 @@
     }
     if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
   }
-
   function getUID() {
     if (window.currentUser && window.currentUser.uid) return window.currentUser.uid;
     try {
@@ -132,27 +119,41 @@
       return u ? u.uid : null;
     } catch (e) { return null; }
   }
-
   function getDB() {
     if (window.db) return window.db;
     try { return firebase.database(); } catch (e) { return null; }
   }
+  function syncPublicXP(uid, xp) {
+    var db = getDB();
+    if (!uid || !db) return Promise.resolve();
+    xp = Math.max(0, Number(xp) || 0);
+    var level = levelFromXP(xp);
+    return db.ref('publicProfiles/' + uid).update({
+      xp: xp,
+      level: level,
+      rank: rankFor(level)
+    }).catch(function () {});
+  }
 
-  // awardXP(15, 'Post')
   window.awardXP = function (amount, reason) {
     amount = Math.round(Number(amount) || 0);
     if (amount <= 0) return Promise.resolve(false);
     var uid = getUID();
     var db = getDB();
     if (!uid || !db) return Promise.resolve(false);
-
     var oldLevel = levelFromXP(window.myXP || 0);
     return db.ref('users/' + uid + '/xp').transaction(function (cur) {
       return Math.max(0, Number(cur) || 0) + amount;
     }).then(function (res) {
       var newXP = res && res.snapshot ? Number(res.snapshot.val()) || 0 : (window.myXP || 0) + amount;
       var info = updateLevelUI(newXP, window.myStreak || 0);
-      db.ref('users/' + uid).update({ level: info.level, rank: info.rank }).catch(function () {});
+      var updates = {};
+      updates['users/' + uid + '/level'] = info.level;
+      updates['users/' + uid + '/rank'] = info.rank;
+      updates['publicProfiles/' + uid + '/xp'] = newXP;
+      updates['publicProfiles/' + uid + '/level'] = info.level;
+      updates['publicProfiles/' + uid + '/rank'] = info.rank;
+      db.ref().update(updates).catch(function () {});
       showXPToast(amount, reason);
       if (info.level > oldLevel) showLevelUp(info.level);
       return true;
@@ -163,7 +164,6 @@
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-
   function yesterdayKey() {
     var d = new Date();
     d.setDate(d.getDate() - 1);
@@ -176,7 +176,6 @@
     if (!uid || !db) return;
     var today = todayKey();
     if (localStorage.getItem('clevel_streak_' + uid) === today) return;
-
     db.ref('users/' + uid).once('value').then(function (snap) {
       var u = snap.val() || {};
       if (u.lastStreakDate === today) {
@@ -186,65 +185,53 @@
         return;
       }
       var streak = u.lastStreakDate === yesterdayKey() ? (Number(u.streak) || 0) + 1 : 1;
-      var bonus = Math.min(20, 10 + (streak - 1) * 2); // 10,12,14... max 20
+      var bonus = Math.min(20, 10 + (streak - 1) * 2);
       window.myStreak = streak;
       localStorage.setItem('clevel_streak_' + uid, today);
-      return db.ref('users/' + uid).update({
-        streak: streak,
-        lastStreakDate: today
-      }).then(function () {
+      return db.ref('users/' + uid).update({ streak: streak, lastStreakDate: today }).then(function () {
         updateLevelUI(u.xp || 0, streak);
         return window.awardXP(bonus, 'Daily login 🔥');
       });
     }).catch(function () {});
   };
 
-    var listeningUID = null;
+  var listeningUID = null;
+  var xpListenerRef = null;
   window.initLevels = function () {
     var uid = getUID();
     var db = getDB();
     if (!uid || !db || listeningUID === uid) return;
+    if (xpListenerRef) xpListenerRef.off();
     listeningUID = uid;
 
-    // Load once, no heavy listener
     db.ref('users/' + uid).once('value').then(function (snap) {
       var u = snap.val() || {};
       window.myStreak = Number(u.streak) || 0;
       updateLevelUI(u.xp || 0, window.myStreak);
+      syncPublicXP(uid, u.xp || 0);
       window.checkDailyStreak();
     }).catch(function () {});
 
-    // Only listen to XP number, light
-    db.ref('users/' + uid + '/xp').on('value', function (snap) {
+    xpListenerRef = db.ref('users/' + uid + '/xp');
+    xpListenerRef.on('value', function (snap) {
       updateLevelUI(Number(snap.val()) || 0, window.myStreak || 0);
     });
   };
-  
+
   window.loadLeaderboard = function () {
     var box = document.getElementById('leaderboardList');
     var db = getDB();
     if (!box) return;
     if (!db) { box.innerHTML = '<p class="empty">Leaderboard no load</p>'; return; }
     box.innerHTML = '<p class="empty">Loading...</p>';
-
-    db.ref('users').orderByChild('xp').limitToLast(20).once('value').then(function (snap) {
+    db.ref('publicProfiles').orderByChild('xp').limitToLast(20).once('value').then(function (snap) {
       var rows = [];
       snap.forEach(function (child) {
         var u = child.val() || {};
-        rows.push({
-          uid: child.key,
-          name: u.name || u.displayName || u.username || 'User',
-          pic: u.profilePic || u.photoURL || u.avatar || '',
-          xp: Math.max(0, Number(u.xp) || 0)
-        });
+        rows.push({ uid: child.key, name: u.name || u.username || 'User', pic: u.photoURL || '', xp: Math.max(0, Number(u.xp) || 0) });
       });
       rows.sort(function (a, b) { return b.xp - a.xp; });
-
-      if (!rows.length) {
-        box.innerHTML = '<p class="empty">No XP yet. Be first! 🚀</p>';
-        return;
-      }
-
+      if (!rows.length) { box.innerHTML = '<p class="empty">No XP yet. Be first! 🚀</p>'; return; }
       var medals = ['🥇', '🥈', '🥉'];
       var myUID = getUID();
       box.innerHTML = rows.map(function (r, i) {
@@ -268,8 +255,8 @@
   window.updateLevelUI = updateLevelUI;
   window.levelFromXP = levelFromXP;
   window.rankForLevel = rankFor;
+  window.syncPublicXP = syncPublicXP;
 
-  // Auto-start when user login
   try {
     firebase.auth().onAuthStateChanged(function (user) {
       if (user) {
@@ -277,6 +264,7 @@
         setTimeout(window.initLevels, 300);
       } else {
         listeningUID = null;
+        if (xpListenerRef) { xpListenerRef.off(); xpListenerRef = null; }
         updateLevelUI(0, 0);
       }
     });
@@ -285,16 +273,4 @@
   document.addEventListener('DOMContentLoaded', function () {
     updateLevelUI(window.myXP || 0, window.myStreak || 0);
   });
-
-  // Bridge: your app dey call giveXP(), this file get awardXP()
-  window.giveXP = window.awardXP;
-
-  // Ready XP actions
-  window.xpForPost = function () { return window.awardXP(15, 'Post 📝'); };
-  window.xpForComment = function () { return window.awardXP(5, 'Comment 💬'); };
-  window.xpForLike = function () { return window.awardXP(2, 'Like ❤️'); };
-  window.xpForShare = function () { return window.awardXP(5, 'Share 🔗'); };
-  window.xpForReferral = function () { return window.awardXP(50, 'Referral 👥'); };
-  window.xpForStory = function () { return window.awardXP(10, 'Story 📸'); };
-  window.xpForFollow = function () { return window.awardXP(5, 'Follow ➕'); };
 })();
