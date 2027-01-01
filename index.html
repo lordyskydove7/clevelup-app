@@ -823,10 +823,15 @@ Account Name: <b id="opayAccountName" style="color:inherit">ClevelUp</b></p>
 
 <div id="toastBox" style="display:none"></div>
 
-<script src="js/part1.js"></script>
-<script src="js/levels.js"></script>
-<script src="js/part2.js"></script>
-<script src="js/part3.js"></script>
-<script src="js/part4.js"></script>
+<script src="js/script1.js?v=135"></script>
+<script src="js/script2.js?v=135"></script>
+<script src="js/script3.js?v=135"></script>
+<script src="js/script4.js?v=135"></script>
+<script>
+setTimeout(function(){
+  var s=document.getElementById('splashScreen');
+  if(s)s.style.display='none';
+},3500);
+</script>
 </body>
 </html>
