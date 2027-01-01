@@ -199,20 +199,27 @@
     }).catch(function () {});
   };
 
-  var listeningUID = null;
+    var listeningUID = null;
   window.initLevels = function () {
     var uid = getUID();
     var db = getDB();
     if (!uid || !db || listeningUID === uid) return;
     listeningUID = uid;
-    db.ref('users/' + uid).on('value', function (snap) {
+
+    // Load once, no heavy listener
+    db.ref('users/' + uid).once('value').then(function (snap) {
       var u = snap.val() || {};
       window.myStreak = Number(u.streak) || 0;
       updateLevelUI(u.xp || 0, window.myStreak);
-    });
-    window.checkDailyStreak();
-  };
+      window.checkDailyStreak();
+    }).catch(function () {});
 
+    // Only listen to XP number, light
+    db.ref('users/' + uid + '/xp').on('value', function (snap) {
+      updateLevelUI(Number(snap.val()) || 0, window.myStreak || 0);
+    });
+  };
+  
   window.loadLeaderboard = function () {
     var box = document.getElementById('leaderboardList');
     var db = getDB();
