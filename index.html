@@ -832,6 +832,10 @@ setTimeout(function(){
   var s=document.getElementById('splashScreen');
   if(s)s.style.display='none';
 },3500);
+
+document.querySelectorAll('[contenteditable]').forEach(function(el){
+  el.setAttribute('contenteditable','false');
+});
 </script>
 </body>
 </html>
