@@ -582,9 +582,9 @@ Last updated: 01 January 2027
 <button type="button" id="adminNavBtn" onclick="showAdminPanel()" style="display:none">🛡️<span>Admin</span></button>
 </nav>
 <!-- END 6: next na profilePicModal -->
-<div id="profilePicModal" class="modal" style="display:none"><div><h3>Profile Picture</h3><button type="button" onclick="viewProfilePic(document.querySelector('#profilePicBox img')?.src,document.getElementById('profileName')?.innerText)" style="width:100%">👁️ View</button><label class="file-label">📷 Upload New<input type="file" accept="image/*" onchange="uploadProfilePic(event)"></label><button type="button" onclick="removeProfilePic()" style="width:100%;background:#FF5252;color:#fff">🗑️ Remove</button><button type="button" onclick="closeModal('profilePicModal')" style="width:100%">Cancel</button></div></div>
+<div id="profilePicModal" class="modal" style="display:none"><div><h3>Profile Picture</h3><button type="button" onclick="closeModal('profilePicModal');viewProfilePic(document.querySelector('#profilePicBox img')?.src,document.getElementById('profileName')?.innerText)" style="width:100%">👁️ View</button><label class="file-label">📷 Upload New<input type="file" accept="image/*" onchange="uploadProfilePic(event)"></label><button type="button" onclick="removeProfilePic()" style="width:100%;background:#FF5252;color:#fff">🗑️ Remove</button><button type="button" onclick="closeModal('profilePicModal')" style="width:100%">Cancel</button></div></div>
 
-<div id="coverPicModal" class="modal" style="display:none"><div><h3>Cover Picture</h3><button type="button" onclick="viewCoverPic(document.getElementById('profileCover')?.src,'My Cover')" style="width:100%">👁️ View</button><label class="file-label">📷 Upload New<input type="file" accept="image/*" onchange="uploadCoverPic(event)"></label><button type="button" onclick="removeCoverPic()" style="width:100%;background:#FF5252;color:#fff">🗑️ Remove</button><button type="button" onclick="closeModal('coverPicModal')" style="width:100%">Cancel</button></div></div>
+<div id="coverPicModal" class="modal" style="display:none"><div><h3>Cover Picture</h3><button type="button" onclick="closeModal('coverPicModal');viewCoverPic(document.getElementById('profileCover')?.src,'My Cover')" style="width:100%">👁️ View</button><label class="file-label">📷 Upload New<input type="file" accept="image/*" onchange="uploadCoverPic(event)"></label><button type="button" onclick="removeCoverPic()" style="width:100%;background:#FF5252;color:#fff">🗑️ Remove</button><button type="button" onclick="closeModal('coverPicModal')" style="width:100%">Cancel</button></div></div>
 
 <div id="profileMenuModal" class="modal" style="display:none"><div><h3>Profile Options</h3>
 <button type="button" onclick="closeModal('profileMenuModal');openSettingsModal()" style="width:100%">✏️ Edit Profile</button>
@@ -592,17 +592,18 @@ Last updated: 01 January 2027
 <button type="button" onclick="closeModal('profileMenuModal');openModal('coverPicModal')" style="width:100%">🖼️ Cover Picture</button>
 <button type="button" onclick="closeModal('profileMenuModal');openInviteModal()" style="width:100%;background:#0095f6;color:#fff">👥 Invite Friends</button>
 <button type="button" onclick="closeModal('profileMenuModal');copyInviteLink()" style="width:100%">🔗 Copy My Referral Link</button>
-<button type="button" onclick="shareMyProfile()" style="width:100%">🔗 Share My Profile</button>
-<button type="button" onclick="copyMyProfileLink()" style="width:100%">📋 Copy Link</button>
-<button type="button" onclick="showMyViewers()" style="width:100%">👀 Viewers</button>
+<button type="button" onclick="closeModal('profileMenuModal');showMyViewers()" style="width:100%">👀 Viewers</button>
 <button type="button" onclick="closeModal('profileMenuModal');openSettingsPage()" style="width:100%">⚙️ Settings</button>
 <button type="button" onclick="closeModal('profileMenuModal')" style="width:100%">Cancel</button></div></div>
 
-<div id="friendProfileMenuModal" class="modal" style="display:none"><div><h3>Profile Options</h3>
-<button type="button" onclick="messageFriendFromProfile()" style="width:100%">💬 Message</button>
-<button type="button" onclick="startVoiceCallFromProfile()" style="width:100%">📞 Voice Call</button>
-<button type="button" onclick="startVideoCallFromProfile()" style="width:100%">📹 Video Call</button>
-<button type="button" onclick="shareFriendProfile()" style="width:100%">🔗 Share</button>
+<div id="friendProfileMenuModal" class="modal" style="display:none"><div><h3 id="friendProfileMenuTitle">Profile Options</h3>
+<button type="button" id="fpAddBtn" onclick="closeModal('friendProfileMenuModal');addFriendFromProfile()" style="width:100%;background:#0095f6;color:#fff;display:none">➕ Add Friend</button>
+<button type="button" id="fpCancelRequestBtn" onclick="closeModal('friendProfileMenuModal');cancelFriendRequestFromProfile()" style="width:100%;display:none">⏳ Cancel Request</button>
+<button type="button" onclick="closeModal('friendProfileMenuModal');messageFriendFromProfile()" style="width:100%">💬 Message</button>
+<button type="button" id="fpVoiceBtn" onclick="closeModal('friendProfileMenuModal');startVoiceCallFromProfile()" style="width:100%;display:none">📞 Voice Call</button>
+<button type="button" id="fpVideoBtn" onclick="closeModal('friendProfileMenuModal');startVideoCallFromProfile()" style="width:100%;display:none">📹 Video Call</button>
+<button type="button" onclick="closeModal('friendProfileMenuModal');shareFriendProfile()" style="width:100%">🔗 Share</button>
+<button type="button" id="fpRemoveBtn" onclick="closeModal('friendProfileMenuModal');removeFriendFromProfile()" style="width:100%;background:#FF5252;color:#fff;display:none">❌ Remove Friend</button>
 <button type="button" onclick="closeModal('friendProfileMenuModal');blockUser()" style="width:100%;background:#FF5252;color:#fff">🚫 Block</button>
 <button type="button" onclick="closeModal('friendProfileMenuModal');reportUser()" style="width:100%;background:#FF9800;color:#fff">🚩 Report</button>
 <button type="button" onclick="closeModal('friendProfileMenuModal')" style="width:100%">Cancel</button></div></div>
@@ -652,6 +653,7 @@ Last updated: 01 January 2027
 <button type="button" onclick="sendMoney()" class="grad" style="width:100%">Send</button>
 <button type="button" onclick="closeModal('sendModal')" style="width:100%">Cancel</button></div></div>
 <!-- END 7: next na withdrawModal -->
+ 
 <div id="withdrawModal" class="modal" style="display:none"><div style="max-height:92dvh;overflow-y:auto"><h3>🏧 Withdraw</h3>
 <input id="withdrawAmount" type="number" inputmode="decimal" min="100" step="0.01" placeholder="Amount ₦">
 <input id="withdrawBank" maxlength="80" autocomplete="off" placeholder="Bank name e.g. OPay, GTB, Access">
